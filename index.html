@@ -1,0 +1,1292 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>داشبورد مطالبات جنوب سيناء</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#eef4f4; --surface:#ffffff; --surface2:#f4f8f8; --ink:#10222b; --dim:#58707d;
+  --border:#d3e0e3; --accent:#0b5563; --accent2:#2e9db4; --accent-soft:#e0eef0;
+  --amber:#a96f0d; --amber-soft:#fdf3df; --danger:#b3261e; --danger-soft:#fdecea;
+  --ok:#176b3a; --ok-soft:#e6f4ea; --on-accent:#fff; --shadow:0 10px 30px rgba(11,60,72,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0b171c; --surface:#12242c; --surface2:#162d36; --ink:#edf6f7; --dim:#a9c0c8;
+    --border:#29444e; --accent:#57c3d6; --accent2:#2e9db4; --accent-soft:#173a44;
+    --amber:#f0b84a; --amber-soft:#3a2d12; --danger:#ff9b94; --danger-soft:#42201e;
+    --ok:#7ed6a2; --ok-soft:#173626; --on-accent:#06222a; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input:not([type="checkbox"]){min-height:44px}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.wrap{width:min(1240px,100% - 28px);margin-inline:auto;padding:22px 0 56px}
+.hero{background:linear-gradient(135deg,var(--accent),#07333d);color:#fff;border-radius:24px;padding:28px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+@media (prefers-color-scheme:dark){.hero{background:linear-gradient(135deg,#124b59,#0a2b34);color:#fff}}
+.hero:after{content:"";position:absolute;inset-inline-end:-70px;top:-90px;width:260px;height:260px;border:42px solid rgba(255,255,255,.08);border-radius:50%}
+.hero h1{margin:0 0 8px;font-size:clamp(1.75rem,4vw,2.7rem);line-height:1.25;position:relative;z-index:1}
+.hero p{margin:0;max-width:850px;color:#dceef1;position:relative;z-index:1}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;position:relative;z-index:1}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:hover{border-color:var(--accent2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.hero .btn.primary{background:#fff;border-color:#fff;color:#07333d}
+.hero .btn.ghost{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.45);color:#fff}
+.btn.danger{background:var(--danger-soft);border-color:transparent;color:var(--danger);min-height:40px;padding:6px 12px}
+.btn.small{min-height:40px;padding:6px 12px;font-size:.92rem}
+.statusbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--amber);display:inline-block;margin-inline-end:6px}
+.dot.ok{background:var(--ok)} .dot.err{background:var(--danger)}
+.muted{color:var(--dim)} .small{font-size:.9rem} .mono{font-family:"IBM Plex Mono",ui-monospace,monospace;direction:ltr;unicode-bidi:embed}
+.alert{border-radius:14px;padding:13px 16px;margin-top:14px;border:1px solid var(--border);background:var(--surface)}
+.alert.warn{background:var(--amber-soft);border-color:transparent}
+.alert.error{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
+.alert.success{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+[hidden]{display:none!important}
+.grid{display:grid;gap:16px}
+.filters{grid-template-columns:1.6fr 1fr 1fr 1fr;margin-top:18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.card h2,.card h3{margin:0;line-height:1.4}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.card-head p{margin:4px 0 0;color:var(--dim)}
+label{display:block;font-weight:700;margin-bottom:6px}
+input[type="search"],input[type="text"],input[type="month"],select,textarea{width:100%;border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:10px 12px}
+textarea{min-height:150px;resize:vertical}
+.kpis{grid-template-columns:1fr 1fr;margin-top:16px}
+.kpi{border-radius:22px;padding:24px;background:var(--accent);color:var(--on-accent);box-shadow:var(--shadow)}
+.kpi.alt{background:var(--surface);color:var(--ink);border:1px solid var(--border)}
+.kpi .label{font-weight:700;opacity:.88}
+.kpi .value{font-family:"IBM Plex Mono",ui-monospace,monospace;direction:ltr;text-align:right;font-size:clamp(2rem,6vw,3.6rem);font-weight:700;line-height:1.15;margin:8px 0 2px;overflow-wrap:anywhere}
+.kpi .unit{color:inherit;opacity:.78}
+.selection-line{margin-top:14px;font-size:1.05rem}
+.downloads{display:flex;flex-wrap:wrap;gap:10px}
+.section{margin-top:18px}
+.two{grid-template-columns:1.15fr .85fr}
+.toggle{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px}
+.toggle button{border:0;background:transparent;border-radius:999px;padding:7px 16px;font-weight:700;min-height:40px}
+.toggle button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.dept-row{margin:16px 0}
+.dept-top{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+.dept-name{font-weight:700}
+.dept-num{font-family:"IBM Plex Mono",monospace;direction:ltr;white-space:nowrap;color:var(--dim);font-size:.92rem}
+.bar{height:14px;background:var(--accent-soft);border-radius:999px;overflow:hidden;margin-top:6px}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:999px;min-width:0}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 8px;border-top:1px solid var(--border);text-align:right;vertical-align:top}
+th{color:var(--dim);font-size:.9rem;border-top:0}
+td.num,th.num{font-family:"IBM Plex Mono",monospace;direction:ltr;text-align:left;white-space:nowrap}
+tr.selected{background:var(--accent-soft)}
+.facility-btn{border:0;background:none;padding:4px 0;font-weight:700;text-align:right;min-height:36px;color:var(--ink)}
+.facility-btn:hover{color:var(--accent);text-decoration:underline}
+.trend-svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--dim);font-size:.92rem}
+.swatch{width:22px;height:12px;display:inline-block;border-radius:3px;background:var(--accent2);margin-inline-end:6px;vertical-align:-1px}
+.line-swatch{width:24px;height:3px;display:inline-block;background:var(--amber);margin-inline-end:6px;vertical-align:middle}
+.source-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.source-item{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:15px}
+.source-item h4{margin:0 0 8px}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px;color:var(--dim);font-size:.92rem}
+.meta b{color:var(--ink);font-family:"IBM Plex Mono",monospace;direction:ltr;unicode-bidi:embed}
+.add-grid{grid-template-columns:1fr 1fr}
+.file-box{border:1.5px dashed var(--accent2);border-radius:16px;padding:18px;background:var(--surface2)}
+.file-box input{width:100%;padding:10px 0}
+.preview-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.stat{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-family:"IBM Plex Mono",monospace;font-size:1.35rem;direction:ltr}
+.list{margin:8px 0;padding-inline-start:22px}
+.batch{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--border)}
+.batch:first-of-type{border-top:0}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;background:var(--accent-soft);color:var(--accent);font-size:.85rem;font-weight:700}
+.badge.deleted{background:var(--danger-soft);color:var(--danger)}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{background:var(--amber-soft);border-radius:16px;padding:16px}
+.toast{position:fixed;inset-inline:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:50;max-width:720px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:13px 16px;box-shadow:0 16px 40px rgba(0,0,0,.25);font-weight:700}
+.modal-backdrop{position:fixed;inset:0;background:rgba(4,20,26,.62);z-index:60;display:grid;place-items:center;padding:18px}
+.modal{background:var(--surface);color:var(--ink);border-radius:20px;max-width:520px;width:100%;padding:24px;box-shadow:var(--shadow)}
+.modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.loading{min-height:180px;display:grid;place-items:center;text-align:center}
+.spinner{width:42px;height:42px;border:5px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.spinner{animation-duration:2s}}
+@media(max-width:900px){
+  .filters{grid-template-columns:1fr 1fr}.two,.add-grid{grid-template-columns:1fr}
+  .source-grid{grid-template-columns:1fr}.preview-stats{grid-template-columns:1fr 1fr}
+}
+@media(max-width:620px){
+  .wrap{width:calc(100% - 20px);padding-top:12px}.hero{padding:22px 18px;border-radius:20px}
+  .filters,.kpis,.notes{grid-template-columns:1fr}.card{padding:16px;border-radius:18px}
+  th,td{padding:9px 4px;font-size:.92rem}.dept-top{align-items:flex-start;flex-direction:column;gap:2px}
+  .dept-num{white-space:normal}.meta{grid-template-columns:1fr}.batch{flex-direction:column}
+  .hero-actions .btn{flex:1}.downloads .btn{flex:1 1 46%}
+}
+@media print{.hero-actions,.downloads,#add-section,.toast{display:none!important}body{background:#fff}.card,.hero{box-shadow:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <h1>مطالبات محافظة جنوب سيناء</h1>
+    <p>داشبورد مشترك مرتبط بمصدر بيانات مركزي واحد. التجميع بشهر المطالبة فقط، والقيمة المعروضة هي القيمة المحصلة وليست المساهمة. أي إضافة شيت مطابقة تظهر عند كل من يفتح اللينك، وكل مستخدم يقدر يفلتر وينزّل نتيجته والـcharts على جهازه.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#add-section">إضافة شيت مطابقة</a>
+      <button class="btn ghost" id="refreshBtn" type="button">تحديث البيانات</button>
+      <a class="btn ghost" href="#downloads">التنزيلات</a>
+    </div>
+  </section>
+
+  <div class="statusbar" aria-live="polite">
+    <span><span class="dot" id="statusDot"></span><b id="statusText">جاري الاتصال بمصدر البيانات المركزي…</b></span>
+    <span class="muted" id="datasetSummary"></span>
+    <span class="muted" id="lastRefresh"></span>
+  </div>
+  <div class="alert warn"><b>تنبيه مشاركة:</b> أي شخص معاه اللينك يقدر يضيف شيت مطابقة أو يحذف دفعة مضافة، والإضافة أو الحذف هيظهر عند الكل. البيانات الأساسية لا يمكن حذفها.</div>
+  <div id="globalAlert" class="alert" hidden></div>
+
+  <section id="loadingBox" class="card section loading">
+    <div><div class="spinner" aria-hidden="true"></div><p><b>جاري تحميل المطالبات من المصدر المركزي…</b></p><p class="muted">البيانات لا تُقرأ من نسخة ثابتة داخل الصفحة.</p></div>
+  </section>
+
+  <div id="app" hidden>
+    <section class="grid filters" aria-label="فلاتر الداشبورد">
+      <div class="card">
+        <label for="searchInput">بحث عن مستشفى / منشأة</label>
+        <input id="searchInput" type="search" placeholder="اكتب جزءاً من الاسم…" autocomplete="off">
+        <div class="muted small" id="searchHint"></div>
+      </div>
+      <div class="card">
+        <label for="hospitalSelect">المستشفى / المنشأة</label>
+        <select id="hospitalSelect"></select>
+      </div>
+      <div class="card">
+        <label for="yearSelect">السنة</label>
+        <select id="yearSelect"></select>
+      </div>
+      <div class="card">
+        <label for="monthSelect">شهر المطالبة</label>
+        <select id="monthSelect"></select>
+      </div>
+    </section>
+
+    <p class="selection-line" id="selectionLine"></p>
+    <section class="grid kpis" aria-label="إجمالي الاختيار">
+      <article class="kpi">
+        <div class="label">إجمالي العدد</div>
+        <div class="value" id="totalCount">—</div>
+        <div class="unit">مطالبة في شهر المطالبة المختار</div>
+      </article>
+      <article class="kpi alt">
+        <div class="label">إجمالي القيمة المحصلة</div>
+        <div class="value" id="totalValue">—</div>
+        <div class="unit">جنيه — وليست قيمة المساهمة</div>
+      </article>
+    </section>
+
+    <section class="card section" id="downloads">
+      <div class="card-head">
+        <div><h2>استخراج وتنزيل حسب فلترك</h2><p>التنزيل يتم مباشرة على جهازك ولا يغيّر البيانات المشتركة.</p></div>
+      </div>
+      <div class="downloads">
+        <button class="btn primary" data-download="xlsx" type="button">نتيجة الفلتر Excel</button>
+        <button class="btn" data-download="csv" type="button">نتيجة الفلتر CSV</button>
+        <button class="btn" data-download="pdf" type="button">ملخص PDF</button>
+        <button class="btn" data-download="txt" type="button">ملخص نصي</button>
+        <button class="btn" data-download="deptPng" type="button">Chart القسم PNG</button>
+        <button class="btn" data-download="trendPng" type="button">Chart الاتجاه PNG</button>
+        <button class="btn" data-download="allXlsx" type="button">كل البيانات Excel</button>
+        <button class="btn" data-download="template" type="button">نموذج شيت مطابقة فارغ</button>
+      </div>
+      <p class="muted small" id="downloadStatus" aria-live="polite"></p>
+    </section>
+
+    <section class="grid two section">
+      <article class="card">
+        <div class="card-head">
+          <div><h2>تقسيمة القسم / نوع المطالبة</h2><p id="deptSubtitle"></p></div>
+          <div class="toggle" aria-label="مقياس رسم القسم">
+            <button id="metricValue" type="button" aria-pressed="true">القيمة</button>
+            <button id="metricCount" type="button" aria-pressed="false">العدد</button>
+          </div>
+        </div>
+        <div id="deptChart"></div>
+        <div id="deptTable"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div><h2>الاتجاه الشهري للمنشأة</h2><p>الأعمدة للقيمة المحصلة، والخط للعدد، عبر شهور المطالبة.</p></div>
+          <button class="btn small" data-download="trendPng" type="button">تنزيل PNG</button>
+        </div>
+        <div class="legend"><span><span class="swatch"></span>القيمة المحصلة</span><span><span class="line-swatch"></span>العدد</span></div>
+        <div id="trendChart"></div>
+        <p class="muted small" id="trendNote"></p>
+      </article>
+    </section>
+
+    <section class="card section">
+      <div class="card-head">
+        <div><h2>كل المنشآت في شهر المطالبة المختار</h2><p id="facilitiesSubtitle"></p></div>
+      </div>
+      <div id="facilitiesTable"></div>
+    </section>
+
+    <section class="card section">
+      <div class="card-head">
+        <div><h2>الصفوف الأصلية للاختيار</h2><p>تاريخ التسليم معلومة للعرض فقط، ولا يدخل في التجميع.</p></div>
+      </div>
+      <div id="sourceRows"></div>
+    </section>
+
+    <section class="card section" id="add-section">
+      <div class="card-head">
+        <div>
+          <h2>إضافة شيت مطابقة للبيانات المشتركة</h2>
+          <p>ارفع Excel ‏(.xlsx) أو CSV، أو الصق جدولاً. هتظهر معاينة وفحص مكرر قبل الإرسال، وبعد التأكيد الإضافة هتسمع عند الكل.</p>
+        </div>
+        <button class="btn" data-download="template" type="button">تنزيل النموذج الفارغ</button>
+      </div>
+
+      <div class="grid add-grid">
+        <div class="file-box">
+          <label for="fileInput">رفع ملف مطابقة</label>
+          <input id="fileInput" type="file" accept=".xlsx,.csv,.tsv,.txt">
+          <p class="muted small">يُقرأ Excel بقارئ داخلي آمن من غير مكتبة SheetJS ذات التنبيهات الأمنية. ملفات ‎.xls القديمة حوّلها إلى ‎.xlsx أو CSV أولاً.</p>
+          <label for="sheetSelect">الشيت داخل الملف</label>
+          <select id="sheetSelect" disabled><option>لم يتم اختيار ملف بعد</option></select>
+        </div>
+        <div>
+          <label for="pasteInput">أو الصق بيانات الجدول هنا</label>
+          <textarea id="pasteInput" placeholder="اسم المستشفى&#9;القسم&#9;شهر المطالبة&#9;العدد&#9;المساهمة&#9;القيمة&#9;تاريخ التسليم"></textarea>
+          <button class="btn" id="analyzePasteBtn" type="button">معاينة البيانات الملصقة</button>
+        </div>
+      </div>
+
+      <div class="grid add-grid" style="margin-top:16px">
+        <div>
+          <label for="fallbackMonth">شهر المطالبة إذا لم يوجد عمود شهر في الشيت</label>
+          <input id="fallbackMonth" type="month">
+          <p class="muted small" id="detectedMonthHint"></p>
+        </div>
+        <div>
+          <label for="addedBy">اسم اللي بيضيف (اختياري)</label>
+          <input id="addedBy" type="text" maxlength="80" placeholder="مثال: أحمد — إدارة المطالبات">
+        </div>
+      </div>
+
+      <div id="previewBox" hidden>
+        <div class="preview-stats">
+          <div class="stat"><span>صفوف صالحة للإضافة</span><b id="pvValid">0</b></div>
+          <div class="stat"><span>مكررة ستُستبعد</span><b id="pvDup">0</b></div>
+          <div class="stat"><span>مرفوضة</span><b id="pvRejected">0</b></div>
+          <div class="stat"><span>صفوف إجمالي/توقيع تخطيناها</span><b id="pvSkipped">0</b></div>
+        </div>
+        <div id="previewDetails"></div>
+        <div class="downloads" style="margin-top:16px">
+          <button class="btn primary" id="confirmAddBtn" type="button">تأكيد الإضافة للكل</button>
+          <button class="btn" id="clearPreviewBtn" type="button">إلغاء المعاينة</button>
+        </div>
+        <p class="muted small" id="addStatus" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="card section">
+      <div class="card-head">
+        <div><h2>سجل الدفعات</h2><p>كل دفعة مضافة من اللينك تظهر هنا. حذف دفعة غير أساسية ينعكس عند الكل.</p></div>
+        <button class="btn small" id="refreshBtn2" type="button">تحديث</button>
+      </div>
+      <div id="batchesList"></div>
+    </section>
+
+    <section class="section">
+      <div class="notes">
+        <div class="note"><b>سبتمبر 2026:</b> لا توجد بيانات شهر مطالبة سبتمبر 2026 في المصدر الحالي.</div>
+        <div class="note"><b>أغسطس 2026:</b> توجد 28 صفاً صفرياً ضمن بيانات الشهر، وهي محسوبة كما وردت ولا تضيف عدداً أو قيمة.</div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="toast" class="toast" hidden aria-live="polite"></div>
+<div id="modalBackdrop" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle">تأكيد الحذف</h2>
+    <p id="modalText"></p>
+    <div class="modal-actions">
+      <button class="btn danger" id="modalConfirm" type="button">حذف الدفعة عند الكل</button>
+      <button class="btn" id="modalCancel" type="button">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const API_URL = "https://script.google.com/macros/s/AKfycbyp0UMcx2x-PU6TI3UekuDKQTbaybh2dzMYgtP0I3Xhh49RRDxYpWeMr6Vy1JPGBp2Kmw/exec";
+const MONTH_NAMES = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const state = {
+  claims: [], batches: [], hospital: "مستشفى شرم الشيخ الدولي", month: "2025-01",
+  search: "", metric: "value", loaded: false, busy: false,
+  upload: null, preview: null, previewSource: null, pendingDelete: null
+};
+const $ = (id) => document.getElementById(id);
+const intFmt = new Intl.NumberFormat("en-US",{maximumFractionDigits:0});
+const moneyFmt = new Intl.NumberFormat("en-US",{minimumFractionDigits:0,maximumFractionDigits:2});
+const fmtInt = (n) => intFmt.format(Math.round(Number(n)||0));
+const fmtMoney = (n) => moneyFmt.format(Number(n)||0);
+const fmtPct = (part,total) => !total ? "0%" : ((part/total*100) >= 10 ? (part/total*100).toFixed(1) : (part/total*100).toFixed(2)) + "%";
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function monthLabel(ym){ const p=String(ym||"").split("-"); return (MONTH_NAMES[Number(p[1])-1]||"")+" "+(p[0]||""); }
+function monthShort(ym){ return String(ym||"").slice(2); }
+function normalizeAr(s){ return String(s||"").replace(/[ً-ٰٟـ]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[_-]+/g," ").replace(/\s+/g," ").trim().toLowerCase(); }
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast._timer); toast._timer=setTimeout(()=>{t.hidden=true;},5200); }
+function showAlert(msg,type){ const a=$("globalAlert"); a.textContent=msg; a.className="alert "+(type||""); a.hidden=!msg; }
+function setStatus(text,kind){ $("statusText").textContent=text; $("statusDot").className="dot "+(kind||""); }
+function aggregate(rows,keyFn){ const m=new Map(); rows.forEach(r=>{ const k=keyFn(r); const cur=m.get(k)||{count:0,value:0,contribution:0,rows:0}; cur.count+=r.count; cur.value+=r.value; cur.contribution+=r.contribution; cur.rows++; m.set(k,cur); }); return m; }
+function totalsOf(rows){ return rows.reduce((a,r)=>({count:a.count+r.count,value:a.value+r.value,contribution:a.contribution+r.contribution,rows:a.rows+1}),{count:0,value:0,contribution:0,rows:0}); }
+function uniqueSorted(values){ return [...new Set(values.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),"ar")); }
+function formatDateTime(v){
+  if(!v) return "—";
+  const d=new Date(v); if(isNaN(d)) return String(v).slice(0,40);
+  return new Intl.DateTimeFormat("ar-EG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Cairo"}).format(d);
+}
+function cairoParts(v){
+  const d=new Date(v); if(isNaN(d))return null;
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d);
+  const get=(type)=>(parts.find(p=>p.type===type)||{}).value||"";
+  return {year:get("year"),month:get("month"),day:get("day")};
+}
+function normalizeClaimMonthValue(v){
+  const s=String(v||"").trim();
+  if(/^\d{4}-\d{2}$/.test(s))return s;
+  // Google Sheets may parse an added "YYYY-MM" string as a date at Cairo
+  // midnight and return it as the previous UTC evening; convert back in Cairo.
+  const p=cairoParts(s);
+  return p?p.year+"-"+p.month:s.slice(0,7);
+}
+function displayClaimMonths(v){
+  return String(v||"—").split(",").map(part=>{
+    const s=part.trim();
+    return /^\d{4}-\d{2}-\d{2}T/.test(s)?normalizeClaimMonthValue(s):s;
+  }).join(", ");
+}
+function dateOnly(v){
+  if(!v) return "—";
+  const s=String(v);
+  if(/^\d{4}-\d{2}-\d{2}T/.test(s)){ const p=cairoParts(s); return p?p.year+"-"+p.month+"-"+p.day:s.slice(0,10); }
+  const m=s.match(/^\d{4}-\d{2}-\d{2}/); return m?m[0]:s.slice(0,40);
+}
+
+function normalizeClaim(r){
+  return {
+    claim_month:normalizeClaimMonthValue(r.claim_month), hospital:String(r.hospital||"").trim(),
+    department:String(r.department||"").trim(), count:Number(r.count)||0, value:Number(r.value)||0,
+    contribution:Number(r.contribution)||0, delivery_date:r.delivery_date||"",
+    source_label:String(r.source_label||""), source_file:String(r.source_file||""),
+    source_sheet:String(r.source_sheet||""), source_row:r.source_row ?? "",
+    batch_id:String(r.batch_id||""), added_by:String(r.added_by||""), added_at:r.added_at||"",
+    record_id:String(r.record_id||"")
+  };
+}
+function loadClaimsJsonp(){
+  return new Promise((resolve,reject)=>{
+    const cb="claimsCb"+Date.now()+Math.floor(Math.random()*100000);
+    const script=document.createElement("script");
+    const timer=setTimeout(()=>{cleanup();reject(new Error("انتهت مهلة الاتصال بمصدر البيانات."));},35000);
+    function cleanup(){ clearTimeout(timer); delete window[cb]; script.remove(); }
+    window[cb]=(data)=>{ cleanup(); if(!data||data.ok!==true) reject(new Error((data&&data.error)||"رجع المصدر المركزي بخطأ.")); else resolve(data); };
+    script.onerror=()=>{ cleanup(); reject(new Error("تعذر الوصول إلى مصدر البيانات المركزي.")); };
+    script.src=API_URL+"?action=claims&callback="+encodeURIComponent(cb)+"&_="+Date.now();
+    document.head.appendChild(script);
+  });
+}
+async function refreshData(options){
+  options=options||{};
+  if(state.busy && !options.force) return null;
+  if(!options.silent){ setStatus("جاري تحديث البيانات من المصدر المركزي…",""); $("refreshBtn").disabled=true; }
+  try{
+    const data=await loadClaimsJsonp();
+    state.claims=(data.claims||[]).map(normalizeClaim).filter(r=>/^\d{4}-\d{2}$/.test(r.claim_month)&&r.hospital&&r.department);
+    state.batches=Array.isArray(data.batches)?data.batches:[];
+    state.loaded=true;
+    ensureSelection();
+    renderAll();
+    $("loadingBox").hidden=true; $("app").hidden=false; showAlert("");
+    setStatus("متصل بالمصدر المركزي المشترك","ok");
+    $("lastRefresh").textContent="آخر تحديث: "+formatDateTime(data.server_time||new Date().toISOString());
+    if(options.message) toast(options.message);
+    return data;
+  }catch(err){
+    setStatus("تعذر تحميل البيانات","err");
+    $("loadingBox").innerHTML='<div><h2>تعذر تحميل البيانات المركزية</h2><p class="muted">'+esc(err.message||err)+'</p><button class="btn primary" type="button" onclick="refreshData()">إعادة المحاولة</button></div>';
+    $("loadingBox").hidden=false;
+    if(state.loaded) showAlert("تعذر التحديث الآن، والمعروض هو آخر بيانات تم تحميلها في هذه الجلسة. جرّب زر تحديث البيانات.","error");
+    if(options.throwOnError) throw err;
+    return null;
+  }finally{ $("refreshBtn").disabled=false; }
+}
+function ensureSelection(){
+  const hospitals=uniqueSorted(state.claims.map(r=>r.hospital));
+  const months=[...new Set(state.claims.map(r=>r.claim_month))].sort();
+  if(!hospitals.includes(state.hospital)) state.hospital=hospitals.includes("مستشفى شرم الشيخ الدولي")?"مستشفى شرم الشيخ الدولي":(hospitals[0]||"");
+  if(!months.includes(state.month)) state.month=months.includes("2025-01")?"2025-01":(months[months.length-1]||"");
+}
+function selectionRows(){ return state.claims.filter(r=>r.hospital===state.hospital&&r.claim_month===state.month); }
+function monthRows(){ return state.claims.filter(r=>r.claim_month===state.month); }
+function deptAgg(){ const list=[...aggregate(selectionRows(),r=>r.department).entries()].map(([department,a])=>({department,...a})); list.sort((a,b)=>b[state.metric]-a[state.metric]||b.value-a.value); return list; }
+function trendData(){
+  const months=[...new Set(state.claims.map(r=>r.claim_month))].sort();
+  const byMonth=aggregate(state.claims.filter(r=>r.hospital===state.hospital),r=>r.claim_month);
+  return months.map(m=>({month:m,label:monthShort(m),count:(byMonth.get(m)||{}).count||0,value:(byMonth.get(m)||{}).value||0}));
+}
+function renderAll(){ renderDatasetSummary(); renderFilters(); renderSelection(); renderDept(); renderTrend(); renderFacilities(); renderSourceRows(); renderBatches(); updateDownloadButtons(); }
+function renderDatasetSummary(){
+  const hospitals=new Set(state.claims.map(r=>r.hospital)); const months=[...new Set(state.claims.map(r=>r.claim_month))].sort();
+  const t=totalsOf(state.claims);
+  $("datasetSummary").textContent=fmtInt(state.claims.length)+" صف · "+fmtInt(hospitals.size)+" منشأة · شهور مطالبة "+(months[0]||"—")+" إلى "+(months[months.length-1]||"—")+" · الإجمالي العام "+fmtInt(t.count)+" / "+fmtMoney(t.value)+" جنيه";
+}
+function renderFilters(){
+  const hospitals=uniqueSorted(state.claims.map(r=>r.hospital));
+  const q=normalizeAr(state.search);
+  let visible=q?hospitals.filter(h=>normalizeAr(h).includes(q)):hospitals;
+  if(state.hospital&&!visible.includes(state.hospital)) visible=[state.hospital,...visible];
+  $("hospitalSelect").innerHTML=visible.map(h=>'<option value="'+esc(h)+'"'+(h===state.hospital?" selected":"")+'>'+esc(h)+'</option>').join("");
+  $("searchHint").textContent=q?("النتائج المطابقة للبحث: "+fmtInt(hospitals.filter(h=>normalizeAr(h).includes(q)).length)+" منشأة"):"";
+  const months=[...new Set(state.claims.map(r=>r.claim_month))].sort();
+  const years=[...new Set(months.map(m=>m.slice(0,4)))].sort();
+  const year=state.month.slice(0,4);
+  $("yearSelect").innerHTML=years.map(y=>'<option value="'+y+'"'+(y===year?" selected":"")+'>'+y+'</option>').join("");
+  $("monthSelect").innerHTML=months.filter(m=>m.startsWith(year+"-")).map(m=>'<option value="'+m+'"'+(m===state.month?" selected":"")+'>'+esc(monthLabel(m))+" ("+m+")</option>").join("");
+}
+function renderSelection(){
+  const rows=selectionRows(); const t=totalsOf(rows); const mt=totalsOf(monthRows());
+  $("selectionLine").innerHTML="<b>"+esc(state.hospital)+"</b> — شهر مطالبة <b>"+esc(monthLabel(state.month))+" ("+esc(state.month)+")</b>"+
+    (rows.length?"":" — لا توجد صفوف لهذه المنشأة في هذا الشهر.");
+  $("totalCount").textContent=fmtInt(t.count);
+  $("totalValue").textContent=fmtMoney(t.value);
+  $("deptSubtitle").textContent=state.hospital+" · "+monthLabel(state.month)+" · نسبة المنشأة من قيمة كل المنشآت في الشهر: "+fmtPct(t.value,mt.value);
+  $("facilitiesSubtitle").textContent=monthLabel(state.month)+" ("+state.month+") · إجمالي الشهر "+fmtInt(mt.count)+" مطالبة / "+fmtMoney(mt.value)+" جنيه";
+}
+function renderDept(){
+  const rows=deptAgg(); const t=totalsOf(selectionRows());
+  $("metricValue").setAttribute("aria-pressed",String(state.metric==="value"));
+  $("metricCount").setAttribute("aria-pressed",String(state.metric==="count"));
+  if(!rows.length){ $("deptChart").innerHTML='<p class="muted">لا توجد تقسيمة قسم لهذا الاختيار.</p>'; $("deptTable").innerHTML=""; return; }
+  const metricTotal=state.metric==="value"?t.value:t.count;
+  $("deptChart").innerHTML=rows.map(d=>{
+    const share=metricTotal?d[state.metric]/metricTotal*100:0;
+    return '<div class="dept-row"><div class="dept-top"><span class="dept-name">'+esc(d.department)+'</span><span class="dept-num">'+fmtInt(d.count)+" · "+fmtMoney(d.value)+" EGP · "+fmtPct(d.value,t.value)+'</span></div><div class="bar" role="img" aria-label="'+esc(d.department)+": "+fmtPct(d[state.metric],metricTotal)+'"><span style="width:'+Math.max(share,d[state.metric]>0?1.5:0)+'%"></span></div></div>';
+  }).join("");
+  $("deptTable").innerHTML='<table><thead><tr><th>القسم / نوع المطالبة</th><th class="num">العدد</th><th class="num">القيمة المحصلة</th><th class="num">نسبة القيمة</th><th class="num">نسبة العدد</th></tr></thead><tbody>'+
+    rows.map(d=>"<tr><td>"+esc(d.department)+'</td><td class="num">'+fmtInt(d.count)+'</td><td class="num">'+fmtMoney(d.value)+'</td><td class="num">'+fmtPct(d.value,t.value)+'</td><td class="num">'+fmtPct(d.count,t.count)+"</td></tr>").join("")+
+    '<tr><td><b>الإجمالي</b></td><td class="num"><b>'+fmtInt(t.count)+'</b></td><td class="num"><b>'+fmtMoney(t.value)+'</b></td><td class="num"><b>'+fmtPct(t.value,t.value)+'</b></td><td class="num"><b>'+fmtPct(t.count,t.count)+"</b></td></tr></tbody></table>";
+}
+function renderTrend(){
+  const data=trendData(); const w=1000,h=430,left=92,right=92,top=34,bottom=82,pw=w-left-right,ph=h-top-bottom;
+  const maxV=Math.max(1,...data.map(d=>d.value)), maxC=Math.max(1,...data.map(d=>d.count));
+  const slot=pw/Math.max(1,data.length), barW=Math.min(34,slot*.62);
+  let svg='<svg class="trend-svg" viewBox="0 0 '+w+" "+h+'" role="img" aria-label="الاتجاه الشهري لـ'+esc(state.hospital)+'">';
+  for(let i=0;i<=4;i++){ const y=top+ph-(ph*i/4);
+    svg+='<line x1="'+left+'" y1="'+y+'" x2="'+(w-right)+'" y2="'+y+'" stroke="var(--border)"/>';
+    svg+='<text x="'+(left-10)+'" y="'+(y+5)+'" text-anchor="end" fill="var(--accent)" font-size="19" font-family="IBM Plex Mono">'+compact(maxV*i/4)+'</text>';
+    svg+='<text x="'+(w-right+10)+'" y="'+(y+5)+'" fill="var(--amber)" font-size="19" font-family="IBM Plex Mono">'+compact(maxC*i/4)+'</text>';
+  }
+  data.forEach((d,i)=>{ const cx=left+slot*i+slot/2, bh=d.value/maxV*ph, y=top+ph-bh;
+    if(bh>0) svg+='<rect x="'+(cx-barW/2)+'" y="'+y+'" width="'+barW+'" height="'+bh+'" rx="5" fill="var(--accent2)"><title>'+esc(monthLabel(d.month))+": العدد "+fmtInt(d.count)+"، القيمة "+fmtMoney(d.value)+'</title></rect>';
+    if(data.length<=18||i%2===0||i===data.length-1) svg+='<text x="'+cx+'" y="'+(h-38)+'" transform="rotate(-38 '+cx+" "+(h-38)+')" text-anchor="end" fill="var(--dim)" font-size="18" font-family="IBM Plex Mono">'+d.label+'</text>';
+  });
+  const pts=data.map((d,i)=>(left+slot*i+slot/2)+","+(top+ph-d.count/maxC*ph)).join(" ");
+  svg+='<polyline points="'+pts+'" fill="none" stroke="var(--amber)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
+  data.forEach((d,i)=>{ const cx=left+slot*i+slot/2, cy=top+ph-d.count/maxC*ph; svg+='<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="var(--amber)"><title>'+esc(monthLabel(d.month))+": العدد "+fmtInt(d.count)+'</title></circle>'; });
+  svg+="</svg>";
+  $("trendChart").innerHTML=svg;
+  $("trendNote").textContent="الشهور المعروضة هي شهور المطالبة الموجودة في المصدر؛ سبتمبر 2026 غير موجود، لذلك لا يظهر كشهر صفري.";
+}
+function compact(n){ if(Math.abs(n)>=1e6)return (n/1e6).toFixed(1)+"M"; if(Math.abs(n)>=1e3)return Math.round(n/1e3)+"K"; return String(Math.round(n)); }
+function renderFacilities(){
+  const q=normalizeAr(state.search); const mt=totalsOf(monthRows());
+  let list=[...aggregate(monthRows(),r=>r.hospital).entries()].map(([hospital,a])=>({hospital,...a}));
+  if(q) list=list.filter(x=>normalizeAr(x.hospital).includes(q));
+  list.sort((a,b)=>b.value-a.value||b.count-a.count);
+  if(!list.length){ $("facilitiesTable").innerHTML='<p class="muted">لا توجد منشآت مطابقة في هذا الشهر.</p>'; return; }
+  $("facilitiesTable").innerHTML='<table><thead><tr><th>المنشأة</th><th class="num">العدد</th><th class="num">القيمة المحصلة</th><th class="num">نسبة قيمة الشهر</th></tr></thead><tbody>'+
+    list.map(x=>'<tr'+(x.hospital===state.hospital?' class="selected"':"")+'><td><button type="button" class="facility-btn" data-hospital="'+esc(x.hospital)+'">'+esc(x.hospital)+'</button></td><td class="num">'+fmtInt(x.count)+'</td><td class="num">'+fmtMoney(x.value)+'</td><td class="num">'+fmtPct(x.value,mt.value)+"</td></tr>").join("")+"</tbody></table>";
+  document.querySelectorAll("[data-hospital]").forEach(btn=>btn.addEventListener("click",()=>{
+    state.hospital=btn.getAttribute("data-hospital"); renderAll();
+    document.querySelector(".kpis").scrollIntoView({behavior:"smooth",block:"center"});
+  }));
+}
+function renderSourceRows(){
+  const rows=[...selectionRows()].sort((a,b)=>b.value-a.value||b.count-a.count);
+  if(!rows.length){ $("sourceRows").innerHTML='<p class="muted">لا توجد صفوف أصلية لهذا الاختيار.</p>'; return; }
+  $("sourceRows").innerHTML='<div class="source-grid">'+rows.map(r=>
+    '<article class="source-item"><h4>'+esc(r.department)+'</h4><div class="meta">'+
+    '<span>العدد: <b>'+fmtInt(r.count)+'</b></span><span>القيمة المحصلة: <b>'+fmtMoney(r.value)+'</b></span>'+
+    '<span>المساهمة: <b>'+fmtMoney(r.contribution)+'</b></span><span>شهر المطالبة: <b>'+esc(r.claim_month)+'</b></span>'+
+    '<span>تاريخ التسليم: <b>'+esc(dateOnly(r.delivery_date))+'</b></span><span>الدفعة: <b>'+esc(r.batch_id||"—")+'</b></span>'+
+    '</div><p class="muted small">المصدر: '+esc(r.source_label||r.source_file||"—")+(r.source_sheet?" · شيت: "+esc(r.source_sheet):"")+(r.source_row!==""?" · صف: "+esc(r.source_row):"")+(r.added_by?" · أضافها: "+esc(r.added_by):"")+'</p></article>'
+  ).join("")+"</div>";
+}
+function renderBatches(){
+  const batches=[...state.batches].filter(b=>String(b.status||"active")!=="deleted")
+    .sort((a,b)=>String(b.added_at||"").localeCompare(String(a.added_at||"")));
+  if(!batches.length){ $("batchesList").innerHTML='<p class="muted">لا يوجد سجل دفعات نشطة بعد.</p>'; return; }
+  $("batchesList").innerHTML=batches.map(b=>{
+    const id=String(b.batch_id||""); const status=String(b.status||"active");
+    const canDelete=id&&id!=="BASE"&&status!=="deleted";
+    return '<div class="batch"><div><b>'+esc(b.file_name||"شيت مطابقة")+'</b> <span class="badge'+(status==="deleted"?" deleted":"")+'">'+(status==="deleted"?"محذوفة":id==="BASE"?"بيانات أساسية":"نشطة")+'</span>'+
+      '<div class="muted small">الدفعة: <span class="mono">'+esc(id)+'</span> · أضافها: '+esc(b.added_by||"—")+' · الوقت: '+esc(formatDateTime(b.added_at))+'</div>'+
+      '<div class="muted small">شهر/شهور المطالبة: '+esc(displayClaimMonths(b.claim_months))+' · الصفوف: '+fmtInt(b.rows)+' · العدد: '+fmtInt(b.count_total)+' · القيمة: '+fmtMoney(b.value_total)+' جنيه</div></div>'+
+      (canDelete?'<button type="button" class="btn danger" data-delete-batch="'+esc(id)+'">حذف الدفعة</button>':"")+'</div>';
+  }).join("");
+  document.querySelectorAll("[data-delete-batch]").forEach(btn=>btn.addEventListener("click",()=>openDeleteModal(btn.getAttribute("data-delete-batch"))));
+}
+function updateDownloadButtons(){
+  const hasSelection=selectionRows().length>0;
+  document.querySelectorAll("[data-download]").forEach(btn=>{
+    const kind=btn.getAttribute("data-download");
+    btn.disabled=state.busy||((kind==="xlsx"||kind==="csv"||kind==="pdf"||kind==="txt"||kind==="deptPng")&&!hasSelection);
+  });
+}
+
+/* ---------------- Safe XLSX reader/writer (no SheetJS) ---------------- */
+function findZipEntries(view,bytes){
+  let eocd=-1;
+  for(let i=bytes.length-22;i>=0&&i>=bytes.length-22-65536;i--){ if(view.getUint32(i,true)===0x06054b50){eocd=i;break;} }
+  if(eocd<0) throw new Error("الملف ده مش ملف Excel صالح.");
+  const count=view.getUint16(eocd+10,true); let offset=view.getUint32(eocd+16,true);
+  const entries=[]; const decoder=new TextDecoder();
+  for(let n=0;n<count;n++){
+    if(view.getUint32(offset,true)!==0x02014b50) break;
+    const method=view.getUint16(offset+10,true), compressedSize=view.getUint32(offset+20,true);
+    const nameLen=view.getUint16(offset+28,true), extraLen=view.getUint16(offset+30,true), commentLen=view.getUint16(offset+32,true);
+    const localOffset=view.getUint32(offset+42,true);
+    const name=decoder.decode(bytes.subarray(offset+46,offset+46+nameLen));
+    entries.push({name,method,compressedSize,localOffset});
+    offset+=46+nameLen+extraLen+commentLen;
+  }
+  return entries;
+}
+async function readZipEntry(view,bytes,entry){
+  const o=entry.localOffset;
+  if(view.getUint32(o,true)!==0x04034b50) throw new Error("بنية ملف Excel تالفة.");
+  const nameLen=view.getUint16(o+26,true), extraLen=view.getUint16(o+28,true);
+  const start=o+30+nameLen+extraLen;
+  const compressed=bytes.subarray(start,start+entry.compressedSize);
+  if(entry.method===0) return compressed.slice();
+  if(entry.method===8){
+    if(typeof DecompressionStream==="undefined") throw new Error("المتصفح ده لا يدعم فك ضغط Excel؛ جرّب متصفحاً أحدث أو ارفع CSV.");
+    const stream=new Blob([compressed.slice()]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  throw new Error("طريقة ضغط ملف Excel دي مش مدعومة، جرّب تحفظه من جديد أو ارفعه CSV.");
+}
+function decodeEntities(s){
+  return String(s).replace(/&#x([0-9a-fA-F]+);/g,(_,h)=>String.fromCodePoint(parseInt(h,16)))
+    .replace(/&#(\d+);/g,(_,d)=>String.fromCodePoint(Number(d)))
+    .replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&");
+}
+function parseAttrs(text){
+  const attrs={}; const re=/([\w:.-]+)\s*=\s*"([^"]*)"|([\w:.-]+)\s*=\s*'([^']*)'/g; let m;
+  while((m=re.exec(text))!==null) attrs[m[1]||m[3]||""]=decodeEntities(m[2]||m[4]||"");
+  return attrs;
+}
+function findTags(xml,tag){
+  const out=[]; const re=new RegExp("<"+tag+"(\\s[^>]*)?/>|<"+tag+"(\\s[^>]*)?>([\\s\\S]*?)</"+tag+">","g"); let m;
+  while((m=re.exec(xml))!==null) out.push({attrs:parseAttrs(m[1]||m[2]||""),inner:m[3]||""});
+  return out;
+}
+function tagText(xml,tag){ const f=findTags(xml,tag)[0]; return f?decodeEntities(f.inner.replace(/<[^>]+>/g,"")):null; }
+function colIndex(ref){ let idx=0; for(const ch of ref){ if(ch>="A"&&ch<="Z") idx=idx*26+(ch.charCodeAt(0)-64); else break; } return idx-1; }
+function sharedStrings(xml){ if(!xml)return[]; return findTags(xml,"si").map(si=>findTags(si.inner,"t").map(t=>decodeEntities(t.inner)).join("")); }
+function sheetRows(xml,shared){
+  const rows=[];
+  for(const rowTag of findTags(xml,"row")){
+    const cells=[];
+    for(const c of findTags(rowTag.inner,"c")){
+      const ref=c.attrs.r||""; const idx=ref?colIndex(ref):cells.length;
+      while(cells.length<idx)cells.push(null);
+      const type=c.attrs.t||"n", v=tagText(c.inner,"v"); let value=null;
+      if(type==="s"&&v!==null)value=shared[Number(v)]||"";
+      else if(type==="inlineStr")value=findTags(c.inner,"t").map(t=>decodeEntities(t.inner)).join("");
+      else if(type==="str"||type==="e")value=v||"";
+      else if(type==="b")value=v==="1"?"TRUE":"FALSE";
+      else if(v!==null&&v!==""){ const num=Number(v); value=Number.isFinite(num)?num:v; }
+      cells[idx]=value;
+    }
+    rows.push(cells);
+  }
+  return rows;
+}
+async function readXlsx(buffer){
+  const bytes=new Uint8Array(buffer), view=new DataView(buffer);
+  const entries=findZipEntries(view,bytes), byName=new Map(entries.map(e=>[e.name,e])), decoder=new TextDecoder();
+  async function entryText(name){ const e=byName.get(name); return e?decoder.decode(await readZipEntry(view,bytes,e)):null; }
+  const workbookText=await entryText("xl/workbook.xml");
+  if(!workbookText)throw new Error("الملف ده مش ملف Excel صالح (مفيش workbook).");
+  const relsText=await entryText("xl/_rels/workbook.xml.rels"), relTargets=new Map();
+  if(relsText) for(const rel of findTags(relsText,"Relationship")){
+    let target=rel.attrs.Target||"";
+    if(target.startsWith("/"))target=target.slice(1); else if(!target.startsWith("xl/"))target="xl/"+target;
+    relTargets.set(rel.attrs.Id||"",target);
+  }
+  const shared=sharedStrings(await entryText("xl/sharedStrings.xml"));
+  const sheets=[], sheetTags=findTags(workbookText,"sheet");
+  for(let i=0;i<sheetTags.length;i++){
+    const el=sheetTags[i], name=el.attrs.name||("Sheet"+(i+1)), rid=el.attrs["r:id"]||"";
+    const path=relTargets.get(rid)||("xl/worksheets/sheet"+(i+1)+".xml");
+    const text=await entryText(path); if(text)sheets.push({name,rows:sheetRows(text,shared)});
+  }
+  if(!sheets.length)throw new Error("مفيش شيتات قابلة للقراءة في الملف ده.");
+  return sheets;
+}
+const CRC_TABLE=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0;} return t; })();
+function crc32(bytes){ let crc=0xffffffff; for(const b of bytes)crc=(CRC_TABLE[(crc^b)&0xff])^(crc>>>8); return (crc^0xffffffff)>>>0; }
+function zipStored(files){
+  const encoder=new TextEncoder(), chunks=[], central=[]; let offset=0;
+  for(const file of files){
+    const nameBytes=encoder.encode(file.name), crc=crc32(file.data);
+    const local=new DataView(new ArrayBuffer(30));
+    local.setUint32(0,0x04034b50,true);local.setUint16(4,20,true);local.setUint16(6,0x0800,true);
+    local.setUint32(14,crc,true);local.setUint32(18,file.data.length,true);local.setUint32(22,file.data.length,true);
+    local.setUint16(26,nameBytes.length,true);
+    chunks.push(new Uint8Array(local.buffer),nameBytes,file.data);
+    const cen=new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);cen.setUint16(8,0x0800,true);
+    cen.setUint32(16,crc,true);cen.setUint32(20,file.data.length,true);cen.setUint32(24,file.data.length,true);
+    cen.setUint16(28,nameBytes.length,true);cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer),nameBytes);
+    offset+=30+nameBytes.length+file.data.length;
+  }
+  const centralSize=central.reduce((s,c)=>s+c.length,0), eocd=new DataView(new ArrayBuffer(22));
+  eocd.setUint32(0,0x06054b50,true);eocd.setUint16(8,files.length,true);eocd.setUint16(10,files.length,true);
+  eocd.setUint32(12,centralSize,true);eocd.setUint32(16,offset,true);
+  return new Blob([...chunks,...central,new Uint8Array(eocd.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function escapeXml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function colRef(idx){ let ref="",n=idx+1; while(n>0){const rem=(n-1)%26;ref=String.fromCharCode(65+rem)+ref;n=Math.floor((n-1)/26);} return ref; }
+function sheetXml(rows){
+  const body=rows.map((row,r)=>'<row r="'+(r+1)+'">'+row.map((cell,c)=>{
+    if(cell===null||cell===undefined||cell==="")return "";
+    const ref=colRef(c)+(r+1);
+    if(typeof cell==="number"&&Number.isFinite(cell))return '<c r="'+ref+'"><v>'+cell+"</v></c>";
+    return '<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+escapeXml(cell)+"</t></is></c>";
+  }).join("")+"</row>").join("");
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+body+"</sheetData></worksheet>";
+}
+function writeXlsx(sheets){
+  const encoder=new TextEncoder();
+  const names=sheets.map((s,i)=>(s.name||("Sheet"+(i+1))).replace(/[\\/?*[\]:]/g," ").slice(0,31));
+  const contentTypes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+    sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+"</Types>";
+  const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  const workbook='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+
+    names.map((name,i)=>'<sheet name="'+escapeXml(name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+"</sheets></workbook>";
+  const workbookRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+"</Relationships>";
+  return zipStored([
+    {name:"[Content_Types].xml",data:encoder.encode(contentTypes)},
+    {name:"_rels/.rels",data:encoder.encode(rels)},
+    {name:"xl/workbook.xml",data:encoder.encode(workbook)},
+    {name:"xl/_rels/workbook.xml.rels",data:encoder.encode(workbookRels)},
+    ...sheets.map((s,i)=>({name:"xl/worksheets/sheet"+(i+1)+".xml",data:encoder.encode(sheetXml(s.rows))}))
+  ]);
+}
+
+/* ---------------- Matching-sheet parsing ---------------- */
+function cellText(cell){ return cell===null||cell===undefined?"":String(cell).trim(); }
+function parseNumber(cell){
+  if(typeof cell==="number")return Number.isFinite(cell)?cell:null;
+  let s=cellText(cell); if(!s)return null;
+  s=s.replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[٬,]/g,"").replace(/٫/g,".")
+     .replace(/[%٪\s]/g,"").replace(/جنيه|جم|egp/gi,"");
+  let negative=false;
+  if(/^\(.*\)$/.test(s)){negative=true;s=s.slice(1,-1);}
+  if(!/^-?\d+(\.\d+)?$/.test(s))return null;
+  const n=Number(s); return Number.isFinite(n)?(negative?-n:n):null;
+}
+function excelSerialToDate(serial){ return new Date(Date.UTC(1899,11,30)+Math.floor(serial)*86400000).toISOString().slice(0,10); }
+function excelSerialToYearMonth(serial){ if(serial<20000||serial>90000)return null; return excelSerialToDate(serial).slice(0,7); }
+function detectMonthInText(text){
+  const s=String(text||"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+  const ym=s.match(/(20\d{2})[-/](0?[1-9]|1[0-2])\b/);
+  if(ym)return ym[1]+"-"+String(Number(ym[2])).padStart(2,"0");
+  const normalized=normalizeAr(s);
+  for(let i=0;i<MONTH_NAMES.length;i++){
+    const idx=normalized.indexOf(normalizeAr(MONTH_NAMES[i]));
+    if(idx>=0){ const y=normalized.slice(idx).match(/(20\d{2})/)||normalized.match(/(20\d{2})/); if(y)return y[1]+"-"+String(i+1).padStart(2,"0"); }
+  }
+  return null;
+}
+function parseClaimMonth(cell){
+  if(typeof cell==="number"){
+    if(cell>=190001&&cell<=210012){ const y=Math.floor(cell/100),m=cell%100; if(m>=1&&m<=12)return y+"-"+String(m).padStart(2,"0"); }
+    return excelSerialToYearMonth(cell);
+  }
+  const s=cellText(cell).replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+  if(!s)return null;
+  let m=s.match(/(\d{4})[-/](\d{1,2})(?:[-/]\d{1,2})?/);
+  if(m&&Number(m[2])>=1&&Number(m[2])<=12)return m[1]+"-"+String(Number(m[2])).padStart(2,"0");
+  m=s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if(m){ const month=Number(m[1])>12?Number(m[2]):Number(m[1]); if(month>=1&&month<=12)return m[3]+"-"+String(month).padStart(2,"0"); }
+  m=s.match(/^(\d{1,2})[-/](\d{4})$/);
+  if(m&&Number(m[1])>=1&&Number(m[1])<=12)return m[2]+"-"+String(Number(m[1])).padStart(2,"0");
+  return detectMonthInText(s);
+}
+const DEPT_SYNONYMS={
+  "داخلي":"داخلي","عيادات خارجيه":"عيادات خارجية","خارجي":"خارجي","خارجي بافاده":"خارجي بإفادة",
+  "خارجي افاده":"خارجي بإفادة","عيادات خارجيه بافاده":"عيادات خارجية بإفادة","عيادات خارجيه افاده":"عيادات خارجية بإفادة",
+  "طواري":"طوارئ","طواريء":"طوارئ","طوارئ":"طوارئ","غسيل كلي":"غسيل كلوي","غسيل كلوي":"غسيل كلوي",
+  "ادويه ملخص خروج":"أدوية ملخص خروج","ملخص خروج":"ملخص خروج","موافقات مسبقه":"موافقات مسبقة",
+  "ادويه موافقات مسبقه":"أدوية موافقات مسبقة","علاج طبيعي":"علاج طبيعي","اجهزه تعويضيه":"أجهزة تعويضية",
+  "مطالبه مستلزمات":"مطالبة مستلزمات","مستلزمات":"مطالبة مستلزمات"
+};
+function canonicalDept(raw,existing){
+  const cleaned=String(raw||"").replace(/\s+/g," ").trim(), key=normalizeAr(cleaned);
+  const found=existing.find(d=>normalizeAr(d)===key); if(found)return found;
+  if(DEPT_SYNONYMS[key])return DEPT_SYNONYMS[key];
+  if(key.startsWith("خارجي ")){
+    const rest=key.slice(6), restFound=existing.find(d=>normalizeAr(d)===rest);
+    if(restFound)return restFound; if(DEPT_SYNONYMS[rest])return DEPT_SYNONYMS[rest];
+  }
+  return cleaned;
+}
+const HOSPITAL_ALIASES={
+  "شرم الشيخ":"مستشفى شرم الشيخ الدولي","مستشفي شرم الشيخ":"مستشفى شرم الشيخ الدولي",
+  "مستشفى شرم الشيخ":"مستشفى شرم الشيخ الدولي","شرم الشيخ الدولي":"مستشفى شرم الشيخ الدولي",
+  "سانت كترين":"مستشفى سانت كاترين","مستشفي سانت كترين":"مستشفى سانت كاترين","مستشفى سانت كترين":"مستشفى سانت كاترين",
+  "الطور الميداني":"مستشفى الطور الميداني","راس سدر":"مستشفى رأس سدر","طابا":"مستشفى طابا","نويبع":"مستشفى نويبع"
+};
+function canonicalHospital(raw,existing){
+  let cleaned=String(raw||"").replace(/\s+/g," ").trim().replace(/سانت كترين/g,"سانت كاترين");
+  const key=normalizeAr(cleaned);
+  const found=existing.find(h=>normalizeAr(h)===key); if(found)return found;
+  const alias=HOSPITAL_ALIASES[key]||HOSPITAL_ALIASES[cleaned];
+  if(alias&&existing.includes(alias))return alias;
+  cleaned=cleaned.replace(/مستشفي/g,"مستشفى").replace(/الدولى/g,"الدولي").replace(/الطورى/g,"الطوري");
+  const found2=existing.find(h=>normalizeAr(h)===normalizeAr(cleaned));
+  return found2||cleaned;
+}
+function duplicateKey(hospital,department,month,count,value){
+  return [normalizeAr(hospital),normalizeAr(department),month,Number(count),Number(value)].join("|");
+}
+const HEADER_SYNONYMS={
+  hospital:["اسم المستشفي","اسم المستشفى","المستشفي","المستشفى","اسم المنشاه","المنشاه","الوحده","hospital","facility"],
+  dept:["القسم","نوع المطالبه","القسم / نوع المطالبه","التصنيف","dept","department","type"],
+  month:["شهر المطالبه","الشهر","شهر","claim month","month"],
+  count:["العدد","عدد المطالبات","عدد","count","qty","quantity"],
+  value:["القيمه المحصله","القيمه","قيمه المطالبه","المحصل","value","amount","total value"],
+  contrib:["المساهمه","قيمه المساهمه","contrib","contribution"],
+  delivery:["تاريخ التسليم","التسليم","delivery","delivery date"]
+};
+function matchHeader(cell){
+  const key=normalizeAr(cellText(cell)); if(!key)return null;
+  const order=["contrib","delivery","hospital","month","dept","count","value"];
+  for(const kind of order)if(HEADER_SYNONYMS[kind].some(s=>normalizeAr(s)===key))return kind;
+  for(const kind of order)if(HEADER_SYNONYMS[kind].some(s=>key.includes(normalizeAr(s))))return kind;
+  return null;
+}
+function findHeaderRow(rows){
+  let best={index:-1,columns:{},score:0};
+  for(let i=0;i<Math.min(rows.length,20);i++){
+    const columns={};
+    (rows[i]||[]).forEach((cell,idx)=>{ const kind=matchHeader(cell); if(kind&&columns[kind]===undefined)columns[kind]=idx; });
+    const score=(columns.hospital!==undefined?2:0)+(columns.dept!==undefined?2:0)+(columns.count!==undefined?2:0)+(columns.value!==undefined?2:0)+(columns.month!==undefined?1:0);
+    if(score>best.score)best={index:i,columns,score};
+  }
+  return best.score>=6?{index:best.index,columns:best.columns}:{index:-1,columns:{}};
+}
+function analyzeGrid(rows,fallbackMonth,sourceName,sheetName){
+  const existingHospitals=uniqueSorted(state.claims.map(r=>r.hospital));
+  const existingDepts=uniqueSorted(state.claims.map(r=>r.department));
+  const found=findHeaderRow(rows), headerRowIndex=found.index, columns=found.columns;
+  const titleText=[sourceName,sheetName,...rows.slice(0,Math.max(headerRowIndex,0)).flat().map(cellText)].join(" ");
+  const detectedMonth=detectMonthInText(titleText);
+  const result={headerRowIndex,columns,valid:[],duplicates:[],rejected:[],skippedTotals:0,months:[],hospitals:[],newHospitals:[],newDepts:[],totalCount:0,totalValue:0,detectedMonth};
+  if(headerRowIndex<0)return result;
+  const seen=new Set(state.claims.map(r=>duplicateKey(r.hospital,r.department,r.claim_month,r.count,r.value)));
+  for(let i=headerRowIndex+1;i<rows.length;i++){
+    const row=rows[i]||[];
+    if(row.every(c=>cellText(c)===""))continue;
+    const get=(kind)=>columns[kind]===undefined?undefined:row[columns[kind]];
+    const hospitalRaw=cellText(get("hospital")), deptRaw=cellText(get("dept"));
+    if(matchHeader(get("hospital"))==="hospital"&&matchHeader(get("dept"))==="dept")continue;
+    const rowText=normalizeAr(row.map(cellText).join(" "));
+    const hNorm=normalizeAr(hospitalRaw), dNorm=normalizeAr(deptRaw);
+    if(hNorm.startsWith("اجمالي")||dNorm.startsWith("اجمالي")||hNorm==="المجموع"||dNorm==="المجموع"||rowText.includes("الاجمالي")||rowText.includes("رئيس قسم المطالبات")||rowText.includes("مدير اداره المطالبات")){
+      result.skippedTotals++; continue;
+    }
+    const preview=row.map(cellText).filter(Boolean).slice(0,5).join(" · ");
+    const reject=(reason)=>result.rejected.push({rowNumber:i+1,reason,preview});
+    if(!hospitalRaw){reject("اسم المستشفى/المنشأة ناقص");continue;}
+    if(!deptRaw){reject("القسم / نوع المطالبة ناقص");continue;}
+    const month=parseClaimMonth(get("month"))||fallbackMonth||detectedMonth;
+    if(!month){reject("شهر المطالبة مش معروف — اختار شهر المطالبة يدوياً");continue;}
+    const count=parseNumber(get("count"));
+    if(count===null||count<0){reject("العدد ناقص أو مش رقم صالح");continue;}
+    const value=parseNumber(get("value"));
+    if(value===null||value<0){reject("القيمة المحصلة ناقصة أو مش رقم صالح");continue;}
+    const contribution=parseNumber(get("contrib"))||0;
+    if(contribution<0){reject("المساهمة سالبة");continue;}
+    const deliveryCell=get("delivery");
+    const deliveryDate=typeof deliveryCell==="number"?excelSerialToDate(deliveryCell):cellText(deliveryCell).slice(0,40);
+    const parsed={
+      claim_month:month,hospital:canonicalHospital(hospitalRaw,existingHospitals),
+      department:canonicalDept(deptRaw,existingDepts),count,value,contribution,
+      delivery_date:deliveryDate,source_label:"شيت مطابقة مضاف: "+sourceName,
+      source_sheet:sheetName||"",source_row:i+1
+    };
+    const key=duplicateKey(parsed.hospital,parsed.department,parsed.claim_month,parsed.count,parsed.value);
+    if(seen.has(key)){result.duplicates.push(parsed);continue;}
+    seen.add(key); result.valid.push(parsed);
+  }
+  result.months=[...new Set(result.valid.map(r=>r.claim_month))].sort();
+  result.hospitals=uniqueSorted(result.valid.map(r=>r.hospital));
+  result.newHospitals=result.hospitals.filter(h=>!existingHospitals.includes(h));
+  result.newDepts=uniqueSorted(result.valid.map(r=>r.department)).filter(d=>!existingDepts.includes(d));
+  result.totalCount=result.valid.reduce((s,r)=>s+r.count,0);
+  result.totalValue=result.valid.reduce((s,r)=>s+r.value,0);
+  return result;
+}
+function parseDelimited(text){
+  const clean=String(text||"").replace(/^﻿/,"");
+  const firstLine=clean.split(/\r?\n/)[0]||"";
+  const delimiter=firstLine.includes("\t")?"\t":((firstLine.match(/;/g)||[]).length>(firstLine.match(/,/g)||[]).length?";":",");
+  const rows=[]; let row=[],field="",inQuotes=false;
+  for(let i=0;i<clean.length;i++){
+    const ch=clean[i];
+    if(inQuotes){
+      if(ch==='"'){ if(clean[i+1]==='"'){field+='"';i++;} else inQuotes=false; }
+      else field+=ch;
+    }else if(ch==='"')inQuotes=true;
+    else if(ch===delimiter){row.push(field);field="";}
+    else if(ch==="\n"||ch==="\r"){ if(ch==="\r"&&clean[i+1]==="\n")i++; row.push(field);field="";rows.push(row);row=[]; }
+    else field+=ch;
+  }
+  row.push(field);rows.push(row);
+  return rows.map(r=>r.map(cell=>{
+    const trimmed=cell.trim(); if(trimmed==="")return null;
+    const num=parseNumber(trimmed);
+    return num!==null&&/^-?[\d.,\s]+$/.test(trimmed)?num:trimmed;
+  }));
+}
+
+/* ---------------- Add / delete shared batches ---------------- */
+function showPreview(analysis,source){
+  state.preview=analysis; state.previewSource=source;
+  $("previewBox").hidden=false;
+  $("pvValid").textContent=fmtInt(analysis.valid.length);
+  $("pvDup").textContent=fmtInt(analysis.duplicates.length);
+  $("pvRejected").textContent=fmtInt(analysis.rejected.length);
+  $("pvSkipped").textContent=fmtInt(analysis.skippedTotals);
+  $("detectedMonthHint").textContent=analysis.detectedMonth?("تم التعرف على شهر مطالبة من العنوان/اسم الملف: "+monthLabel(analysis.detectedMonth)+" ("+analysis.detectedMonth+")"):"";
+  let html="";
+  if(analysis.headerRowIndex<0){
+    html='<div class="alert error">لم نتعرف على صف العناوين. لازم الشيت يحتوي أعمدة: اسم المستشفى، القسم، العدد، القيمة، ويفضل شهر المطالبة. نزّل النموذج الفارغ وقارن العناوين.</div>';
+  }else{
+    html+='<p><b>المصدر:</b> '+esc(source.fileName)+(source.sheetName?" · شيت: "+esc(source.sheetName):"")+'</p>';
+    html+='<p><b>شهور المطالبة الصالحة:</b> '+(analysis.months.length?analysis.months.map(m=>esc(monthLabel(m))+" ("+m+")").join("، "):"—")+
+      ' · <b>إجمالي العدد:</b> <span class="mono">'+fmtInt(analysis.totalCount)+'</span> · <b>إجمالي القيمة المحصلة:</b> <span class="mono">'+fmtMoney(analysis.totalValue)+'</span> جنيه</p>';
+    if(analysis.newHospitals.length)html+='<div class="alert warn"><b>منشآت جديدة ستُضاف:</b> '+analysis.newHospitals.map(esc).join("، ")+'</div>';
+    if(analysis.newDepts.length)html+='<div class="alert warn"><b>أقسام جديدة ستُضاف:</b> '+analysis.newDepts.map(esc).join("، ")+'</div>';
+    if(analysis.valid.length){
+      html+='<h3>أول الصفوف الصالحة</h3><table><thead><tr><th>المنشأة</th><th>القسم</th><th>شهر المطالبة</th><th class="num">العدد</th><th class="num">القيمة</th></tr></thead><tbody>'+
+        analysis.valid.slice(0,20).map(r=>"<tr><td>"+esc(r.hospital)+"</td><td>"+esc(r.department)+'</td><td class="mono">'+esc(r.claim_month)+'</td><td class="num">'+fmtInt(r.count)+'</td><td class="num">'+fmtMoney(r.value)+"</td></tr>").join("")+"</tbody></table>";
+      if(analysis.valid.length>20)html+='<p class="muted small">ومعاهم '+fmtInt(analysis.valid.length-20)+' صفاً صالحاً آخر.</p>';
+    }
+    if(analysis.duplicates.length){
+      html+='<h3>صفوف مكررة لن تُضاف</h3><ul class="list">'+analysis.duplicates.slice(0,15).map(r=>"<li>"+esc(r.hospital)+" · "+esc(r.department)+" · "+esc(r.claim_month)+" · "+fmtInt(r.count)+" / "+fmtMoney(r.value)+"</li>").join("")+"</ul>";
+    }
+    if(analysis.rejected.length){
+      html+='<h3>صفوف مرفوضة</h3><ul class="list">'+analysis.rejected.slice(0,20).map(r=>"<li>صف "+fmtInt(r.rowNumber)+": "+esc(r.reason)+(r.preview?" — "+esc(r.preview):"")+"</li>").join("")+"</ul>";
+    }
+  }
+  $("previewDetails").innerHTML=html;
+  $("confirmAddBtn").disabled=!analysis.valid.length||state.busy;
+  $("addStatus").textContent=analysis.valid.length?"راجع المعاينة، وبعد التأكيد هتتبعت للمصدر المركزي وتظهر عند الكل.":"لا توجد صفوف صالحة للإضافة في هذه المعاينة.";
+  $("previewBox").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function clearPreview(){
+  state.preview=null;state.previewSource=null;$("previewBox").hidden=true;$("addStatus").textContent="";
+}
+async function handleFile(file){
+  if(!file)return;
+  clearPreview();
+  const lower=file.name.toLowerCase();
+  try{
+    setStatus("جاري قراءة الملف…","");
+    let sheets;
+    if(lower.endsWith(".xlsx"))sheets=await readXlsx(await file.arrayBuffer());
+    else if(lower.endsWith(".csv")||lower.endsWith(".tsv")||lower.endsWith(".txt"))sheets=[{name:"CSV",rows:parseDelimited(await file.text())}];
+    else if(lower.endsWith(".xls"))throw new Error("ملفات .xls القديمة غير مدعومة في القارئ الآمن؛ احفظ الملف بصيغة .xlsx أو CSV وارفعه تاني.");
+    else throw new Error("صيغة الملف غير مدعومة. ارفع .xlsx أو .csv.");
+    state.upload={fileName:file.name,sheets};
+    $("sheetSelect").innerHTML=sheets.map((s,i)=>'<option value="'+i+'">'+esc(s.name)+" ("+fmtInt(s.rows.length)+" صف)</option>").join("");
+    $("sheetSelect").disabled=false;
+    analyzeSelectedSheet();
+    setStatus("متصل بالمصدر المركزي المشترك","ok");
+  }catch(err){
+    state.upload=null;$("sheetSelect").innerHTML="<option>تعذر قراءة الملف</option>";$("sheetSelect").disabled=true;
+    showAlert(err.message||String(err),"error"); setStatus("تعذر قراءة الملف","err");
+  }
+}
+function analyzeSelectedSheet(){
+  if(!state.upload)return;
+  const idx=Number($("sheetSelect").value||0), sheet=state.upload.sheets[idx];
+  if(!sheet)return;
+  const analysis=analyzeGrid(sheet.rows,$("fallbackMonth").value||null,state.upload.fileName,sheet.name);
+  showPreview(analysis,{fileName:state.upload.fileName,sheetName:sheet.name});
+}
+function analyzePaste(){
+  const text=$("pasteInput").value.trim();
+  if(!text){toast("الصق بيانات الجدول أولاً.");return;}
+  state.upload=null;$("sheetSelect").innerHTML="<option>بيانات ملصقة</option>";$("sheetSelect").disabled=true;
+  const analysis=analyzeGrid(parseDelimited(text),$("fallbackMonth").value||null,"بيانات ملصقة","لصق");
+  showPreview(analysis,{fileName:"بيانات ملصقة",sheetName:"لصق"});
+}
+async function postToCentral(payload){
+  await fetch(API_URL,{
+    method:"POST",mode:"no-cors",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(payload)
+  });
+}
+async function pollVerify(check,attempts){
+  for(let i=0;i<(attempts||7);i++){
+    await new Promise(r=>setTimeout(r,i===0?900:1400));
+    const data=await refreshData({silent:true,force:true});
+    if(data&&check())return true;
+  }
+  return false;
+}
+async function confirmAdd(){
+  if(!state.preview||!state.preview.valid.length||state.busy)return;
+  const rows=state.preview.valid.map(r=>({...r}));
+  const fileName=state.previewSource?state.previewSource.fileName:"شيت مطابقة";
+  const addedBy=$("addedBy").value.trim()||"زائر اللينك";
+  const beforeBatchIds=new Set(state.batches.map(b=>String(b.batch_id||"")));
+  const expectedKeys=new Set(rows.map(r=>duplicateKey(r.hospital,r.department,r.claim_month,r.count,r.value)));
+  state.busy=true;updateDownloadButtons();$("confirmAddBtn").disabled=true;
+  $("addStatus").textContent="جاري إرسال الدفعة للمصدر المركزي والتحقق من ظهورها عند الكل…";
+  setStatus("جاري إضافة الدفعة للمصدر المركزي…","");
+  try{
+    await postToCentral({action:"addBatch",added_by:addedBy,file_name:fileName,rows});
+    let foundBatch=null;
+    const verified=await pollVerify(()=>{
+      const newBatch=state.batches.find(b=>!beforeBatchIds.has(String(b.batch_id||""))&&String(b.status||"active")!=="deleted");
+      if(newBatch&&state.claims.some(r=>r.batch_id===String(newBatch.batch_id))){foundBatch=newBatch;return true;}
+      const matched=state.claims.filter(r=>r.batch_id&&r.batch_id!=="BASE"&&expectedKeys.has(duplicateKey(r.hospital,r.department,r.claim_month,r.count,r.value)));
+      if(matched.length){foundBatch=state.batches.find(b=>String(b.batch_id)===matched[0].batch_id)||{batch_id:matched[0].batch_id};return true;}
+      return false;
+    },7);
+    if(!verified)throw new Error("لم يظهر تأكيد الإضافة من المصدر المركزي بعد. اضغط تحديث البيانات وتحقق من سجل الدفعات قبل إعادة الإرسال؛ فحص المكرر سيمنع التكرار لو كانت وصلت.");
+    state.hospital=rows[0].hospital;state.month=rows[0].claim_month;ensureSelection();renderAll();
+    const msg="تمت الإضافة وتأكد ظهورها في المصدر المركزي"+(foundBatch&&foundBatch.batch_id?" (دفعة "+foundBatch.batch_id+")":"")+". دلوقتي ظاهرة عند الكل.";
+    clearPreview();$("fileInput").value="";$("pasteInput").value="";state.upload=null;
+    $("sheetSelect").innerHTML="<option>لم يتم اختيار ملف بعد</option>";$("sheetSelect").disabled=true;
+    showAlert(msg,"success");toast(msg);setStatus("متصل بالمصدر المركزي المشترك","ok");
+  }catch(err){
+    $("addStatus").textContent=err.message||String(err);
+    showAlert(err.message||String(err),"error");setStatus("لم يتم تأكيد الإضافة","err");
+  }finally{
+    state.busy=false;updateDownloadButtons();
+    if(state.preview)$("confirmAddBtn").disabled=!state.preview.valid.length;
+  }
+}
+function openDeleteModal(batchId){
+  const batch=state.batches.find(b=>String(b.batch_id)===String(batchId));
+  if(!batch||batchId==="BASE")return;
+  state.pendingDelete=batchId;
+  $("modalText").textContent="هتحذف دفعة «"+(batch.file_name||batchId)+"» ("+fmtInt(batch.rows)+" صف، شهر/شهور مطالبة "+displayClaimMonths(batch.claim_months)+") من المصدر المركزي، والحذف هيظهر عند الكل. البيانات الأساسية مش هتتأثر.";
+  $("modalBackdrop").hidden=false;$("modalConfirm").focus();
+}
+function closeDeleteModal(){ state.pendingDelete=null;$("modalBackdrop").hidden=true; }
+async function confirmDelete(){
+  const batchId=state.pendingDelete; if(!batchId||state.busy)return;
+  closeDeleteModal();state.busy=true;updateDownloadButtons();
+  setStatus("جاري حذف الدفعة من المصدر المركزي…","");
+  try{
+    await postToCentral({action:"deleteBatch",batch_id:batchId});
+    const verified=await pollVerify(()=>{
+      const batch=state.batches.find(b=>String(b.batch_id)===String(batchId));
+      return !state.claims.some(r=>r.batch_id===String(batchId))&&(!batch||String(batch.status||"")==="deleted");
+    },7);
+    if(!verified)throw new Error("لم يظهر تأكيد الحذف من المصدر المركزي بعد. اضغط تحديث البيانات وتحقق من سجل الدفعات.");
+    const msg="تم حذف الدفعة "+batchId+" وتأكد اختفاؤها من المصدر المركزي عند الكل.";
+    showAlert(msg,"success");toast(msg);setStatus("متصل بالمصدر المركزي المشترك","ok");
+  }catch(err){
+    showAlert(err.message||String(err),"error");setStatus("لم يتم تأكيد الحذف","err");
+  }finally{state.busy=false;updateDownloadButtons();}
+}
+
+/* ---------------- Downloads ---------------- */
+function safeFilename(s){ return String(s||"").replace(/[\\/:*?"<>|]+/g,"-").replace(/\s+/g,"-").slice(0,120); }
+function exportBase(){ return "مطالبات-"+safeFilename(state.hospital)+"-"+state.month; }
+function downloadBlob(filename,blob){
+  const url=URL.createObjectURL(blob), a=document.createElement("a");
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+function csvEscape(v){ const s=String(v??""); return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+function claimExportRows(rows){
+  return rows.map(r=>[r.hospital,r.claim_month,monthLabel(r.claim_month),r.department,r.count,r.value,r.contribution,dateOnly(r.delivery_date),r.source_label,r.source_file,r.source_sheet,r.source_row,r.batch_id,r.added_by,formatDateTime(r.added_at),r.record_id]);
+}
+const CLAIM_EXPORT_HEADERS=["اسم المستشفى / المنشأة","شهر المطالبة","شهر المطالبة بالعربي","القسم / نوع المطالبة","العدد","القيمة المحصلة","المساهمة","تاريخ التسليم (معلومة فقط)","المصدر","ملف المصدر","شيت المصدر","صف المصدر","الدفعة","أضافها","وقت الإضافة","معرف السجل"];
+function buildFilterCsv(){
+  const lines=[CLAIM_EXPORT_HEADERS.map(csvEscape).join(",")];
+  selectionRows().forEach(r=>lines.push(claimExportRows([r])[0].map(csvEscape).join(",")));
+  return {filename:exportBase()+".csv",blob:new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"})};
+}
+function buildFilterXlsx(){
+  const rows=selectionRows(), t=totalsOf(rows), mt=totalsOf(monthRows());
+  return {filename:exportBase()+".xlsx",blob:writeXlsx([
+    {name:"ملخص",rows:[
+      ["مطالبات جنوب سيناء"],["المستشفى / المنشأة",state.hospital],["شهر المطالبة",state.month],["شهر المطالبة بالعربي",monthLabel(state.month)],
+      ["إجمالي العدد",t.count],["إجمالي القيمة المحصلة (جنيه)",t.value],["إجمالي المساهمة (للعرض فقط)",t.contribution],
+      ["متوسط قيمة المطالبة",t.count?t.value/t.count:0],["نسبة المنشأة من قيمة الشهر",mt.value?t.value/mt.value:0],
+      ["ملحوظة","التجميع بشهر المطالبة فقط، والقيمة هي القيمة المحصلة وليست المساهمة."]
+    ]},
+    {name:"تقسيمة القسم",rows:[["القسم / نوع المطالبة","العدد","القيمة المحصلة","نسبة القيمة","نسبة العدد"],
+      ...deptAgg().map(d=>[d.department,d.count,d.value,t.value?d.value/t.value:0,t.count?d.count/t.count:0]),
+      ["الإجمالي",t.count,t.value,1,1]]},
+    {name:"الصفوف الأصلية",rows:[CLAIM_EXPORT_HEADERS,...claimExportRows(rows)]},
+    {name:"الاتجاه الشهري",rows:[["شهر المطالبة","الشهر بالعربي","العدد","القيمة المحصلة"],...trendData().map(d=>[d.month,monthLabel(d.month),d.count,d.value])]}
+  ])};
+}
+function buildAllXlsx(){
+  const sorted=[...state.claims].sort((a,b)=>a.claim_month.localeCompare(b.claim_month)||a.hospital.localeCompare(b.hospital,"ar")||b.value-a.value);
+  return {filename:"مطالبات-جنوب-سيناء-كل-البيانات.xlsx",blob:writeXlsx([
+    {name:"كل المطالبات",rows:[CLAIM_EXPORT_HEADERS,...claimExportRows(sorted)]},
+    {name:"سجل الدفعات",rows:[["الدفعة","وقت الإضافة","أضافها","الملف","شهر/شهور المطالبة","الصفوف","إجمالي العدد","إجمالي القيمة","الحالة"],
+      ...state.batches.map(b=>[b.batch_id,formatDateTime(b.added_at),b.added_by,b.file_name,displayClaimMonths(b.claim_months),Number(b.rows)||0,Number(b.count_total)||0,Number(b.value_total)||0,b.status||"active"])]}
+  ])};
+}
+function buildTemplate(){
+  return {filename:"نموذج-شيت-مطابقة-مطالبات-جنوب-سيناء.xlsx",blob:writeXlsx([
+    {name:"مطابقة",rows:[["اسم المستشفى","القسم","شهر المطالبة","العدد","المساهمة","القيمة","تاريخ التسليم"]]},
+    {name:"تعليمات",rows:[
+      ["تعليمات تعبئة شيت المطابقة"],
+      ["شهر المطالبة بصيغة YYYY-MM مثال 2026-11، وهو أساس التجميع."],
+      ["القيمة هي القيمة المحصلة، وليست المساهمة."],
+      ["تاريخ التسليم اختياري وللعرض فقط."],
+      ["لا تضف صف إجمالي؛ الداشبورد يحسب الإجمالي ويستبعد صفوف الإجمالي والتوقيع."],
+      ["أمثلة أقسام: داخلي، عيادات خارجية، طوارئ، أدوية موافقات مسبقة، غسيل كلوي، أدوية ملخص خروج، علاج طبيعي."]
+    ]}
+  ])};
+}
+function buildTextSummary(){
+  const t=totalsOf(selectionRows()), mt=totalsOf(monthRows());
+  const lines=[
+    "ملخص مطالبات "+state.hospital,
+    "شهر مطالبة: "+monthLabel(state.month)+" ("+state.month+")",
+    "إجمالي العدد: "+fmtInt(t.count),
+    "إجمالي القيمة المحصلة: "+fmtMoney(t.value)+" جنيه",
+    "متوسط قيمة المطالبة: "+fmtMoney(t.count?t.value/t.count:0)+" جنيه",
+    "نسبة المنشأة من قيمة الشهر: "+fmtPct(t.value,mt.value),
+    "",
+    "تقسيمة القسم / نوع المطالبة:",
+    ...deptAgg().map(d=>"- "+d.department+": العدد "+fmtInt(d.count)+"، القيمة "+fmtMoney(d.value)+" جنيه ("+fmtPct(d.value,t.value)+")"),
+    "",
+    "التجميع بشهر المطالبة فقط، والقيمة هي القيمة المحصلة وليست المساهمة."
+  ];
+  return {filename:exportBase()+"-ملخص.txt",blob:new Blob(["﻿"+lines.join("\r\n")],{type:"text/plain;charset=utf-8"})};
+}
+const CHART={accent:"#0b5563",accent2:"#2e9db4",amber:"#b97a14",ink:"#10222b",dim:"#5b7180",grid:"#d7e2e5",
+  font:'"IBM Plex Sans Arabic",system-ui,sans-serif',mono:'"IBM Plex Mono",ui-monospace,monospace'};
+function makeCanvas(width,height){
+  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height);return [canvas,ctx];
+}
+function roundRect(ctx,x,y,w,h,r){
+  const rr=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+rr,y);ctx.lineTo(x+w-rr,y);
+  ctx.arcTo(x+w,y,x+w,y+rr,rr);ctx.lineTo(x+w,y+h-rr);ctx.arcTo(x+w,y+h,x+w-rr,y+h,rr);
+  ctx.lineTo(x+rr,y+h);ctx.arcTo(x,y+h,x,y+h-rr,rr);ctx.lineTo(x,y+rr);ctx.arcTo(x,y,x+rr,y,rr);ctx.closePath();
+}
+function chartHeader(ctx,width,title,subtitle){
+  ctx.fillStyle=CHART.accent;ctx.fillRect(0,0,width,14);ctx.direction="rtl";ctx.textAlign="right";
+  ctx.fillStyle=CHART.ink;ctx.font="700 52px "+CHART.font;ctx.fillText(title,width-72,108);
+  ctx.fillStyle=CHART.dim;ctx.font="500 34px "+CHART.font;ctx.fillText(subtitle,width-72,162);return 200;
+}
+function chartFooter(ctx,width,height){
+  ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.dim;ctx.font="400 28px "+CHART.font;
+  ctx.fillText("التجميع بشهر المطالبة فقط، والقيمة هي القيمة المحصلة وليست المساهمة — مطالبات جنوب سيناء",width-72,height-44);
+}
+async function drawDeptChart(){
+  await document.fonts.ready;
+  const rows=deptAgg(), t=totalsOf(selectionRows()), width=1800,rowH=118;
+  const height=Math.max(900,300+rows.length*rowH+110), made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
+  const top=chartHeader(ctx,width,"تقسيمة القسم / نوع المطالبة — "+state.hospital,
+    "شهر مطالبة "+monthLabel(state.month)+" ("+state.month+") · إجمالي العدد "+fmtInt(t.count)+" · إجمالي القيمة المحصلة "+fmtMoney(t.value)+" جنيه");
+  const metricTotal=state.metric==="value"?t.value:t.count,barRight=width-72,barLeft=72,barWidth=barRight-barLeft;
+  let y=top+56;
+  rows.forEach(d=>{
+    const share=metricTotal?d[state.metric]/metricTotal:0;
+    ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="600 36px "+CHART.font;ctx.fillText(d.department,barRight,y);
+    ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 32px "+CHART.mono;
+    ctx.fillText(fmtInt(d.count)+"  ·  "+fmtMoney(d.value)+" EGP  ·  "+fmtPct(d.value,t.value),barLeft,y);
+    ctx.fillStyle="#e0eef0";roundRect(ctx,barLeft,y+18,barWidth,30,15);ctx.fill();
+    const fillW=Math.max(share*barWidth,d[state.metric]>0?18:0);
+    if(fillW>0){ctx.fillStyle=CHART.accent;roundRect(ctx,barRight-fillW,y+18,fillW,30,15);ctx.fill();}
+    y+=rowH;
+  });
+  chartFooter(ctx,width,height);return canvas;
+}
+async function drawTrendChart(){
+  await document.fonts.ready;
+  const data=trendData(),width=1800,height=1050,made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
+  const top=chartHeader(ctx,width,"الاتجاه الشهري — "+state.hospital,"عبر شهور المطالبة: الأعمدة للقيمة المحصلة (جنيه)، والخط للعدد");
+  const plotLeft=150,plotRight=width-150,plotTop=top+70,plotBottom=height-190,plotW=plotRight-plotLeft,plotH=plotBottom-plotTop;
+  const maxV=Math.max(1,...data.map(d=>d.value)),maxC=Math.max(1,...data.map(d=>d.count));
+  ctx.font="500 28px "+CHART.mono;
+  for(let i=0;i<=4;i++){const gy=plotBottom-plotH*i/4;
+    ctx.strokeStyle=CHART.grid;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(plotLeft,gy);ctx.lineTo(plotRight,gy);ctx.stroke();
+    ctx.direction="ltr";ctx.fillStyle=CHART.accent;ctx.textAlign="right";ctx.fillText(compact(maxV*i/4),plotLeft-16,gy+10);
+    ctx.fillStyle=CHART.amber;ctx.textAlign="left";ctx.fillText(compact(maxC*i/4),plotRight+16,gy+10);
+  }
+  const slot=plotW/Math.max(1,data.length),barW=Math.min(44,slot*.62);
+  data.forEach((d,i)=>{const cx=plotLeft+slot*i+slot/2,bh=d.value/maxV*plotH;
+    if(bh>0){ctx.fillStyle=CHART.accent2;roundRect(ctx,cx-barW/2,plotBottom-bh,barW,bh,6);ctx.fill();}
+    if(data.length<=18||i%2===0||i===data.length-1){
+      ctx.save();ctx.translate(cx,plotBottom+26);ctx.rotate(-Math.PI/5);ctx.direction="ltr";ctx.textAlign="right";
+      ctx.fillStyle=CHART.dim;ctx.font="500 26px "+CHART.mono;ctx.fillText(d.label,0,0);ctx.restore();
+    }
+  });
+  ctx.strokeStyle=CHART.amber;ctx.lineWidth=4;ctx.beginPath();
+  data.forEach((d,i)=>{const cx=plotLeft+slot*i+slot/2,cy=plotBottom-d.count/maxC*plotH;if(i===0)ctx.moveTo(cx,cy);else ctx.lineTo(cx,cy);});
+  ctx.stroke();ctx.fillStyle=CHART.amber;
+  data.forEach((d,i)=>{const cx=plotLeft+slot*i+slot/2,cy=plotBottom-d.count/maxC*plotH;ctx.beginPath();ctx.arc(cx,cy,6,0,Math.PI*2);ctx.fill();});
+  const legendY=plotTop-34;ctx.direction="rtl";ctx.textAlign="right";ctx.font="600 30px "+CHART.font;
+  ctx.fillStyle=CHART.accent2;ctx.fillRect(width-106,legendY-26,34,22);ctx.fillStyle=CHART.ink;
+  ctx.fillText("القيمة المحصلة",width-120,legendY);
+  const countX=width-120-ctx.measureText("القيمة المحصلة").width-70;
+  ctx.strokeStyle=CHART.amber;ctx.beginPath();ctx.moveTo(countX,legendY-15);ctx.lineTo(countX-44,legendY-15);ctx.stroke();
+  ctx.fillText("العدد",countX-58,legendY);
+  chartFooter(ctx,width,height);return canvas;
+}
+async function drawSummaryPage(){
+  await document.fonts.ready;
+  const rows=[...deptAgg()].sort((a,b)=>b.value-a.value),t=totalsOf(selectionRows()),mt=totalsOf(monthRows());
+  const width=1800,rowH=104,height=Math.max(1250,620+rows.length*rowH+110),made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
+  const top=chartHeader(ctx,width,"ملخص مطالبات "+state.hospital,"شهر مطالبة "+monthLabel(state.month)+" ("+state.month+")");
+  const kpis=[["إجمالي العدد",fmtInt(t.count),"مطالبة"],["إجمالي القيمة المحصلة",fmtMoney(t.value),"جنيه"],
+    ["متوسط قيمة المطالبة",fmtMoney(t.count?t.value/t.count:0),"جنيه للمطالبة"],["نسبة المنشأة من قيمة الشهر",fmtPct(t.value,mt.value),"من كل المنشآت"]];
+  const gap=28,boxW=(width-144-gap*3)/4,boxY=top+36,boxH=210;
+  kpis.forEach((k,i)=>{const x=width-72-boxW-i*(boxW+gap),primary=i<2;
+    ctx.fillStyle=primary?CHART.accent:"#f4f8f8";roundRect(ctx,x,boxY,boxW,boxH,24);ctx.fill();
+    if(!primary){ctx.strokeStyle=CHART.grid;ctx.lineWidth=2;roundRect(ctx,x,boxY,boxW,boxH,24);ctx.stroke();}
+    ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=primary?"#fff":CHART.dim;ctx.font="600 30px "+CHART.font;
+    ctx.fillText(k[0],x+boxW-28,boxY+58);
+    ctx.direction="ltr";ctx.fillStyle=primary?"#fff":CHART.ink;ctx.font="700 "+(k[1].length>12?44:56)+"px "+CHART.mono;
+    ctx.fillText(k[1],x+boxW-28,boxY+138);
+    ctx.direction="rtl";ctx.fillStyle=primary?"#d7ecef":CHART.dim;ctx.font="400 28px "+CHART.font;
+    ctx.fillText(k[2],x+boxW-28,boxY+182);
+  });
+  ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="700 40px "+CHART.font;
+  ctx.fillText("تقسيمة القسم / نوع المطالبة",width-72,boxY+boxH+84);
+  const barRight=width-72,barLeft=72,barWidth=barRight-barLeft;let y=boxY+boxH+150;
+  rows.forEach(d=>{const share=t.value?d.value/t.value:0;
+    ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="600 34px "+CHART.font;ctx.fillText(d.department,barRight,y);
+    ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 30px "+CHART.mono;
+    ctx.fillText(fmtInt(d.count)+"  ·  "+fmtMoney(d.value)+" EGP  ·  "+fmtPct(d.value,t.value),barLeft,y);
+    ctx.fillStyle="#e0eef0";roundRect(ctx,barLeft,y+16,barWidth,26,13);ctx.fill();
+    const fillW=Math.max(share*barWidth,d.value>0?16:0);
+    if(fillW>0){ctx.fillStyle=CHART.accent;roundRect(ctx,barRight-fillW,y+16,fillW,26,13);ctx.fill();}
+    y+=rowH;
+  });
+  chartFooter(ctx,width,height);return canvas;
+}
+function canvasToBlob(canvas,type,quality){
+  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("تعذر إنشاء الصورة.")),type,quality));
+}
+async function buildSummaryPdf(canvas){
+  const jpeg=new Uint8Array(await (await canvasToBlob(canvas,"image/jpeg",.92)).arrayBuffer());
+  const pageW=841.89,pageH=595.28,margin=28;
+  const scale=Math.min((pageW-margin*2)/canvas.width,(pageH-margin*2)/canvas.height);
+  const imgW=canvas.width*scale,imgH=canvas.height*scale,imgX=(pageW-imgW)/2,imgY=(pageH-imgH)/2;
+  const enc=new TextEncoder(),parts=[],offsets=[];let length=0;
+  const push=(data)=>{const bytes=typeof data==="string"?enc.encode(data):data;parts.push(bytes);length+=bytes.length;};
+  const obj=(num,body)=>{offsets[num]=length;push(num+" 0 obj\n"+body+"\nendobj\n");};
+  push("%PDF-1.4\n");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pageW+" "+pageH+"] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
+  offsets[4]=length;
+  push("4 0 obj\n<< /Type /XObject /Subtype /Image /Width "+canvas.width+" /Height "+canvas.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpeg.length+" >>\nstream\n");
+  push(jpeg);push("\nendstream\nendobj\n");
+  const content="q "+imgW.toFixed(2)+" 0 0 "+imgH.toFixed(2)+" "+imgX.toFixed(2)+" "+imgY.toFixed(2)+" cm /Im0 Do Q";
+  obj(5,"<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
+  const xrefAt=length;let xref="xref\n0 6\n0000000000 65535 f \n";
+  for(let i=1;i<=5;i++)xref+=String(offsets[i]||0).padStart(10,"0")+" 00000 n \n";
+  push(xref);push("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xrefAt+"\n%%EOF\n");
+  return new Blob(parts,{type:"application/pdf"});
+}
+async function handleDownload(kind){
+  if(state.busy)return;
+  const labels={xlsx:"Excel نتيجة الفلتر",csv:"CSV نتيجة الفلتر",pdf:"ملخص PDF",txt:"الملخص النصي",deptPng:"صورة Chart القسم",trendPng:"صورة Chart الاتجاه",allXlsx:"Excel كل البيانات",template:"نموذج شيت المطابقة"};
+  $("downloadStatus").textContent="جاري تجهيز "+(labels[kind]||"الملف")+"…";
+  try{
+    let file;
+    if(kind==="xlsx")file=buildFilterXlsx();
+    else if(kind==="csv")file=buildFilterCsv();
+    else if(kind==="txt")file=buildTextSummary();
+    else if(kind==="allXlsx")file=buildAllXlsx();
+    else if(kind==="template")file=buildTemplate();
+    else if(kind==="deptPng")file={filename:exportBase()+"-تقسيمة-القسم.png",blob:await canvasToBlob(await drawDeptChart(),"image/png")};
+    else if(kind==="trendPng")file={filename:exportBase()+"-الاتجاه-الشهري.png",blob:await canvasToBlob(await drawTrendChart(),"image/png")};
+    else if(kind==="pdf")file={filename:exportBase()+"-ملخص.pdf",blob:await buildSummaryPdf(await drawSummaryPage())};
+    else return;
+    downloadBlob(file.filename,file.blob);
+    $("downloadStatus").textContent="تم تنزيل "+file.filename+" على جهازك.";
+    toast("تم تنزيل "+file.filename);
+  }catch(err){
+    $("downloadStatus").textContent="تعذر تجهيز التنزيل: "+(err.message||err);
+    showAlert("تعذر تجهيز التنزيل: "+(err.message||err),"error");
+  }
+}
+
+/* ---------------- Events ---------------- */
+$("refreshBtn").addEventListener("click",()=>refreshData({message:"تم تحديث البيانات من المصدر المركزي."}));
+$("refreshBtn2").addEventListener("click",()=>refreshData({message:"تم تحديث البيانات من المصدر المركزي."}));
+$("searchInput").addEventListener("input",(e)=>{state.search=e.target.value;renderFilters();renderFacilities();});
+$("hospitalSelect").addEventListener("change",(e)=>{state.hospital=e.target.value;renderAll();});
+$("yearSelect").addEventListener("change",(e)=>{
+  const months=[...new Set(state.claims.map(r=>r.claim_month))].sort().filter(m=>m.startsWith(e.target.value+"-"));
+  const same=e.target.value+"-"+state.month.slice(5,7);
+  if(months.includes(same))state.month=same;
+  else{
+    const target=Number(state.month.slice(5,7));
+    state.month=[...months].sort((a,b)=>Math.abs(Number(a.slice(5,7))-target)-Math.abs(Number(b.slice(5,7))-target))[0]||state.month;
+  }
+  renderAll();
+});
+$("monthSelect").addEventListener("change",(e)=>{state.month=e.target.value;renderAll();});
+$("metricValue").addEventListener("click",()=>{state.metric="value";renderDept();});
+$("metricCount").addEventListener("click",()=>{state.metric="count";renderDept();});
+document.querySelectorAll("[data-download]").forEach(btn=>btn.addEventListener("click",()=>handleDownload(btn.getAttribute("data-download"))));
+$("fileInput").addEventListener("change",(e)=>handleFile(e.target.files&&e.target.files[0]));
+$("sheetSelect").addEventListener("change",analyzeSelectedSheet);
+$("analyzePasteBtn").addEventListener("click",analyzePaste);
+$("fallbackMonth").addEventListener("change",()=>{
+  if(state.upload)analyzeSelectedSheet();
+  else if($("pasteInput").value.trim()&&state.preview)analyzePaste();
+});
+$("confirmAddBtn").addEventListener("click",confirmAdd);
+$("clearPreviewBtn").addEventListener("click",clearPreview);
+$("modalCancel").addEventListener("click",closeDeleteModal);
+$("modalConfirm").addEventListener("click",confirmDelete);
+$("modalBackdrop").addEventListener("click",(e)=>{if(e.target===$("modalBackdrop"))closeDeleteModal();});
+document.addEventListener("keydown",(e)=>{if(e.key==="Escape"&&!$("modalBackdrop").hidden)closeDeleteModal();});
+refreshData();
+</script>
+</body>
+</html>
