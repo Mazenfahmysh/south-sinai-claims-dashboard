@@ -121,29 +121,38 @@ tr.selected{background:var(--accent-soft)}
 .spinner{width:42px;height:42px;border:5px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:auto}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.spinner{animation-duration:2s}}
+.tabs{display:flex;gap:10px;margin-top:18px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:8px;box-shadow:var(--shadow)}
+.tab-btn{flex:1;border:0;background:transparent;border-radius:13px;padding:12px 14px;font-weight:700;font-size:1.02rem;color:var(--dim)}
+.tab-btn[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+.init-filters{grid-template-columns:1.35fr 1.65fr .7fr 1fr;margin-top:18px}
+.init-table td.num,.init-table th.num{white-space:normal}
+.service-btn{border:0;background:none;padding:4px 0;font-weight:700;text-align:right;min-height:36px;color:var(--ink)}
+.service-btn:hover{color:var(--accent);text-decoration:underline}
 @media(max-width:900px){
-  .filters{grid-template-columns:1fr 1fr}.two,.add-grid{grid-template-columns:1fr}
+  .filters,.init-filters{grid-template-columns:1fr 1fr}.two,.add-grid{grid-template-columns:1fr}
   .source-grid{grid-template-columns:1fr}.preview-stats{grid-template-columns:1fr 1fr}
 }
 @media(max-width:620px){
   .wrap{width:calc(100% - 20px);padding-top:12px}.hero{padding:22px 18px;border-radius:20px}
-  .filters,.kpis,.notes{grid-template-columns:1fr}.card{padding:16px;border-radius:18px}
+  .filters,.init-filters,.kpis,.notes{grid-template-columns:1fr}.card{padding:16px;border-radius:18px}
+  .tabs{flex-direction:column}.init-table th,.init-table td{font-size:.86rem;padding:8px 3px}
   th,td{padding:9px 4px;font-size:.92rem}.dept-top{align-items:flex-start;flex-direction:column;gap:2px}
   .dept-num{white-space:normal}.meta{grid-template-columns:1fr}.batch{flex-direction:column}
   .hero-actions .btn{flex:1}.downloads .btn{flex:1 1 46%}
 }
-@media print{.hero-actions,.downloads,#add-section,.toast{display:none!important}body{background:#fff}.card,.hero{box-shadow:none}}
+@media print{.hero-actions,.downloads,.tabs,#add-section,#add-init-section,.toast{display:none!important}body{background:#fff}.card,.hero{box-shadow:none}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <section class="hero">
     <h1>مطالبات محافظة جنوب سيناء</h1>
-    <p>داشبورد مشترك مرتبط بمصدر بيانات مركزي واحد. التجميع بشهر المطالبة فقط، والقيمة المعروضة هي القيمة المحصلة وليست المساهمة. أي إضافة شيت مطابقة تظهر عند كل من يفتح اللينك، وكل مستخدم يقدر يفلتر وينزّل نتيجته والـcharts على جهازه.</p>
+    <p>داشبورد مشترك مرتبط بمصدر بيانات مركزي واحد، بقسمين مستقلين: مطالبات المنشآت (التجميع بشهر المطالبة فقط، والقيمة المعروضة هي القيمة المحصلة وليست المساهمة)، والمبادرات وتنظيم الأسرة (مخرج شهري حسب نوع المبادرة/الخدمة). أي إضافة تظهر عند كل من يفتح اللينك، وكل مستخدم يقدر يفلتر وينزّل نتيجته والـcharts على جهازه.</p>
     <div class="hero-actions">
-      <a class="btn primary" href="#add-section">إضافة شيت مطابقة</a>
+      <a class="btn primary" href="#add-section" id="heroAddClaims">إضافة شيت مطابقة</a>
+      <button class="btn ghost" id="heroInitBtn" type="button">المبادرات وتنظيم الأسرة</button>
       <button class="btn ghost" id="refreshBtn" type="button">تحديث البيانات</button>
-      <a class="btn ghost" href="#downloads">التنزيلات</a>
+      <a class="btn ghost" href="#downloads" id="heroDownloads">التنزيلات</a>
     </div>
   </section>
 
@@ -152,7 +161,7 @@ tr.selected{background:var(--accent-soft)}
     <span class="muted" id="datasetSummary"></span>
     <span class="muted" id="lastRefresh"></span>
   </div>
-  <div class="alert warn"><b>تنبيه مشاركة:</b> أي شخص معاه اللينك يقدر يضيف شيت مطابقة أو يحذف دفعة مضافة، والإضافة أو الحذف هيظهر عند الكل. البيانات الأساسية لا يمكن حذفها.</div>
+  <div class="alert warn"><b>تنبيه مشاركة:</b> أي شخص معاه اللينك يقدر يضيف شيت مطابقة أو شيت مبادرات أو يحذف دفعة مضافة، والإضافة أو الحذف هيظهر عند الكل. البيانات الأساسية لا يمكن حذفها.</div>
   <div id="globalAlert" class="alert" hidden></div>
 
   <section id="loadingBox" class="card section loading">
@@ -160,6 +169,12 @@ tr.selected{background:var(--accent-soft)}
   </section>
 
   <div id="app" hidden>
+    <div class="tabs" role="tablist" aria-label="أقسام الداشبورد">
+      <button class="tab-btn" id="tabClaims" type="button" role="tab" aria-selected="true" aria-controls="claimsPanel">مطالبات المنشآت</button>
+      <button class="tab-btn" id="tabInitiatives" type="button" role="tab" aria-selected="false" aria-controls="initiativesPanel">المبادرات وتنظيم الأسرة</button>
+    </div>
+
+    <div id="claimsPanel" role="tabpanel" aria-labelledby="tabClaims">
     <section class="grid filters" aria-label="فلاتر الداشبورد">
       <div class="card">
         <label for="searchInput">بحث عن مستشفى / منشأة</label>
@@ -315,6 +330,158 @@ tr.selected{background:var(--accent-soft)}
         <div class="note"><b>أغسطس 2026:</b> توجد 28 صفاً صفرياً ضمن بيانات الشهر، وهي محسوبة كما وردت ولا تضيف عدداً أو قيمة.</div>
       </div>
     </section>
+    </div>
+
+    <div id="initiativesPanel" role="tabpanel" aria-labelledby="tabInitiatives" hidden>
+      <div id="initApiAlert" class="alert warn" hidden></div>
+
+      <section class="grid init-filters" aria-label="فلاتر المبادرات وتنظيم الأسرة">
+        <div class="card">
+          <label for="initSearchInput">بحث عن مبادرة / خدمة</label>
+          <input id="initSearchInput" type="search" placeholder="اكتب جزءاً من الاسم…" autocomplete="off">
+          <div class="muted small" id="initSearchHint"></div>
+        </div>
+        <div class="card">
+          <label for="initServiceSelect">نوع المبادرة / الخدمة</label>
+          <select id="initServiceSelect"></select>
+        </div>
+        <div class="card">
+          <label for="initYearSelect">السنة</label>
+          <select id="initYearSelect"></select>
+        </div>
+        <div class="card">
+          <label for="initMonthSelect">الشهر</label>
+          <select id="initMonthSelect"></select>
+        </div>
+      </section>
+
+      <p class="selection-line" id="initSelectionLine"></p>
+      <section class="grid kpis" aria-label="إجمالي الشهر المختار للمبادرات">
+        <article class="kpi">
+          <div class="label" id="initCountLabel">إجمالي العدد في الشهر</div>
+          <div class="value" id="initTotalCount">—</div>
+          <div class="unit" id="initCountUnit">خدمة / مستفيد في الشهر المختار</div>
+        </article>
+        <article class="kpi alt">
+          <div class="label" id="initValueLabel">إجمالي القيمة في الشهر</div>
+          <div class="value" id="initTotalValue">—</div>
+          <div class="unit" id="initValueUnit">جنيه — إجمالي القيمة (العدد × السعر)</div>
+        </article>
+      </section>
+
+      <section class="card section" id="init-downloads">
+        <div class="card-head">
+          <div><h2>استخراج وتنزيل المبادرات حسب فلترك</h2><p>التنزيل يتم مباشرة على جهازك ولا يغيّر البيانات المشتركة.</p></div>
+        </div>
+        <div class="downloads">
+          <button class="btn primary" data-init-download="xlsx" type="button">نتيجة الفلتر Excel</button>
+          <button class="btn" data-init-download="csv" type="button">نتيجة الفلتر CSV</button>
+          <button class="btn" data-init-download="pdf" type="button">ملخص PDF</button>
+          <button class="btn" data-init-download="txt" type="button">ملخص نصي</button>
+          <button class="btn" data-init-download="breakdownPng" type="button">Chart التقسيمة PNG</button>
+          <button class="btn" data-init-download="trendPng" type="button">Chart الاتجاه الشهري PNG</button>
+          <button class="btn" data-init-download="allXlsx" type="button">كل بيانات المبادرات Excel</button>
+          <button class="btn" data-init-download="template" type="button">نموذج شيت مبادرات فارغ</button>
+        </div>
+        <p class="muted small" id="initDownloadStatus" aria-live="polite"></p>
+      </section>
+
+      <section class="grid two section">
+        <article class="card">
+          <div class="card-head">
+            <div><h2>تقسيمة الشهر حسب نوع المبادرة / الخدمة</h2><p id="initBreakdownSubtitle"></p></div>
+            <div class="toggle" aria-label="مقياس رسم تقسيمة المبادرات">
+              <button id="initMetricValue" type="button" aria-pressed="true">القيمة</button>
+              <button id="initMetricCount" type="button" aria-pressed="false">العدد</button>
+            </div>
+          </div>
+          <div id="initBreakdownChart"></div>
+          <div id="initBreakdownTable"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div><h2 id="initTrendTitle">الاتجاه الشهري</h2><p>الأعمدة لإجمالي القيمة، والخط للعدد، عبر الشهور الموجودة في المصدر.</p></div>
+            <button class="btn small" data-init-download="trendPng" type="button">تنزيل PNG</button>
+          </div>
+          <div class="legend"><span><span class="swatch"></span>إجمالي القيمة</span><span><span class="line-swatch"></span>العدد</span></div>
+          <div id="initTrendChart"></div>
+          <p class="muted small" id="initTrendNote"></p>
+        </article>
+      </section>
+
+      <section class="card section">
+        <div class="card-head">
+          <div><h2 id="initMonthsTitle">كل الشهور</h2><p id="initMonthsSubtitle"></p></div>
+        </div>
+        <div id="initMonthsTable"></div>
+      </section>
+
+      <section class="card section" id="add-init-section">
+        <div class="card-head">
+          <div>
+            <h2>إضافة شيت مبادرات وتنظيم أسرة للبيانات المشتركة</h2>
+            <p>ارفع Excel ‏(.xlsx) أو CSV، أو الصق جدولاً. لو الملف فيه شيتات شهرية متعددة هتتقرأ كلها، مع تجاهل شيتات الإجمالي والشيتات الفاضية/الصفرية، ومعاينة وفحص مكرر قبل الإرسال. بعد التأكيد الإضافة هتسمع عند الكل.</p>
+          </div>
+          <button class="btn" data-init-download="template" type="button">تنزيل النموذج الفارغ</button>
+        </div>
+
+        <div class="grid add-grid">
+          <div class="file-box">
+            <label for="initFileInput">رفع ملف مبادرات</label>
+            <input id="initFileInput" type="file" accept=".xlsx,.csv,.tsv,.txt">
+            <p class="muted small">الشكل المتوقع زي ملف المطالبة المالية لخدمات تنظيم الأسرة والمبادرات: اسم الخدمة، عدد، سعر، إجمالي، وشهر/سنة الشيت من اسم الشيت أو عنوانه. ملفات ‎.xls القديمة حوّلها إلى ‎.xlsx أو CSV أولاً.</p>
+          </div>
+          <div>
+            <label for="initPasteInput">أو الصق بيانات الجدول هنا</label>
+            <textarea id="initPasteInput" placeholder="اسم الخدمة&#9;عدد&#9;سعر&#9;إجمالي"></textarea>
+            <button class="btn" id="initAnalyzePasteBtn" type="button">معاينة البيانات الملصقة</button>
+          </div>
+        </div>
+
+        <div class="grid add-grid" style="margin-top:16px">
+          <div>
+            <label for="initFallbackMonth">الشهر إذا لم يُعرف من اسم الشيت أو العنوان</label>
+            <input id="initFallbackMonth" type="month">
+            <p class="muted small" id="initDetectedMonthHint"></p>
+          </div>
+          <div>
+            <label for="initAddedBy">اسم اللي بيضيف (اختياري)</label>
+            <input id="initAddedBy" type="text" maxlength="80" placeholder="مثال: أحمد — إدارة المطالبات">
+          </div>
+        </div>
+
+        <div id="initPreviewBox" hidden>
+          <div class="preview-stats">
+            <div class="stat"><span>صفوف صالحة للإضافة</span><b id="ipvValid">0</b></div>
+            <div class="stat"><span>مكررة ستُستبعد</span><b id="ipvDup">0</b></div>
+            <div class="stat"><span>مرفوضة</span><b id="ipvRejected">0</b></div>
+            <div class="stat"><span>شيتات/صفوف تخطيناها</span><b id="ipvSkipped">0</b></div>
+          </div>
+          <div id="initPreviewDetails"></div>
+          <div class="downloads" style="margin-top:16px">
+            <button class="btn primary" id="initConfirmAddBtn" type="button">تأكيد الإضافة للكل</button>
+            <button class="btn" id="initClearPreviewBtn" type="button">إلغاء المعاينة</button>
+          </div>
+          <p class="muted small" id="initAddStatus" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="card section">
+        <div class="card-head">
+          <div><h2>سجل دفعات المبادرات</h2><p>كل دفعة مبادرات مضافة من اللينك تظهر هنا. حذف دفعة غير أساسية ينعكس عند الكل.</p></div>
+          <button class="btn small" id="refreshBtn3" type="button">تحديث</button>
+        </div>
+        <div id="initBatchesList"></div>
+      </section>
+
+      <section class="section">
+        <div class="notes">
+          <div class="note"><b>إجمالي القيمة:</b> هو عمود «إجمالي» في شيت المبادرات (العدد × السعر)، ومعروض هنا باسم إجمالي القيمة وليس القيمة المحصلة.</div>
+          <div class="note"><b>استقلالية القسم:</b> أرقام المبادرات وتنظيم الأسرة لا تدخل في إجماليات مطالبات المنشآت، والعكس صحيح.</div>
+        </div>
+      </section>
+    </div>
   </div>
 </main>
 
@@ -337,7 +504,10 @@ const MONTH_NAMES = ["يناير","فبراير","مارس","أبريل","ماي
 const state = {
   claims: [], batches: [], hospital: "مستشفى شرم الشيخ الدولي", month: "2025-01",
   search: "", metric: "value", loaded: false, busy: false,
-  upload: null, preview: null, previewSource: null, pendingDelete: null
+  upload: null, preview: null, previewSource: null, pendingDelete: null,
+  tab: "claims",
+  initiatives: [], initiativeBatches: [], initiativesLoaded: false,
+  init: { month: "", service: "ALL", search: "", metric: "value", upload: null, preview: null, previewSource: null }
 };
 const $ = (id) => document.getElementById(id);
 const intFmt = new Intl.NumberFormat("en-US",{maximumFractionDigits:0});
@@ -398,18 +568,30 @@ function normalizeClaim(r){
     record_id:String(r.record_id||"")
   };
 }
-function loadClaimsJsonp(){
+function normalizeInitiative(r){
+  const count=Number(r.count)||0, price=Number(r.price)||0;
+  const rawValue=r.value===null||r.value===undefined||r.value===""?count*price:Number(r.value)||0;
+  return {
+    month:normalizeClaimMonthValue(r.month), service:String(r.service||"").replace(/\s+/g," ").trim(),
+    count, price, value:rawValue,
+    source_file:String(r.source_file||""), source_sheet:String(r.source_sheet||""),
+    batch_id:String(r.batch_id||""), added_by:String(r.added_by||""), added_at:r.added_at||"",
+    record_id:String(r.record_id||"")
+  };
+}
+function loadJsonp(action,timeoutMs){
   return new Promise((resolve,reject)=>{
-    const cb="claimsCb"+Date.now()+Math.floor(Math.random()*100000);
+    const cb="dashCb"+Date.now()+Math.floor(Math.random()*100000);
     const script=document.createElement("script");
-    const timer=setTimeout(()=>{cleanup();reject(new Error("انتهت مهلة الاتصال بمصدر البيانات."));},35000);
+    const timer=setTimeout(()=>{cleanup();reject(new Error("انتهت مهلة الاتصال بمصدر البيانات."));},timeoutMs||35000);
     function cleanup(){ clearTimeout(timer); delete window[cb]; script.remove(); }
     window[cb]=(data)=>{ cleanup(); if(!data||data.ok!==true) reject(new Error((data&&data.error)||"رجع المصدر المركزي بخطأ.")); else resolve(data); };
     script.onerror=()=>{ cleanup(); reject(new Error("تعذر الوصول إلى مصدر البيانات المركزي.")); };
-    script.src=API_URL+"?action=claims&callback="+encodeURIComponent(cb)+"&_="+Date.now();
+    script.src=API_URL+"?action="+encodeURIComponent(action)+"&callback="+encodeURIComponent(cb)+"&_="+Date.now();
     document.head.appendChild(script);
   });
 }
+function loadClaimsJsonp(){ return loadJsonp("claims"); }
 async function refreshData(options){
   options=options||{};
   if(state.busy && !options.force) return null;
@@ -418,8 +600,19 @@ async function refreshData(options){
     const data=await loadClaimsJsonp();
     state.claims=(data.claims||[]).map(normalizeClaim).filter(r=>/^\d{4}-\d{2}$/.test(r.claim_month)&&r.hospital&&r.department);
     state.batches=Array.isArray(data.batches)?data.batches:[];
+    let initData=data;
+    if(!Array.isArray(initData.initiatives)){
+      try{ const extra=await loadJsonp("initiatives",15000); if(Array.isArray(extra.initiatives))initData=extra; }catch(e){ /* initiatives API update may not be published yet */ }
+    }
+    if(Array.isArray(initData.initiatives)){
+      state.initiatives=initData.initiatives.map(normalizeInitiative).filter(r=>/^\d{4}-\d{2}$/.test(r.month)&&r.service);
+      state.initiativeBatches=Array.isArray(initData.initiative_batches)?initData.initiative_batches:[];
+      state.initiativesLoaded=true;
+    }else{
+      state.initiatives=[]; state.initiativeBatches=[]; state.initiativesLoaded=false;
+    }
     state.loaded=true;
-    ensureSelection();
+    ensureSelection(); ensureInitSelection();
     renderAll();
     $("loadingBox").hidden=true; $("app").hidden=false; showAlert("");
     setStatus("متصل بالمصدر المركزي المشترك","ok");
@@ -449,11 +642,17 @@ function trendData(){
   const byMonth=aggregate(state.claims.filter(r=>r.hospital===state.hospital),r=>r.claim_month);
   return months.map(m=>({month:m,label:monthShort(m),count:(byMonth.get(m)||{}).count||0,value:(byMonth.get(m)||{}).value||0}));
 }
-function renderAll(){ renderDatasetSummary(); renderFilters(); renderSelection(); renderDept(); renderTrend(); renderFacilities(); renderSourceRows(); renderBatches(); updateDownloadButtons(); }
+function renderAll(){ renderDatasetSummary(); renderFilters(); renderSelection(); renderDept(); renderTrend(); renderFacilities(); renderSourceRows(); renderBatches(); renderInitiatives(); updateDownloadButtons(); }
 function renderDatasetSummary(){
   const hospitals=new Set(state.claims.map(r=>r.hospital)); const months=[...new Set(state.claims.map(r=>r.claim_month))].sort();
   const t=totalsOf(state.claims);
-  $("datasetSummary").textContent=fmtInt(state.claims.length)+" صف · "+fmtInt(hospitals.size)+" منشأة · شهور مطالبة "+(months[0]||"—")+" إلى "+(months[months.length-1]||"—")+" · الإجمالي العام "+fmtInt(t.count)+" / "+fmtMoney(t.value)+" جنيه";
+  let text=fmtInt(state.claims.length)+" صف مطالبات · "+fmtInt(hospitals.size)+" منشأة · شهور مطالبة "+(months[0]||"—")+" إلى "+(months[months.length-1]||"—")+" · الإجمالي العام "+fmtInt(t.count)+" / "+fmtMoney(t.value)+" جنيه";
+  if(state.initiativesLoaded){
+    const im=[...new Set(state.initiatives.map(r=>r.month))].sort();
+    const it=state.initiatives.reduce((a,r)=>({count:a.count+r.count,value:a.value+r.value}),{count:0,value:0});
+    text+=" · المبادرات: "+fmtInt(state.initiatives.length)+" صف · "+fmtInt(im.length)+" شهراً ("+(im[0]||"—")+" إلى "+(im[im.length-1]||"—")+") · "+fmtInt(it.count)+" / "+fmtMoney(it.value)+" جنيه";
+  }else text+=" · المبادرات: لم تصل من المصدر المركزي بعد";
+  $("datasetSummary").textContent=text;
 }
 function renderFilters(){
   const hospitals=uniqueSorted(state.claims.map(r=>r.hospital));
@@ -549,13 +748,20 @@ function renderBatches(){
       '<div class="muted small">شهر/شهور المطالبة: '+esc(displayClaimMonths(b.claim_months))+' · الصفوف: '+fmtInt(b.rows)+' · العدد: '+fmtInt(b.count_total)+' · القيمة: '+fmtMoney(b.value_total)+' جنيه</div></div>'+
       (canDelete?'<button type="button" class="btn danger" data-delete-batch="'+esc(id)+'">حذف الدفعة</button>':"")+'</div>';
   }).join("");
-  document.querySelectorAll("[data-delete-batch]").forEach(btn=>btn.addEventListener("click",()=>openDeleteModal(btn.getAttribute("data-delete-batch"))));
+  document.querySelectorAll("[data-delete-batch]").forEach(btn=>btn.addEventListener("click",()=>openDeleteModal(btn.getAttribute("data-delete-batch"),"claims")));
 }
 function updateDownloadButtons(){
   const hasSelection=selectionRows().length>0;
   document.querySelectorAll("[data-download]").forEach(btn=>{
     const kind=btn.getAttribute("data-download");
     btn.disabled=state.busy||((kind==="xlsx"||kind==="csv"||kind==="pdf"||kind==="txt"||kind==="deptPng")&&!hasSelection);
+  });
+  const hasInitMonth=typeof initMonthRows==="function"&&initMonthRows().length>0;
+  document.querySelectorAll("[data-init-download]").forEach(btn=>{
+    const kind=btn.getAttribute("data-init-download");
+    if(kind==="template")btn.disabled=state.busy;
+    else if(kind==="allXlsx")btn.disabled=state.busy||!state.initiativesLoaded||!state.initiatives.length;
+    else btn.disabled=state.busy||!state.initiativesLoaded||!hasInitMonth;
   });
 }
 
@@ -1003,21 +1209,29 @@ async function confirmAdd(){
     if(state.preview)$("confirmAddBtn").disabled=!state.preview.valid.length;
   }
 }
-function openDeleteModal(batchId){
-  const batch=state.batches.find(b=>String(b.batch_id)===String(batchId));
+function openDeleteModal(batchId,kind){
+  kind=kind||"claims";
+  const list=kind==="initiatives"?state.initiativeBatches:state.batches;
+  const batch=list.find(b=>String(b.batch_id)===String(batchId));
   if(!batch||batchId==="BASE")return;
-  state.pendingDelete=batchId;
-  $("modalText").textContent="هتحذف دفعة «"+(batch.file_name||batchId)+"» ("+fmtInt(batch.rows)+" صف، شهر/شهور مطالبة "+displayClaimMonths(batch.claim_months)+") من المصدر المركزي، والحذف هيظهر عند الكل. البيانات الأساسية مش هتتأثر.";
+  state.pendingDelete={kind,batchId:String(batchId)};
+  const monthsText=displayClaimMonths(batch.months||batch.claim_months||batch.month);
+  $("modalText").textContent="هتحذف دفعة "+(kind==="initiatives"?"المبادرات ":"")+"«"+(batch.file_name||batchId)+"» ("+fmtInt(batch.rows)+" صف، "+(kind==="initiatives"?"شهر/شهور":"شهر/شهور مطالبة")+" "+monthsText+") من المصدر المركزي، والحذف هيظهر عند الكل. البيانات الأساسية مش هتتأثر.";
   $("modalBackdrop").hidden=false;$("modalConfirm").focus();
 }
 function closeDeleteModal(){ state.pendingDelete=null;$("modalBackdrop").hidden=true; }
 async function confirmDelete(){
-  const batchId=state.pendingDelete; if(!batchId||state.busy)return;
+  const pending=state.pendingDelete; if(!pending||state.busy)return;
+  const batchId=pending.batchId, kind=pending.kind;
   closeDeleteModal();state.busy=true;updateDownloadButtons();
   setStatus("جاري حذف الدفعة من المصدر المركزي…","");
   try{
-    await postToCentral({action:"deleteBatch",batch_id:batchId});
+    await postToCentral({action:kind==="initiatives"?"deleteInitiativeBatch":"deleteBatch",batch_id:batchId});
     const verified=await pollVerify(()=>{
+      if(kind==="initiatives"){
+        const batch=state.initiativeBatches.find(b=>String(b.batch_id)===String(batchId));
+        return !state.initiatives.some(r=>r.batch_id===String(batchId))&&(!batch||String(batch.status||"")==="deleted");
+      }
       const batch=state.batches.find(b=>String(b.batch_id)===String(batchId));
       return !state.claims.some(r=>r.batch_id===String(batchId))&&(!batch||String(batch.status||"")==="deleted");
     },7);
@@ -1117,9 +1331,16 @@ function chartHeader(ctx,width,title,subtitle){
   ctx.fillStyle=CHART.ink;ctx.font="700 52px "+CHART.font;ctx.fillText(title,width-72,108);
   ctx.fillStyle=CHART.dim;ctx.font="500 34px "+CHART.font;ctx.fillText(subtitle,width-72,162);return 200;
 }
-function chartFooter(ctx,width,height){
+function chartFooter(ctx,width,height,text){
   ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.dim;ctx.font="400 28px "+CHART.font;
-  ctx.fillText("التجميع بشهر المطالبة فقط، والقيمة هي القيمة المحصلة وليست المساهمة — مطالبات جنوب سيناء",width-72,height-44);
+  ctx.fillText(text||"التجميع بشهر المطالبة فقط، والقيمة هي القيمة المحصلة وليست المساهمة — مطالبات جنوب سيناء",width-72,height-44);
+}
+const INIT_CHART_FOOTER="المبادرات وتنظيم الأسرة — جنوب سيناء · إجمالي القيمة = العدد × السعر";
+function fitText(ctx,text,maxWidth){
+  let s=String(text||"");
+  if(ctx.measureText(s).width<=maxWidth)return s;
+  while(s.length>4&&ctx.measureText(s+"…").width>maxWidth)s=s.slice(0,-1);
+  return s+"…";
 }
 async function drawDeptChart(){
   await document.fonts.ready;
@@ -1254,6 +1475,616 @@ async function handleDownload(kind){
   }
 }
 
+/* ---------------- Initiatives & family planning ---------------- */
+function switchTab(tab){
+  state.tab=tab;
+  $("claimsPanel").hidden=tab!=="claims";
+  $("initiativesPanel").hidden=tab!=="initiatives";
+  $("tabClaims").setAttribute("aria-selected",String(tab==="claims"));
+  $("tabInitiatives").setAttribute("aria-selected",String(tab==="initiatives"));
+  if(tab==="initiatives")renderInitiatives();
+}
+function initMonthsList(){ return [...new Set(state.initiatives.map(r=>r.month))].sort(); }
+function initServicesList(){ return uniqueSorted(state.initiatives.map(r=>r.service)); }
+function ensureInitSelection(){
+  const months=initMonthsList(), services=initServicesList();
+  if(!months.includes(state.init.month))state.init.month=months[months.length-1]||"";
+  if(state.init.service!=="ALL"&&!services.includes(state.init.service))state.init.service="ALL";
+}
+function initMonthRows(){ return state.initiatives.filter(r=>r.month===state.init.month); }
+function initFilteredRows(){
+  return initMonthRows().filter(r=>state.init.service==="ALL"||r.service===state.init.service);
+}
+function initTotals(rows){ return rows.reduce((a,r)=>({count:a.count+r.count,value:a.value+r.value,rows:a.rows+1}),{count:0,value:0,rows:0}); }
+function initBreakdown(){
+  const map=new Map();
+  initMonthRows().forEach(r=>{
+    const cur=map.get(r.service)||{service:r.service,count:0,value:0,rows:0,price:r.price};
+    cur.count+=r.count;cur.value+=r.value;cur.rows++;
+    if(cur.rows===1)cur.price=r.price;
+    map.set(r.service,cur);
+  });
+  const list=[...map.values()].map(d=>({...d,price:d.rows===1?d.price:(d.count?d.value/d.count:d.price)}));
+  list.sort((a,b)=>b[state.init.metric]-a[state.init.metric]||b.value-a.value);
+  return list;
+}
+function initTrendData(){
+  const rows=state.init.service==="ALL"?state.initiatives:state.initiatives.filter(r=>r.service===state.init.service);
+  const byMonth=new Map();
+  rows.forEach(r=>{
+    const cur=byMonth.get(r.month)||{month:r.month,label:monthShort(r.month),count:0,value:0,price:r.price,rows:0};
+    cur.count+=r.count;cur.value+=r.value;cur.rows++;if(cur.rows===1)cur.price=r.price;
+    byMonth.set(r.month,cur);
+  });
+  return initMonthsList().map(m=>byMonth.get(m)||{month:m,label:monthShort(m),count:0,value:0,price:0,rows:0});
+}
+function renderInitiatives(){
+  if(!$("initiativesPanel"))return;
+  ensureInitSelection();
+  const alertBox=$("initApiAlert");
+  if(!state.initiativesLoaded){
+    alertBox.hidden=false;
+    alertBox.innerHTML="<b>بيانات المبادرات لم تصل من المصدر المركزي بعد.</b> تحديث Apps Script الخاص بالمبادرات لم يكن منشوراً وقت آخر تحميل، لذلك لا تُعرض أي أرقام بديلة ثابتة هنا. اضغط «تحديث البيانات» بعد نشر التحديث وستظهر البيانات تلقائياً. يمكنك معاينة شيت جديد، لكن تأكيد الإضافة متوقف حتى يصل المصدر المركزي.";
+  }else if(!state.initiatives.length){
+    alertBox.hidden=false;
+    alertBox.innerHTML="<b>لا توجد بيانات مبادرات في المصدر المركزي بعد.</b> أضف أول شيت مبادرات من قسم الإضافة بالأسفل.";
+  }else alertBox.hidden=true;
+  renderInitFilters(); renderInitSelection(); renderInitBreakdown(); renderInitTrend(); renderInitMonthsTable(); renderInitBatches();
+  if(state.init.preview)updateInitConfirmState();
+}
+function renderInitFilters(){
+  const services=initServicesList(), q=normalizeAr(state.init.search);
+  let visible=q?services.filter(s=>normalizeAr(s).includes(q)):services;
+  if(state.init.service!=="ALL"&&!visible.includes(state.init.service))visible=[state.init.service,...visible];
+  $("initServiceSelect").innerHTML='<option value="ALL"'+(state.init.service==="ALL"?" selected":"")+'>كل المبادرات / الخدمات</option>'+
+    visible.map(s=>'<option value="'+esc(s)+'"'+(s===state.init.service?" selected":"")+'>'+esc(s)+'</option>').join("");
+  $("initSearchHint").textContent=q?("النتائج المطابقة للبحث: "+fmtInt(services.filter(s=>normalizeAr(s).includes(q)).length)+" مبادرة/خدمة"):"";
+  const months=initMonthsList(), years=[...new Set(months.map(m=>m.slice(0,4)))].sort();
+  const year=state.init.month.slice(0,4);
+  $("initYearSelect").innerHTML=years.length?years.map(y=>'<option value="'+y+'"'+(y===year?" selected":"")+'>'+y+'</option>').join(""):'<option value="">—</option>';
+  const yearMonths=months.filter(m=>m.startsWith(year+"-"));
+  $("initMonthSelect").innerHTML=yearMonths.length?yearMonths.map(m=>'<option value="'+m+'"'+(m===state.init.month?" selected":"")+'>'+esc(monthLabel(m))+" ("+m+")</option>").join(""):'<option value="">—</option>';
+  const disabled=!state.initiativesLoaded||!months.length;
+  $("initServiceSelect").disabled=disabled;$("initYearSelect").disabled=disabled;$("initMonthSelect").disabled=disabled;$("initSearchInput").disabled=disabled;
+}
+function renderInitSelection(){
+  const monthTotal=initTotals(initMonthRows()), selTotal=initTotals(initFilteredRows());
+  const single=state.init.service!=="ALL";
+  if(!state.initiativesLoaded||!state.init.month){
+    $("initSelectionLine").textContent=state.initiativesLoaded?"لا توجد شهور مبادرات للعرض بعد.":"في انتظار وصول بيانات المبادرات من المصدر المركزي.";
+    $("initTotalCount").textContent="—";$("initTotalValue").textContent="—";
+    $("initBreakdownSubtitle").textContent="";$("initTrendTitle").textContent="الاتجاه الشهري";
+    $("initMonthsTitle").textContent="كل الشهور";$("initMonthsSubtitle").textContent="";
+    return;
+  }
+  $("initSelectionLine").innerHTML=(single?"<b>"+esc(state.init.service)+"</b>":"<b>كل المبادرات وتنظيم الأسرة</b>")+
+    " — شهر <b>"+esc(monthLabel(state.init.month))+" ("+esc(state.init.month)+")</b>"+
+    (single?" · نسبتها من قيمة الشهر: <b>"+fmtPct(selTotal.value,monthTotal.value)+"</b> · إجمالي الشهر كله "+fmtInt(monthTotal.count)+" / "+fmtMoney(monthTotal.value)+" جنيه":"");
+  $("initCountLabel").textContent=single?"عدد المبادرة/الخدمة في الشهر":"إجمالي العدد في الشهر";
+  $("initValueLabel").textContent=single?"إجمالي قيمة المبادرة/الخدمة في الشهر":"إجمالي القيمة في الشهر";
+  $("initTotalCount").textContent=fmtInt(selTotal.count);
+  $("initTotalValue").textContent=fmtMoney(selTotal.value);
+  $("initCountUnit").textContent=single?"في "+monthLabel(state.init.month):"خدمة / مستفيد في "+monthLabel(state.init.month);
+  $("initValueUnit").textContent="جنيه — إجمالي القيمة (العدد × السعر)";
+  $("initBreakdownSubtitle").textContent=monthLabel(state.init.month)+" ("+state.init.month+") · إجمالي الشهر "+fmtInt(monthTotal.count)+" / "+fmtMoney(monthTotal.value)+" جنيه · اضغط اسم أي مبادرة لاختيارها";
+  $("initTrendTitle").textContent=single?"الاتجاه الشهري — "+state.init.service:"الاتجاه الشهري — كل المبادرات";
+  $("initMonthsTitle").textContent=single?"كل الشهور — "+state.init.service:"إجمالي كل شهر — كل المبادرات";
+}
+function renderInitBreakdown(){
+  const rows=initBreakdown(), t=initTotals(initMonthRows());
+  $("initMetricValue").setAttribute("aria-pressed",String(state.init.metric==="value"));
+  $("initMetricCount").setAttribute("aria-pressed",String(state.init.metric==="count"));
+  if(!rows.length){
+    $("initBreakdownChart").innerHTML='<p class="muted">لا توجد تقسيمة مبادرات لهذا الشهر بعد.</p>';
+    $("initBreakdownTable").innerHTML="";return;
+  }
+  const metricTotal=state.init.metric==="value"?t.value:t.count;
+  $("initBreakdownChart").innerHTML=rows.map(d=>{
+    const share=metricTotal?d[state.init.metric]/metricTotal*100:0;
+    return '<div class="dept-row"><div class="dept-top"><span class="dept-name">'+esc(d.service)+'</span><span class="dept-num">'+fmtInt(d.count)+" · "+fmtMoney(d.price)+" × · "+fmtMoney(d.value)+" EGP · "+fmtPct(d.value,t.value)+'</span></div><div class="bar" role="img" aria-label="'+esc(d.service)+": "+fmtPct(d[state.init.metric],metricTotal)+'"><span style="width:'+Math.max(share,d[state.init.metric]>0?1.5:0)+'%"></span></div></div>';
+  }).join("");
+  $("initBreakdownTable").innerHTML='<table class="init-table"><thead><tr><th>نوع المبادرة / الخدمة</th><th class="num">العدد</th><th class="num">السعر</th><th class="num">إجمالي القيمة</th><th class="num">نسبة القيمة</th><th class="num">نسبة العدد</th></tr></thead><tbody>'+
+    rows.map(d=>'<tr'+(d.service===state.init.service?' class="selected"':"")+'><td><button type="button" class="service-btn" data-init-service="'+esc(d.service)+'">'+esc(d.service)+'</button></td><td class="num">'+fmtInt(d.count)+'</td><td class="num">'+fmtMoney(d.price)+'</td><td class="num">'+fmtMoney(d.value)+'</td><td class="num">'+fmtPct(d.value,t.value)+'</td><td class="num">'+fmtPct(d.count,t.count)+"</td></tr>").join("")+
+    '<tr><td><b>إجمالي الشهر</b></td><td class="num"><b>'+fmtInt(t.count)+'</b></td><td class="num">—</td><td class="num"><b>'+fmtMoney(t.value)+'</b></td><td class="num"><b>'+fmtPct(t.value,t.value)+'</b></td><td class="num"><b>'+fmtPct(t.count,t.count)+"</b></td></tr></tbody></table>";
+  document.querySelectorAll("[data-init-service]").forEach(btn=>btn.addEventListener("click",()=>{
+    state.init.service=btn.getAttribute("data-init-service");renderInitiatives();updateDownloadButtons();
+    $("initTrendChart").scrollIntoView({behavior:"smooth",block:"center"});
+  }));
+}
+function renderInitTrend(){
+  const data=initTrendData();
+  if(!data.length||!state.initiativesLoaded){
+    $("initTrendChart").innerHTML='<p class="muted">لا يوجد اتجاه شهري للعرض بعد.</p>';
+    $("initTrendNote").textContent="";return;
+  }
+  const w=1000,h=430,left=92,right=92,top=34,bottom=82,pw=w-left-right,ph=h-top-bottom;
+  const maxV=Math.max(1,...data.map(d=>d.value)), maxC=Math.max(1,...data.map(d=>d.count));
+  const slot=pw/Math.max(1,data.length), barW=Math.min(34,slot*.62);
+  let svg='<svg class="trend-svg" viewBox="0 0 '+w+" "+h+'" role="img" aria-label="الاتجاه الشهري للمبادرات">';
+  for(let i=0;i<=4;i++){ const y=top+ph-(ph*i/4);
+    svg+='<line x1="'+left+'" y1="'+y+'" x2="'+(w-right)+'" y2="'+y+'" stroke="var(--border)"/>';
+    svg+='<text x="'+(left-10)+'" y="'+(y+5)+'" text-anchor="end" fill="var(--accent)" font-size="19" font-family="IBM Plex Mono">'+compact(maxV*i/4)+'</text>';
+    svg+='<text x="'+(w-right+10)+'" y="'+(y+5)+'" fill="var(--amber)" font-size="19" font-family="IBM Plex Mono">'+compact(maxC*i/4)+'</text>';
+  }
+  data.forEach((d,i)=>{ const cx=left+slot*i+slot/2, bh=d.value/maxV*ph, y=top+ph-bh;
+    if(bh>0)svg+='<rect x="'+(cx-barW/2)+'" y="'+y+'" width="'+barW+'" height="'+bh+'" rx="5" fill="'+(d.month===state.init.month?"var(--accent)":"var(--accent2)")+'"><title>'+esc(monthLabel(d.month))+": العدد "+fmtInt(d.count)+"، إجمالي القيمة "+fmtMoney(d.value)+'</title></rect>';
+    if(data.length<=18||i%2===0||i===data.length-1)svg+='<text x="'+cx+'" y="'+(h-38)+'" transform="rotate(-38 '+cx+" "+(h-38)+')" text-anchor="end" fill="var(--dim)" font-size="18" font-family="IBM Plex Mono">'+d.label+'</text>';
+  });
+  const pts=data.map((d,i)=>(left+slot*i+slot/2)+","+(top+ph-d.count/maxC*ph)).join(" ");
+  svg+='<polyline points="'+pts+'" fill="none" stroke="var(--amber)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
+  data.forEach((d,i)=>{ const cx=left+slot*i+slot/2, cy=top+ph-d.count/maxC*ph; svg+='<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="var(--amber)"><title>'+esc(monthLabel(d.month))+": العدد "+fmtInt(d.count)+'</title></circle>'; });
+  svg+="</svg>";
+  $("initTrendChart").innerHTML=svg;
+  const t=initTotals(data);
+  $("initTrendNote").textContent="إجمالي الفترة المعروضة: "+fmtInt(t.count)+" / "+fmtMoney(t.value)+" جنيه عبر "+fmtInt(data.length)+" شهراً موجوداً في المصدر. العمود الداكن هو الشهر المختار.";
+}
+function renderInitMonthsTable(){
+  const data=initTrendData(), single=state.init.service!=="ALL";
+  if(!data.length||!state.initiativesLoaded){ $("initMonthsTable").innerHTML='<p class="muted">لا توجد شهور للعرض بعد.</p>';return; }
+  const t=initTotals(data);
+  $("initMonthsSubtitle").textContent="إجمالي الفترة "+fmtInt(t.count)+" / "+fmtMoney(t.value)+" جنيه · اضغط أي شهر لعرض تقسيمته";
+  $("initMonthsTable").innerHTML='<table class="init-table"><thead><tr><th>الشهر</th><th class="num">العدد</th>'+(single?'<th class="num">السعر</th>':"")+'<th class="num">إجمالي القيمة</th><th class="num">نسبة قيمة الفترة</th><th class="num">نسبة عدد الفترة</th></tr></thead><tbody>'+
+    data.map(d=>'<tr'+(d.month===state.init.month?' class="selected"':"")+'><td><button type="button" class="service-btn" data-init-month="'+esc(d.month)+'">'+esc(monthLabel(d.month))+' <span class="mono">('+esc(d.month)+')</span></button></td><td class="num">'+fmtInt(d.count)+"</td>"+
+      (single?'<td class="num">'+fmtMoney(d.count?d.value/d.count:d.price)+"</td>":"")+
+      '<td class="num">'+fmtMoney(d.value)+'</td><td class="num">'+fmtPct(d.value,t.value)+'</td><td class="num">'+fmtPct(d.count,t.count)+"</td></tr>").join("")+
+    '<tr><td><b>إجمالي الفترة</b></td><td class="num"><b>'+fmtInt(t.count)+"</b></td>"+(single?'<td class="num">—</td>':"")+'<td class="num"><b>'+fmtMoney(t.value)+'</b></td><td class="num"><b>'+fmtPct(t.value,t.value)+'</b></td><td class="num"><b>'+fmtPct(t.count,t.count)+"</b></td></tr></tbody></table>";
+  document.querySelectorAll("[data-init-month]").forEach(btn=>btn.addEventListener("click",()=>{
+    state.init.month=btn.getAttribute("data-init-month");renderInitiatives();updateDownloadButtons();
+    document.querySelector("#initiativesPanel .kpis").scrollIntoView({behavior:"smooth",block:"center"});
+  }));
+}
+function renderInitBatches(){
+  const batches=[...state.initiativeBatches].filter(b=>String(b.status||"active")!=="deleted")
+    .sort((a,b)=>String(b.added_at||"").localeCompare(String(a.added_at||"")));
+  if(!state.initiativesLoaded){ $("initBatchesList").innerHTML='<p class="muted">سجل دفعات المبادرات سيظهر بعد وصول بيانات المبادرات من المصدر المركزي.</p>';return; }
+  if(!batches.length){ $("initBatchesList").innerHTML='<p class="muted">لا يوجد سجل دفعات مبادرات نشطة بعد.</p>';return; }
+  $("initBatchesList").innerHTML=batches.map(b=>{
+    const id=String(b.batch_id||""); const status=String(b.status||"active");
+    const canDelete=id&&id!=="BASE"&&status!=="deleted";
+    return '<div class="batch"><div><b>'+esc(b.file_name||"شيت مبادرات")+'</b> <span class="badge'+(status==="deleted"?" deleted":"")+'">'+(status==="deleted"?"محذوفة":id==="BASE"?"بيانات أساسية":"نشطة")+'</span>'+
+      '<div class="muted small">الدفعة: <span class="mono">'+esc(id)+'</span> · أضافها: '+esc(b.added_by||"—")+' · الوقت: '+esc(formatDateTime(b.added_at))+'</div>'+
+      '<div class="muted small">شهر/شهور: '+esc(displayClaimMonths(b.months||b.claim_months||b.month))+' · الصفوف: '+fmtInt(b.rows)+' · العدد: '+fmtInt(b.count_total)+' · إجمالي القيمة: '+fmtMoney(b.value_total)+' جنيه</div></div>'+
+      (canDelete?'<button type="button" class="btn danger" data-delete-init-batch="'+esc(id)+'">حذف الدفعة</button>':"")+'</div>';
+  }).join("");
+  document.querySelectorAll("[data-delete-init-batch]").forEach(btn=>btn.addEventListener("click",()=>openDeleteModal(btn.getAttribute("data-delete-init-batch"),"initiatives")));
+}
+
+/* ---------------- Initiatives sheet parsing ---------------- */
+function serviceKey(s){ return normalizeAr(s).replace(/\s+/g,""); }
+function cleanServiceName(s){ return String(s||"").replace(/\s+/g," ").trim(); }
+function canonicalService(raw,existing){
+  const cleaned=cleanServiceName(raw), key=serviceKey(cleaned);
+  const found=existing.find(s=>serviceKey(s)===key);
+  return found||cleaned;
+}
+function findInitiativeHeader(rows){
+  for(let i=0;i<Math.min(rows.length,20);i++){
+    const cells=(rows[i]||[]).map(c=>normalizeAr(cellText(c)));
+    let serviceIdx=-1, monthIdx=-1;
+    cells.forEach((key,idx)=>{
+      if(serviceIdx<0&&(key==="اسم الخدمه"||key==="الخدمه"||key==="نوع المبادره"||key==="المبادره"||key.includes("اسم الخدمه")||(key.includes("المبادره")&&key.includes("الخدمه"))))serviceIdx=idx;
+      if(monthIdx<0&&(key==="الشهر"||key==="شهر"||key==="month"))monthIdx=idx;
+    });
+    if(serviceIdx<0)continue;
+    let countIdx=-1,priceIdx=-1,valueIdx=-1,lastHeaderRow=i;
+    for(let r=i;r<Math.min(rows.length,i+3);r++){
+      (rows[r]||[]).forEach((cell,idx)=>{
+        const key=normalizeAr(cellText(cell));
+        if(countIdx<0&&(key==="عدد"||key==="العدد"||key==="count"||key==="qty")){countIdx=idx;lastHeaderRow=Math.max(lastHeaderRow,r);}
+        else if(priceIdx<0&&(key==="سعر"||key==="السعر"||key==="price")){priceIdx=idx;lastHeaderRow=Math.max(lastHeaderRow,r);}
+        else if(valueIdx<0&&(key==="اجمالي"||key==="الاجمالي"||key==="اجمالي القيمه"||key==="القيمه"||key==="total"||key==="value")){valueIdx=idx;lastHeaderRow=Math.max(lastHeaderRow,r);}
+      });
+    }
+    if(countIdx<0&&priceIdx>0)countIdx=priceIdx-1;
+    if(priceIdx<0&&countIdx>=0)priceIdx=countIdx+1;
+    if(valueIdx<0&&priceIdx>=0)valueIdx=priceIdx+1;
+    if(countIdx<0)continue;
+    return {index:i,lastHeaderRow,columns:{service:serviceIdx,count:countIdx,price:priceIdx,value:valueIdx,month:monthIdx}};
+  }
+  return null;
+}
+function periodMonthsInRows(rows,upto){
+  const text=rows.slice(0,upto).flat().map(cellText).join(" ")
+    .replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+  const found=new Set(); let m;
+  const re=/(\d{1,2})[/-](\d{1,2})[/-](20\d{2})/g;
+  while((m=re.exec(text))!==null){
+    let month=Number(m[2]);
+    if(Number(m[1])<=12&&month>12)month=Number(m[1]);
+    if(month>=1&&month<=12)found.add(m[3]+"-"+String(month).padStart(2,"0"));
+  }
+  return [...found].sort();
+}
+function analyzeInitiativeSheets(sheets,fallbackMonth,fileName){
+  const existingServices=initServicesList();
+  const existingByKey=new Map(state.initiatives.map(r=>[r.month+"|"+serviceKey(r.service),r]));
+  const seen=new Set(existingByKey.keys());
+  const result={valid:[],duplicates:[],rejected:[],skippedSheets:[],skippedRows:0,months:[],services:[],newServices:[],totalCount:0,totalValue:0,detectedMonths:[]};
+  const round2=(n)=>Math.round(Number(n)*100)/100;
+  (sheets||[]).forEach(sheet=>{
+    const sheetName=sheet.name||"", rows=sheet.rows||[];
+    const nameNorm=normalizeAr(sheetName);
+    if(nameNorm.includes("اجمالي")||nameNorm.includes("الاجمالي")){
+      result.skippedSheets.push({sheet:sheetName,reason:"شيت إجمالي لفترة مجمعة — تُحسب الشهور المفردة فقط حتى لا يتكرر الحساب"});
+      return;
+    }
+    const header=findInitiativeHeader(rows);
+    if(!header){
+      result.skippedSheets.push({sheet:sheetName,reason:"لم نتعرف على عناوين اسم الخدمة / عدد / سعر / إجمالي"});
+      return;
+    }
+    const cols=header.columns;
+    const periods=periodMonthsInRows(rows,header.lastHeaderRow+1);
+    if(cols.month<0&&periods.length>1){
+      result.skippedSheets.push({sheet:sheetName,reason:"فترة الشيت مجمعة لأكثر من شهر ("+periods.join(" إلى ")+") — يبدو شيت إجمالي"});
+      return;
+    }
+    const titleText=rows.slice(0,header.index).flat().map(cellText).join(" ");
+    const sheetMonth=detectMonthInText(sheetName)||periods[0]||detectMonthInText(titleText)||fallbackMonth||null;
+    if(sheetMonth&&!result.detectedMonths.includes(sheetMonth))result.detectedMonths.push(sheetMonth);
+    const candidates=[];
+    for(let i=header.lastHeaderRow+1;i<rows.length;i++){
+      const row=rows[i]||[];
+      if(row.every(c=>cellText(c)===""))continue;
+      const serviceRaw=cellText(row[cols.service]);
+      if(!serviceRaw)continue;
+      const sNorm=normalizeAr(serviceRaw);
+      const count=parseNumber(row[cols.count]);
+      const price=cols.price>=0?parseNumber(row[cols.price]):null;
+      const value=cols.value>=0?parseNumber(row[cols.value]):null;
+      if(sNorm.startsWith("اجمالي")||sNorm.startsWith("الاجمالي")||sNorm==="المجموع"||sNorm.includes("مسئول المبادرات")||sNorm.includes("مدير")||sNorm.includes("رئيس")||sNorm.includes("توقيع")){
+        result.skippedRows++;continue;
+      }
+      if(count===null&&price===null&&value===null){ result.skippedRows++;continue; }
+      const rowMonth=cols.month>=0?(parseClaimMonth(row[cols.month])||sheetMonth):sheetMonth;
+      candidates.push({rowNumber:i+1,serviceRaw,count,price,value,month:rowMonth,sheetName});
+    }
+    if(!candidates.length){
+      result.skippedSheets.push({sheet:sheetName,reason:"لا توجد صفوف خدمات قابلة للقراءة"});
+      return;
+    }
+    const sheetCount=candidates.reduce((s,c)=>s+(c.count||0),0);
+    const sheetValue=candidates.reduce((s,c)=>s+(c.value||0),0);
+    if(sheetCount===0&&sheetValue===0){
+      result.skippedSheets.push({sheet:sheetName,reason:"شيت فاضي/صفري"+(sheetMonth?" لشهر "+monthLabel(sheetMonth)+" ("+sheetMonth+")":"")+" — تم تجاهله حتى لا يكرر شهراً موجوداً أو يضيف أصفاراً"});
+      return;
+    }
+    candidates.forEach(c=>{
+      const reject=(reason)=>result.rejected.push({sheet:c.sheetName,rowNumber:c.rowNumber,reason,preview:c.serviceRaw});
+      if(!c.month){reject("الشهر مش معروف — اختار الشهر يدوياً أو سمِّ الشيت بالشهر والسنة");return;}
+      let count=c.count, price=c.price, value=c.value;
+      if(count===null)count=0;
+      if(count<0){reject("العدد سالب");return;}
+      if(price===null&&value!==null&&count>0)price=value/count;
+      if(price===null)price=0;
+      if(price<0){reject("السعر سالب");return;}
+      if(value===null)value=count*price;
+      if(value<0){reject("إجمالي القيمة سالب");return;}
+      if(count>0&&price===0&&value===0){reject("السعر وإجمالي القيمة ناقصان رغم وجود عدد");return;}
+      const parsed={
+        month:c.month,service:canonicalService(c.serviceRaw,existingServices),
+        count:round2(count),price:round2(price),value:round2(value),
+        source_file:fileName||"",source_sheet:c.sheetName
+      };
+      const key=parsed.month+"|"+serviceKey(parsed.service);
+      if(seen.has(key)){
+        const existing=existingByKey.get(key);
+        result.duplicates.push({...parsed,existingCount:existing?existing.count:null,existingValue:existing?existing.value:null});
+        return;
+      }
+      seen.add(key);result.valid.push(parsed);
+    });
+  });
+  result.months=[...new Set(result.valid.map(r=>r.month))].sort();
+  result.services=uniqueSorted(result.valid.map(r=>r.service));
+  result.newServices=result.services.filter(s=>!existingServices.includes(s));
+  result.totalCount=result.valid.reduce((s,r)=>s+r.count,0);
+  result.totalValue=result.valid.reduce((s,r)=>s+r.value,0);
+  return result;
+}
+function updateInitConfirmState(){
+  const analysis=state.init.preview;
+  $("initConfirmAddBtn").disabled=!analysis||!analysis.valid.length||state.busy||!state.initiativesLoaded;
+}
+function showInitPreview(analysis,source){
+  state.init.preview=analysis;state.init.previewSource=source;
+  $("initPreviewBox").hidden=false;
+  $("ipvValid").textContent=fmtInt(analysis.valid.length);
+  $("ipvDup").textContent=fmtInt(analysis.duplicates.length);
+  $("ipvRejected").textContent=fmtInt(analysis.rejected.length);
+  $("ipvSkipped").textContent=fmtInt(analysis.skippedSheets.length+analysis.skippedRows);
+  $("initDetectedMonthHint").textContent=analysis.detectedMonths.length?
+    "تم التعرف على شهر/شهور من اسم الشيت أو العنوان: "+analysis.detectedMonths.map(m=>monthLabel(m)+" ("+m+")").join("، "):"";
+  let html='<p><b>المصدر:</b> '+esc(source.fileName)+'</p>';
+  html+='<p><b>الشهور الصالحة:</b> '+(analysis.months.length?analysis.months.map(m=>esc(monthLabel(m))+" ("+m+")").join("، "):"—")+
+    ' · <b>إجمالي العدد:</b> <span class="mono">'+fmtInt(analysis.totalCount)+'</span> · <b>إجمالي القيمة:</b> <span class="mono">'+fmtMoney(analysis.totalValue)+'</span> جنيه</p>';
+  if(analysis.newServices.length)html+='<div class="alert warn"><b>مبادرات/خدمات جديدة ستُضاف:</b> '+analysis.newServices.map(esc).join("، ")+'</div>';
+  if(analysis.valid.length){
+    html+='<h3>أول الصفوف الصالحة</h3><table class="init-table"><thead><tr><th>الشهر</th><th>نوع المبادرة / الخدمة</th><th class="num">العدد</th><th class="num">السعر</th><th class="num">إجمالي القيمة</th></tr></thead><tbody>'+
+      analysis.valid.slice(0,20).map(r=>'<tr><td class="mono">'+esc(r.month)+"</td><td>"+esc(r.service)+'</td><td class="num">'+fmtInt(r.count)+'</td><td class="num">'+fmtMoney(r.price)+'</td><td class="num">'+fmtMoney(r.value)+"</td></tr>").join("")+"</tbody></table>";
+    if(analysis.valid.length>20)html+='<p class="muted small">ومعاهم '+fmtInt(analysis.valid.length-20)+' صفاً صالحاً آخر.</p>';
+  }
+  if(analysis.duplicates.length){
+    html+='<h3>صفوف مكررة لن تُضاف (نفس الشهر والخدمة موجودة بالفعل)</h3><ul class="list">'+
+      analysis.duplicates.slice(0,15).map(r=>"<li>"+esc(monthLabel(r.month))+" · "+esc(r.service)+" · الجديد "+fmtInt(r.count)+" / "+fmtMoney(r.value)+
+        (r.existingCount!==null?" · الموجود "+fmtInt(r.existingCount)+" / "+fmtMoney(r.existingValue):"")+"</li>").join("")+"</ul>";
+  }
+  if(analysis.rejected.length){
+    html+='<h3>صفوف مرفوضة</h3><ul class="list">'+analysis.rejected.slice(0,20).map(r=>"<li>"+esc(r.sheet)+" — صف "+fmtInt(r.rowNumber)+": "+esc(r.reason)+(r.preview?" — "+esc(r.preview):"")+"</li>").join("")+"</ul>";
+  }
+  if(analysis.skippedSheets.length){
+    html+='<h3>شيتات تم تجاهلها</h3><ul class="list">'+analysis.skippedSheets.map(s=>"<li><b>"+esc(s.sheet)+"</b>: "+esc(s.reason)+"</li>").join("")+"</ul>";
+  }
+  if(analysis.skippedRows)html+='<p class="muted small">تم تخطي '+fmtInt(analysis.skippedRows)+' صف إجمالي/توقيع داخل الشيتات.</p>';
+  $("initPreviewDetails").innerHTML=html;
+  updateInitConfirmState();
+  $("initAddStatus").textContent=!state.initiativesLoaded?
+    "المعاينة جاهزة، لكن تأكيد الإضافة متوقف لأن بيانات المبادرات لم تصل من المصدر المركزي بعد (تحديث Apps Script لم يُنشر وقت آخر تحميل). اضغط تحديث البيانات بعد النشر ثم أعد المعاينة.":
+    analysis.valid.length?"راجع المعاينة، وبعد التأكيد هتتبعت للمصدر المركزي وتظهر عند الكل.":"لا توجد صفوف صالحة للإضافة في هذه المعاينة.";
+  $("initPreviewBox").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function clearInitPreview(){
+  state.init.preview=null;state.init.previewSource=null;$("initPreviewBox").hidden=true;$("initAddStatus").textContent="";
+}
+async function handleInitFile(file){
+  if(!file)return;
+  clearInitPreview();
+  const lower=file.name.toLowerCase();
+  try{
+    setStatus("جاري قراءة ملف المبادرات…","");
+    let sheets;
+    if(lower.endsWith(".xlsx"))sheets=await readXlsx(await file.arrayBuffer());
+    else if(lower.endsWith(".csv")||lower.endsWith(".tsv")||lower.endsWith(".txt"))sheets=[{name:file.name.replace(/\.[^.]+$/,""),rows:parseDelimited(await file.text())}];
+    else if(lower.endsWith(".xls"))throw new Error("ملفات .xls القديمة غير مدعومة في القارئ الآمن؛ احفظ الملف بصيغة .xlsx أو CSV وارفعه تاني.");
+    else throw new Error("صيغة الملف غير مدعومة. ارفع .xlsx أو .csv.");
+    state.init.upload={fileName:file.name,sheets};
+    const analysis=analyzeInitiativeSheets(sheets,$("initFallbackMonth").value||null,file.name);
+    showInitPreview(analysis,{fileName:file.name});
+    setStatus("متصل بالمصدر المركزي المشترك","ok");
+  }catch(err){
+    state.init.upload=null;
+    showAlert(err.message||String(err),"error");setStatus("تعذر قراءة ملف المبادرات","err");
+  }
+}
+function analyzeInitPaste(){
+  const text=$("initPasteInput").value.trim();
+  if(!text){toast("الصق بيانات جدول المبادرات أولاً.");return;}
+  state.init.upload={fileName:"بيانات ملصقة",sheets:[{name:"لصق",rows:parseDelimited(text)}]};
+  const analysis=analyzeInitiativeSheets(state.init.upload.sheets,$("initFallbackMonth").value||null,"بيانات ملصقة");
+  showInitPreview(analysis,{fileName:"بيانات ملصقة"});
+}
+async function confirmInitAdd(){
+  if(!state.init.preview||!state.init.preview.valid.length||state.busy||!state.initiativesLoaded)return;
+  const rows=state.init.preview.valid.map(r=>({...r}));
+  const fileName=state.init.previewSource?state.init.previewSource.fileName:"شيت مبادرات";
+  const addedBy=$("initAddedBy").value.trim()||"زائر اللينك";
+  const beforeBatchIds=new Set(state.initiativeBatches.map(b=>String(b.batch_id||"")));
+  const expectedKeys=new Set(rows.map(r=>r.month+"|"+serviceKey(r.service)+"|"+r.count+"|"+r.value));
+  state.busy=true;updateDownloadButtons();updateInitConfirmState();
+  $("initAddStatus").textContent="جاري إرسال دفعة المبادرات للمصدر المركزي والتحقق من ظهورها عند الكل…";
+  setStatus("جاري إضافة دفعة المبادرات للمصدر المركزي…","");
+  try{
+    await postToCentral({action:"addInitiativeBatch",added_by:addedBy,file_name:fileName,rows});
+    let foundBatch=null;
+    const verified=await pollVerify(()=>{
+      const newBatch=state.initiativeBatches.find(b=>!beforeBatchIds.has(String(b.batch_id||""))&&String(b.status||"active")!=="deleted");
+      if(newBatch&&state.initiatives.some(r=>r.batch_id===String(newBatch.batch_id))){foundBatch=newBatch;return true;}
+      const matched=state.initiatives.filter(r=>r.batch_id&&r.batch_id!=="BASE"&&expectedKeys.has(r.month+"|"+serviceKey(r.service)+"|"+r.count+"|"+r.value));
+      if(matched.length){foundBatch=state.initiativeBatches.find(b=>String(b.batch_id)===matched[0].batch_id)||{batch_id:matched[0].batch_id};return true;}
+      return false;
+    },7);
+    if(!verified)throw new Error("لم يظهر تأكيد إضافة المبادرات من المصدر المركزي بعد. اضغط تحديث البيانات وتحقق من سجل دفعات المبادرات قبل إعادة الإرسال؛ فحص المكرر سيمنع التكرار لو كانت وصلت.");
+    state.init.month=rows[0].month;state.init.service="ALL";ensureInitSelection();switchTab("initiatives");renderAll();
+    const msg="تمت إضافة دفعة المبادرات وتأكد ظهورها في المصدر المركزي"+(foundBatch&&foundBatch.batch_id?" (دفعة "+foundBatch.batch_id+")":"")+". دلوقتي ظاهرة عند الكل.";
+    clearInitPreview();$("initFileInput").value="";$("initPasteInput").value="";state.init.upload=null;
+    showAlert(msg,"success");toast(msg);setStatus("متصل بالمصدر المركزي المشترك","ok");
+  }catch(err){
+    $("initAddStatus").textContent=err.message||String(err);
+    showAlert(err.message||String(err),"error");setStatus("لم يتم تأكيد إضافة المبادرات","err");
+  }finally{
+    state.busy=false;updateDownloadButtons();updateInitConfirmState();
+  }
+}
+
+/* ---------------- Initiatives downloads ---------------- */
+function initExportBase(){
+  const svc=state.init.service==="ALL"?"كل-المبادرات":safeFilename(state.init.service);
+  return "مبادرات-وتنظيم-أسرة-"+svc+"-"+state.init.month;
+}
+const INIT_EXPORT_HEADERS=["الشهر","الشهر بالعربي","نوع المبادرة / الخدمة","العدد","السعر","إجمالي القيمة","ملف المصدر","شيت المصدر","الدفعة","أضافها","وقت الإضافة","معرف السجل"];
+function initExportRows(rows){
+  return rows.map(r=>[r.month,monthLabel(r.month),r.service,r.count,r.price,r.value,r.source_file,r.source_sheet,r.batch_id,r.added_by,formatDateTime(r.added_at),r.record_id]);
+}
+function buildInitFilterCsv(){
+  const lines=[INIT_EXPORT_HEADERS.map(csvEscape).join(",")];
+  initFilteredRows().forEach(r=>lines.push(initExportRows([r])[0].map(csvEscape).join(",")));
+  return {filename:initExportBase()+".csv",blob:new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"})};
+}
+function buildInitFilterXlsx(){
+  const monthTotal=initTotals(initMonthRows()), selTotal=initTotals(initFilteredRows()), trend=initTrendData(), trendTotal=initTotals(trend);
+  const single=state.init.service!=="ALL";
+  return {filename:initExportBase()+".xlsx",blob:writeXlsx([
+    {name:"ملخص",rows:[
+      ["المبادرات وتنظيم الأسرة — جنوب سيناء"],
+      ["نوع المبادرة / الخدمة",single?state.init.service:"كل المبادرات / الخدمات"],
+      ["الشهر",state.init.month],["الشهر بالعربي",monthLabel(state.init.month)],
+      ["إجمالي العدد (حسب الفلتر)",selTotal.count],["إجمالي القيمة (حسب الفلتر) جنيه",selTotal.value],
+      ["إجمالي عدد الشهر كله",monthTotal.count],["إجمالي قيمة الشهر كله جنيه",monthTotal.value],
+      ["نسبة الفلتر من قيمة الشهر",monthTotal.value?selTotal.value/monthTotal.value:0],
+      ["إجمالي عدد الفترة المعروضة",trendTotal.count],["إجمالي قيمة الفترة المعروضة جنيه",trendTotal.value],
+      ["ملحوظة","إجمالي القيمة هو عمود إجمالي في الشيت (العدد × السعر)، وليس القيمة المحصلة. أرقام المبادرات مستقلة عن مطالبات المنشآت."]
+    ]},
+    {name:"تقسيمة الشهر",rows:[["نوع المبادرة / الخدمة","العدد","السعر","إجمالي القيمة","نسبة القيمة","نسبة العدد"],
+      ...[...initBreakdown()].sort((a,b)=>b.value-a.value).map(d=>[d.service,d.count,d.price,d.value,monthTotal.value?d.value/monthTotal.value:0,monthTotal.count?d.count/monthTotal.count:0]),
+      ["إجمالي الشهر",monthTotal.count,"",monthTotal.value,1,1]]},
+    {name:"الاتجاه الشهري",rows:[["الشهر","الشهر بالعربي","العدد","إجمالي القيمة","نسبة قيمة الفترة"],
+      ...trend.map(d=>[d.month,monthLabel(d.month),d.count,d.value,trendTotal.value?d.value/trendTotal.value:0]),
+      ["إجمالي الفترة","",trendTotal.count,trendTotal.value,1]]},
+    {name:"الصفوف المطابقة",rows:[INIT_EXPORT_HEADERS,...initExportRows(initFilteredRows())]}
+  ])};
+}
+function buildInitAllXlsx(){
+  const sorted=[...state.initiatives].sort((a,b)=>a.month.localeCompare(b.month)||b.value-a.value);
+  const t=initTotals(sorted);
+  return {filename:"مبادرات-وتنظيم-أسرة-جنوب-سيناء-كل-البيانات.xlsx",blob:writeXlsx([
+    {name:"كل المبادرات",rows:[INIT_EXPORT_HEADERS,...initExportRows(sorted),["الإجمالي العام","","",t.count,"",t.value]]},
+    {name:"إجمالي كل شهر",rows:[["الشهر","الشهر بالعربي","العدد","إجمالي القيمة"],
+      ...initMonthsList().map(m=>{const mt=initTotals(state.initiatives.filter(r=>r.month===m));return [m,monthLabel(m),mt.count,mt.value];})]},
+    {name:"سجل دفعات المبادرات",rows:[["الدفعة","وقت الإضافة","أضافها","الملف","شهر/شهور","الصفوف","إجمالي العدد","إجمالي القيمة","الحالة"],
+      ...state.initiativeBatches.map(b=>[b.batch_id,formatDateTime(b.added_at),b.added_by,b.file_name,displayClaimMonths(b.months||b.claim_months||b.month),Number(b.rows)||0,Number(b.count_total)||0,Number(b.value_total)||0,b.status||"active"])]}
+  ])};
+}
+function buildInitTemplate(){
+  return {filename:"نموذج-شيت-مبادرات-وتنظيم-أسرة-جنوب-سيناء.xlsx",blob:writeXlsx([
+    {name:"يناير 2027",rows:[
+      ["مطالبه ماليه لخدمات تنظيم الاسرة والمبادرات لمحافظه جنوب سيناء عن شهر يناير 2027"],
+      ["اسم الخدمة","","","من 1/1/2027 حتى 31-1-2027","","اجمالى"],
+      ["","","","عدد","سعر",""]
+    ]},
+    {name:"تعليمات",rows:[
+      ["تعليمات تعبئة شيت المبادرات وتنظيم الأسرة"],
+      ["سمِّ كل شيت بالشهر والسنة، مثال: يناير 2027، أو اكتب الشهر والسنة في عنوان الشيت."],
+      ["الأعمدة: اسم الخدمة، عدد، سعر، إجمالي (إجمالي القيمة = العدد × السعر)."],
+      ["يمكن رفع ملف فيه شيتات شهرية متعددة مرة واحدة؛ شيتات الإجمالي والشيتات الفاضية/الصفرية ستُتجاهل في المعاينة."],
+      ["لا تضف شهراً موجوداً بالفعل لنفس الخدمة؛ فحص المكرر سيستبعد الصفوف المكررة."],
+      ["صف الإجمالي والتوقيعات اختياريان؛ الداشبورد يحسب الإجمالي ويتخطاهما."]
+    ]}
+  ])};
+}
+function buildInitTextSummary(){
+  const monthTotal=initTotals(initMonthRows()), selTotal=initTotals(initFilteredRows()), single=state.init.service!=="ALL";
+  const lines=[
+    "ملخص المبادرات وتنظيم الأسرة — جنوب سيناء",
+    "نوع المبادرة / الخدمة: "+(single?state.init.service:"كل المبادرات / الخدمات"),
+    "الشهر: "+monthLabel(state.init.month)+" ("+state.init.month+")",
+    "إجمالي العدد (حسب الفلتر): "+fmtInt(selTotal.count),
+    "إجمالي القيمة (حسب الفلتر): "+fmtMoney(selTotal.value)+" جنيه",
+    "إجمالي الشهر كله: "+fmtInt(monthTotal.count)+" / "+fmtMoney(monthTotal.value)+" جنيه",
+    single?"نسبة المبادرة/الخدمة من قيمة الشهر: "+fmtPct(selTotal.value,monthTotal.value):"",
+    "",
+    "تقسيمة الشهر حسب نوع المبادرة / الخدمة:",
+    ...[...initBreakdown()].sort((a,b)=>b.value-a.value).map(d=>"- "+d.service+": العدد "+fmtInt(d.count)+"، السعر "+fmtMoney(d.price)+"، إجمالي القيمة "+fmtMoney(d.value)+" جنيه ("+fmtPct(d.value,monthTotal.value)+")"),
+    "",
+    "الاتجاه الشهري ("+(single?state.init.service:"كل المبادرات")+"):",
+    ...initTrendData().map(d=>"- "+monthLabel(d.month)+" ("+d.month+"): العدد "+fmtInt(d.count)+"، إجمالي القيمة "+fmtMoney(d.value)+" جنيه"),
+    "",
+    "إجمالي القيمة هو عمود إجمالي في الشيت (العدد × السعر)، وليس القيمة المحصلة."
+  ].filter(l=>l!=="");
+  return {filename:initExportBase()+"-ملخص.txt",blob:new Blob(["﻿"+lines.join("\r\n")],{type:"text/plain;charset=utf-8"})};
+}
+async function drawInitBreakdownChart(){
+  await document.fonts.ready;
+  const rows=initBreakdown(), t=initTotals(initMonthRows()), width=1800,rowH=118;
+  const height=Math.max(900,300+rows.length*rowH+110), made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
+  const top=chartHeader(ctx,width,"تقسيمة الشهر حسب نوع المبادرة / الخدمة",
+    monthLabel(state.init.month)+" ("+state.init.month+") · إجمالي العدد "+fmtInt(t.count)+" · إجمالي القيمة "+fmtMoney(t.value)+" جنيه");
+  const metricTotal=state.init.metric==="value"?t.value:t.count,barRight=width-72,barLeft=72,barWidth=barRight-barLeft;
+  let y=top+56;
+  rows.forEach(d=>{
+    const share=metricTotal?d[state.init.metric]/metricTotal:0;
+    ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="600 34px "+CHART.font;
+    ctx.fillText(fitText(ctx,d.service,barWidth*.58),barRight,y);
+    ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 30px "+CHART.mono;
+    ctx.fillText(fmtInt(d.count)+"  ·  "+fmtMoney(d.price)+" x  ·  "+fmtMoney(d.value)+" EGP  ·  "+fmtPct(d.value,t.value),barLeft,y);
+    ctx.fillStyle="#e0eef0";roundRect(ctx,barLeft,y+18,barWidth,30,15);ctx.fill();
+    const fillW=Math.max(share*barWidth,d[state.init.metric]>0?18:0);
+    if(fillW>0){ctx.fillStyle=d.service===state.init.service?CHART.amber:CHART.accent;roundRect(ctx,barRight-fillW,y+18,fillW,30,15);ctx.fill();}
+    y+=rowH;
+  });
+  chartFooter(ctx,width,height,INIT_CHART_FOOTER);return canvas;
+}
+async function drawInitTrendChart(){
+  await document.fonts.ready;
+  const data=initTrendData(),width=1800,height=1050,made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
+  const title=state.init.service==="ALL"?"الاتجاه الشهري — كل المبادرات":"الاتجاه الشهري — "+state.init.service;
+  const top=chartHeader(ctx,width,fitText(ctx,title,width-144),"الأعمدة لإجمالي القيمة (جنيه)، والخط للعدد، عبر الشهور الموجودة في المصدر");
+  const plotLeft=150,plotRight=width-150,plotTop=top+70,plotBottom=height-190,plotW=plotRight-plotLeft,plotH=plotBottom-plotTop;
+  const maxV=Math.max(1,...data.map(d=>d.value)),maxC=Math.max(1,...data.map(d=>d.count));
+  ctx.font="500 28px "+CHART.mono;
+  for(let i=0;i<=4;i++){const gy=plotBottom-plotH*i/4;
+    ctx.strokeStyle=CHART.grid;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(plotLeft,gy);ctx.lineTo(plotRight,gy);ctx.stroke();
+    ctx.direction="ltr";ctx.fillStyle=CHART.accent;ctx.textAlign="right";ctx.fillText(compact(maxV*i/4),plotLeft-16,gy+10);
+    ctx.fillStyle=CHART.amber;ctx.textAlign="left";ctx.fillText(compact(maxC*i/4),plotRight+16,gy+10);
+  }
+  const slot=plotW/Math.max(1,data.length),barW=Math.min(44,slot*.62);
+  data.forEach((d,i)=>{const cx=plotLeft+slot*i+slot/2,bh=d.value/maxV*plotH;
+    if(bh>0){ctx.fillStyle=d.month===state.init.month?CHART.accent:CHART.accent2;roundRect(ctx,cx-barW/2,plotBottom-bh,barW,bh,6);ctx.fill();}
+    if(data.length<=18||i%2===0||i===data.length-1){
+      ctx.save();ctx.translate(cx,plotBottom+26);ctx.rotate(-Math.PI/5);ctx.direction="ltr";ctx.textAlign="right";
+      ctx.fillStyle=CHART.dim;ctx.font="500 26px "+CHART.mono;ctx.fillText(d.label,0,0);ctx.restore();
+    }
+  });
+  ctx.strokeStyle=CHART.amber;ctx.lineWidth=4;ctx.beginPath();
+  data.forEach((d,i)=>{const cx=plotLeft+slot*i+slot/2,cy=plotBottom-d.count/maxC*plotH;if(i===0)ctx.moveTo(cx,cy);else ctx.lineTo(cx,cy);});
+  ctx.stroke();ctx.fillStyle=CHART.amber;
+  data.forEach((d,i)=>{const cx=plotLeft+slot*i+slot/2,cy=plotBottom-d.count/maxC*plotH;ctx.beginPath();ctx.arc(cx,cy,6,0,Math.PI*2);ctx.fill();});
+  const legendY=plotTop-34;ctx.direction="rtl";ctx.textAlign="right";ctx.font="600 30px "+CHART.font;
+  ctx.fillStyle=CHART.accent2;ctx.fillRect(width-106,legendY-26,34,22);ctx.fillStyle=CHART.ink;
+  ctx.fillText("إجمالي القيمة",width-120,legendY);
+  const countX=width-120-ctx.measureText("إجمالي القيمة").width-70;
+  ctx.strokeStyle=CHART.amber;ctx.beginPath();ctx.moveTo(countX,legendY-15);ctx.lineTo(countX-44,legendY-15);ctx.stroke();
+  ctx.fillText("العدد",countX-58,legendY);
+  chartFooter(ctx,width,height,INIT_CHART_FOOTER);return canvas;
+}
+async function drawInitSummaryPage(){
+  await document.fonts.ready;
+  const rows=[...initBreakdown()].sort((a,b)=>b.value-a.value);
+  const monthTotal=initTotals(initMonthRows()), selTotal=initTotals(initFilteredRows()), single=state.init.service!=="ALL";
+  const width=1800,rowH=104,height=Math.max(1250,620+rows.length*rowH+110),made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
+  const top=chartHeader(ctx,width,"ملخص المبادرات وتنظيم الأسرة",
+    fitText(ctx,(single?state.init.service:"كل المبادرات / الخدمات")+" · "+monthLabel(state.init.month)+" ("+state.init.month+")",width-144));
+  const kpis=[["إجمالي العدد",fmtInt(selTotal.count),"حسب الفلتر"],["إجمالي القيمة",fmtMoney(selTotal.value),"جنيه"],
+    ["إجمالي عدد الشهر",fmtInt(monthTotal.count),monthLabel(state.init.month)],["إجمالي قيمة الشهر",fmtMoney(monthTotal.value),"جنيه"]];
+  const gap=28,boxW=(width-144-gap*3)/4,boxY=top+36,boxH=210;
+  kpis.forEach((k,i)=>{const x=width-72-boxW-i*(boxW+gap),primary=i<2;
+    ctx.fillStyle=primary?CHART.accent:"#f4f8f8";roundRect(ctx,x,boxY,boxW,boxH,24);ctx.fill();
+    if(!primary){ctx.strokeStyle=CHART.grid;ctx.lineWidth=2;roundRect(ctx,x,boxY,boxW,boxH,24);ctx.stroke();}
+    ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=primary?"#fff":CHART.dim;ctx.font="600 30px "+CHART.font;
+    ctx.fillText(k[0],x+boxW-28,boxY+58);
+    ctx.direction="ltr";ctx.fillStyle=primary?"#fff":CHART.ink;ctx.font="700 "+(k[1].length>12?44:56)+"px "+CHART.mono;
+    ctx.fillText(k[1],x+boxW-28,boxY+138);
+    ctx.direction="rtl";ctx.fillStyle=primary?"#d7ecef":CHART.dim;ctx.font="400 28px "+CHART.font;
+    ctx.fillText(k[2],x+boxW-28,boxY+182);
+  });
+  ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="700 40px "+CHART.font;
+  ctx.fillText("تقسيمة الشهر حسب نوع المبادرة / الخدمة",width-72,boxY+boxH+84);
+  const barRight=width-72,barLeft=72,barWidth=barRight-barLeft;let y=boxY+boxH+150;
+  rows.forEach(d=>{const share=monthTotal.value?d.value/monthTotal.value:0;
+    ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="600 32px "+CHART.font;
+    ctx.fillText(fitText(ctx,d.service,barWidth*.58),barRight,y);
+    ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 29px "+CHART.mono;
+    ctx.fillText(fmtInt(d.count)+"  ·  "+fmtMoney(d.price)+" x  ·  "+fmtMoney(d.value)+" EGP  ·  "+fmtPct(d.value,monthTotal.value),barLeft,y);
+    ctx.fillStyle="#e0eef0";roundRect(ctx,barLeft,y+16,barWidth,26,13);ctx.fill();
+    const fillW=Math.max(share*barWidth,d.value>0?16:0);
+    if(fillW>0){ctx.fillStyle=d.service===state.init.service?CHART.amber:CHART.accent;roundRect(ctx,barRight-fillW,y+16,fillW,26,13);ctx.fill();}
+    y+=rowH;
+  });
+  chartFooter(ctx,width,height,INIT_CHART_FOOTER);return canvas;
+}
+async function handleInitDownload(kind){
+  if(state.busy)return;
+  const labels={xlsx:"Excel نتيجة فلتر المبادرات",csv:"CSV نتيجة فلتر المبادرات",pdf:"ملخص PDF للمبادرات",txt:"الملخص النصي للمبادرات",breakdownPng:"صورة Chart تقسيمة المبادرات",trendPng:"صورة Chart الاتجاه الشهري للمبادرات",allXlsx:"Excel كل بيانات المبادرات",template:"نموذج شيت المبادرات"};
+  $("initDownloadStatus").textContent="جاري تجهيز "+(labels[kind]||"الملف")+"…";
+  try{
+    let file;
+    if(kind==="xlsx")file=buildInitFilterXlsx();
+    else if(kind==="csv")file=buildInitFilterCsv();
+    else if(kind==="txt")file=buildInitTextSummary();
+    else if(kind==="allXlsx")file=buildInitAllXlsx();
+    else if(kind==="template")file=buildInitTemplate();
+    else if(kind==="breakdownPng")file={filename:initExportBase()+"-تقسيمة-الشهر.png",blob:await canvasToBlob(await drawInitBreakdownChart(),"image/png")};
+    else if(kind==="trendPng")file={filename:initExportBase()+"-الاتجاه-الشهري.png",blob:await canvasToBlob(await drawInitTrendChart(),"image/png")};
+    else if(kind==="pdf")file={filename:initExportBase()+"-ملخص.pdf",blob:await buildSummaryPdf(await drawInitSummaryPage())};
+    else return;
+    downloadBlob(file.filename,file.blob);
+    $("initDownloadStatus").textContent="تم تنزيل "+file.filename+" على جهازك.";
+    toast("تم تنزيل "+file.filename);
+  }catch(err){
+    $("initDownloadStatus").textContent="تعذر تجهيز التنزيل: "+(err.message||err);
+    showAlert("تعذر تجهيز التنزيل: "+(err.message||err),"error");
+  }
+}
+
 /* ---------------- Events ---------------- */
 $("refreshBtn").addEventListener("click",()=>refreshData({message:"تم تحديث البيانات من المصدر المركزي."}));
 $("refreshBtn2").addEventListener("click",()=>refreshData({message:"تم تحديث البيانات من المصدر المركزي."}));
@@ -1286,6 +2117,38 @@ $("modalCancel").addEventListener("click",closeDeleteModal);
 $("modalConfirm").addEventListener("click",confirmDelete);
 $("modalBackdrop").addEventListener("click",(e)=>{if(e.target===$("modalBackdrop"))closeDeleteModal();});
 document.addEventListener("keydown",(e)=>{if(e.key==="Escape"&&!$("modalBackdrop").hidden)closeDeleteModal();});
+$("tabClaims").addEventListener("click",()=>switchTab("claims"));
+$("tabInitiatives").addEventListener("click",()=>switchTab("initiatives"));
+$("heroInitBtn").addEventListener("click",()=>{switchTab("initiatives");$("initiativesPanel").scrollIntoView({behavior:"smooth",block:"start"});});
+$("heroAddClaims").addEventListener("click",()=>switchTab("claims"));
+$("heroDownloads").addEventListener("click",()=>switchTab("claims"));
+$("refreshBtn3").addEventListener("click",()=>refreshData({message:"تم تحديث البيانات من المصدر المركزي."}));
+$("initSearchInput").addEventListener("input",(e)=>{state.init.search=e.target.value;renderInitFilters();});
+$("initServiceSelect").addEventListener("change",(e)=>{state.init.service=e.target.value;renderInitiatives();updateDownloadButtons();});
+$("initYearSelect").addEventListener("change",(e)=>{
+  const months=initMonthsList().filter(m=>m.startsWith(e.target.value+"-"));
+  const same=e.target.value+"-"+state.init.month.slice(5,7);
+  if(months.includes(same))state.init.month=same;
+  else{
+    const target=Number(state.init.month.slice(5,7));
+    state.init.month=[...months].sort((a,b)=>Math.abs(Number(a.slice(5,7))-target)-Math.abs(Number(b.slice(5,7))-target))[0]||state.init.month;
+  }
+  renderInitiatives();updateDownloadButtons();
+});
+$("initMonthSelect").addEventListener("change",(e)=>{state.init.month=e.target.value;renderInitiatives();updateDownloadButtons();});
+$("initMetricValue").addEventListener("click",()=>{state.init.metric="value";renderInitBreakdown();});
+$("initMetricCount").addEventListener("click",()=>{state.init.metric="count";renderInitBreakdown();});
+document.querySelectorAll("[data-init-download]").forEach(btn=>btn.addEventListener("click",()=>handleInitDownload(btn.getAttribute("data-init-download"))));
+$("initFileInput").addEventListener("change",(e)=>handleInitFile(e.target.files&&e.target.files[0]));
+$("initAnalyzePasteBtn").addEventListener("click",analyzeInitPaste);
+$("initFallbackMonth").addEventListener("change",()=>{
+  if(state.init.upload){
+    const analysis=analyzeInitiativeSheets(state.init.upload.sheets,$("initFallbackMonth").value||null,state.init.upload.fileName);
+    showInitPreview(analysis,{fileName:state.init.upload.fileName});
+  }
+});
+$("initConfirmAddBtn").addEventListener("click",confirmInitAdd);
+$("initClearPreviewBtn").addEventListener("click",clearInitPreview);
 refreshData();
 </script>
 </body>
