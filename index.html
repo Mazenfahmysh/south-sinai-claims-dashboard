@@ -491,6 +491,13 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
 
       <section class="card section">
         <div class="card-head">
+          <div><h2 id="initCompareTitle">مقارنة نفس الشهر بين السنين</h2><p id="initCompareSubtitle"></p></div>
+        </div>
+        <div id="initCompareTable"></div>
+      </section>
+
+      <section class="card section">
+        <div class="card-head">
           <div><h2 id="initMonthsTitle">كل الشهور</h2><p id="initMonthsSubtitle"></p></div>
         </div>
         <div id="initMonthsTable"></div>
@@ -2197,7 +2204,17 @@ function initBreakdown(){
   list.sort((a,b)=>b[state.init.metric]-a[state.init.metric]||b.value-a.value);
   return list;
 }
+function initYearMonths(){ const y=state.init.month.slice(0,4); return initMonthsList().filter(m=>m.startsWith(y+"-")); }
 function initTrendData(){
+  const byMonth=new Map();
+  state.initiatives.forEach(r=>{
+    const cur=byMonth.get(r.month)||{month:r.month,label:monthShort(r.month),count:0,value:0,price:r.price,rows:0};
+    cur.count+=r.count;cur.value+=r.value;cur.rows++;if(cur.rows===1)cur.price=r.price;
+    byMonth.set(r.month,cur);
+  });
+  return initYearMonths().map(m=>byMonth.get(m)||{month:m,label:monthShort(m),count:0,value:0,price:0,rows:0});
+}
+function initYearServiceData(){
   const rows=state.init.service==="ALL"?state.initiatives:state.initiatives.filter(r=>r.service===state.init.service);
   const byMonth=new Map();
   rows.forEach(r=>{
@@ -2205,7 +2222,25 @@ function initTrendData(){
     cur.count+=r.count;cur.value+=r.value;cur.rows++;if(cur.rows===1)cur.price=r.price;
     byMonth.set(r.month,cur);
   });
-  return initMonthsList().map(m=>byMonth.get(m)||{month:m,label:monthShort(m),count:0,value:0,price:0,rows:0});
+  return initYearMonths().map(m=>byMonth.get(m)||{month:m,label:monthShort(m),count:0,value:0,price:0,rows:0});
+}
+function initMonthTotalFor(month){
+  const rows=state.initiatives.filter(r=>r.month===month&&(state.init.service==="ALL"||r.service===state.init.service));
+  return rows.length?initTotals(rows):null;
+}
+function renderInitCompare(){
+  const box=$("initCompareTable"); if(!box)return;
+  if(!state.initiativesLoaded||!state.init.month){box.innerHTML='<p class="muted">لا توجد مقارنة للعرض بعد.</p>';$("initCompareSubtitle").textContent="";return;}
+  const y=Number(state.init.month.slice(0,4)), mm=state.init.month.slice(5,7);
+  const periods=[{label:"نفس الشهر السنة اللي قبلها",month:(y-1)+"-"+mm},{label:"الشهر المختار",month:state.init.month},{label:"نفس الشهر السنة اللي بعدها",month:(y+1)+"-"+mm}];
+  periods.forEach(p=>p.total=initMonthTotalFor(p.month));
+  const cur=periods[1].total;
+  const diff=(a,b,money)=>{ if(!a||!b)return "—"; const d=a-b; const pct=b?(" ("+(d>=0?"+":"")+ (d/Math.abs(b)*100).toFixed(1)+"%)"):""; return (d>=0?"+":"−")+(money?fmtMoney(Math.abs(d)):fmtInt(Math.abs(d)))+pct; };
+  $("initCompareTitle").textContent="مقارنة "+monthLabel(state.init.month)+" بين السنين";
+  $("initCompareSubtitle").textContent=(state.init.service==="ALL"?"كل المبادرات":state.init.service)+" · نفس الشهر في "+(y-1)+" و"+y+" و"+(y+1);
+  box.innerHTML='<table class="init-table"><thead><tr><th>الفترة</th><th>الشهر</th><th class="num">العدد</th><th class="num">إجمالي القيمة</th><th class="num">فرق العدد عن الشهر المختار</th><th class="num">فرق القيمة عن الشهر المختار</th></tr></thead><tbody>'+
+    periods.map((p,i)=>'<tr'+(i===1?' class="selected"':"")+'><td><b>'+p.label+'</b></td><td>'+esc(monthLabel(p.month))+' <span class="mono">('+esc(p.month)+')</span></td>'+(p.total?'<td class="num">'+fmtInt(p.total.count)+'</td><td class="num">'+fmtMoney(p.total.value)+'</td><td class="num">'+(i===1?"—":diff(p.total.count,cur?cur.count:0,false))+'</td><td class="num">'+(i===1?"—":diff(p.total.value,cur?cur.value:0,true))+'</td>':'<td class="num" colspan="4">لا توجد بيانات لهذا الشهر</td>')+'</tr>').join("")+
+    '</tbody></table>';
 }
 function renderInitiatives(){
   if(!$("initiativesPanel"))return;
@@ -2218,7 +2253,7 @@ function renderInitiatives(){
     alertBox.hidden=false;
     alertBox.innerHTML="<b>لا توجد بيانات مبادرات في المصدر المركزي بعد.</b> أضف أول شيت مبادرات من قسم الإضافة بالأسفل.";
   }else alertBox.hidden=true;
-  renderInitFilters(); renderInitSelection(); renderInitBreakdown(); renderInitTrend(); renderInitMonthsTable();
+  renderInitFilters(); renderInitSelection(); renderInitBreakdown(); renderInitTrend(); renderInitCompare(); renderInitMonthsTable();
   if(state.init.preview)updateInitConfirmState();
 }
 function renderInitFilters(){
@@ -2256,8 +2291,8 @@ function renderInitSelection(){
   $("initCountUnit").textContent=single?"في "+monthLabel(state.init.month):"خدمة / مستفيد في "+monthLabel(state.init.month);
   $("initValueUnit").textContent="جنيه — إجمالي القيمة (العدد × السعر)";
   $("initBreakdownSubtitle").textContent=monthLabel(state.init.month)+" ("+state.init.month+") · إجمالي الشهر "+fmtInt(monthTotal.count)+" / "+fmtMoney(monthTotal.value)+" جنيه · اضغط اسم أي مبادرة لاختيارها";
-  $("initTrendTitle").textContent=single?"الاتجاه الشهري — "+state.init.service:"الاتجاه الشهري — كل المبادرات";
-  $("initMonthsTitle").textContent=single?"كل الشهور — "+state.init.service:"إجمالي كل شهر — كل المبادرات";
+  $("initTrendTitle").textContent="الاتجاه الشهري — كل المبادرات ("+state.init.month.slice(0,4)+")";
+  $("initMonthsTitle").textContent=(single?"شهور "+state.init.month.slice(0,4)+" — "+state.init.service:"إجمالي كل شهر — كل المبادرات ("+state.init.month.slice(0,4)+")");
 }
 function renderInitBreakdown(){
   const rows=initBreakdown(), t=initTotals(initMonthRows());
@@ -2319,13 +2354,13 @@ function renderInitTrend(){
   svg+="</svg>";
   $("initTrendChart").innerHTML=svg;
   const t=initTotals(data);
-  $("initTrendNote").textContent="إجمالي الفترة المعروضة: "+fmtInt(t.count)+" / "+fmtMoney(t.value)+" جنيه عبر "+fmtInt(data.length)+" شهراً موجوداً في المصدر. العمود الداكن هو الشهر المختار.";
+  $("initTrendNote").textContent="إجمالي سنة "+state.init.month.slice(0,4)+" (كل المبادرات): "+fmtInt(t.count)+" / "+fmtMoney(t.value)+" جنيه عبر "+fmtInt(data.length)+" شهراً موجوداً في المصدر. العمود الداكن هو الشهر المختار.";
 }
 function renderInitMonthsTable(){
-  const data=initTrendData(), single=state.init.service!=="ALL";
+  const data=initYearServiceData(), single=state.init.service!=="ALL";
   if(!data.length||!state.initiativesLoaded){ $("initMonthsTable").innerHTML='<p class="muted">لا توجد شهور للعرض بعد.</p>';return; }
   const t=initTotals(data);
-  $("initMonthsSubtitle").textContent="إجمالي الفترة "+fmtInt(t.count)+" / "+fmtMoney(t.value)+" جنيه · اضغط أي شهر لعرض تقسيمته";
+  $("initMonthsSubtitle").textContent="إجمالي سنة "+state.init.month.slice(0,4)+" "+fmtInt(t.count)+" / "+fmtMoney(t.value)+" جنيه · اضغط أي شهر لعرض تقسيمته";
   $("initMonthsTable").innerHTML='<table class="init-table"><thead><tr><th>الشهر</th><th class="num">العدد</th>'+(single?'<th class="num">السعر</th>':"")+'<th class="num">إجمالي القيمة</th><th class="num">نسبة قيمة الفترة</th><th class="num">نسبة عدد الفترة</th></tr></thead><tbody>'+
     data.map(d=>'<tr'+(d.month===state.init.month?' class="selected"':"")+'><td><button type="button" class="service-btn" data-init-month="'+esc(d.month)+'">'+esc(monthLabel(d.month))+' <span class="mono">('+esc(d.month)+')</span></button></td><td class="num">'+fmtInt(d.count)+"</td>"+
       (single?'<td class="num">'+fmtMoney(d.count?d.value/d.count:d.price)+"</td>":"")+
@@ -2680,7 +2715,7 @@ async function drawInitBreakdownChart(){
 async function drawInitTrendChart(){
   await document.fonts.ready;
   const data=initTrendData(),width=1800,height=1050,made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
-  const title=state.init.service==="ALL"?"الاتجاه الشهري — كل المبادرات":"الاتجاه الشهري — "+state.init.service;
+  const title="الاتجاه الشهري — كل المبادرات ("+state.init.month.slice(0,4)+")";
   const top=chartHeader(ctx,width,fitText(ctx,title,width-144),"الأعمدة لإجمالي القيمة (جنيه)، والخط للعدد، عبر الشهور الموجودة في المصدر");
   const plotLeft=150,plotRight=width-150,plotTop=top+70,plotBottom=height-190,plotW=plotRight-plotLeft,plotH=plotBottom-plotTop;
   const maxV=Math.max(1,...data.map(d=>d.value)),maxC=Math.max(1,...data.map(d=>d.count));
