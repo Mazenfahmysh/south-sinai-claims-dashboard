@@ -517,6 +517,10 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
         <article class="card">
           <div class="card-head">
             <div><h2>تقسيمة الشهر حسب نوع المبادرة / الخدمة</h2><p id="initBreakdownSubtitle"></p></div>
+            <div class="toggle" aria-label="مقياس رسم تقسيمة المبادرات">
+              <button id="initMetricValue" type="button" aria-pressed="true">القيمة</button>
+              <button id="initMetricCount" type="button" aria-pressed="false">العدد</button>
+            </div>
           </div>
           <div id="initBreakdownChart"></div>
           <div id="initBreakdownTable"></div>
@@ -2380,6 +2384,8 @@ function renderInitSelection(){
 }
 function renderInitBreakdown(){
   const rows=initBreakdown(), t=initTotals(initMonthRows());
+  $("initMetricValue").setAttribute("aria-pressed",String(state.init.metric==="value"));
+  $("initMetricCount").setAttribute("aria-pressed",String(state.init.metric==="count"));
   if(!rows.length){
     $("initBreakdownChart").innerHTML='<p class="muted">لا توجد تقسيمة مبادرات لهذا الشهر بعد.</p>';
     $("initBreakdownTable").innerHTML="";return;
@@ -2397,7 +2403,12 @@ function renderInitBreakdown(){
     return '<div class="init-pie"><h3>'+title+'</h3><svg class="pie-svg" viewBox="0 0 400 400" role="img" aria-label="Pie chart '+title+' تقسيمة الشهر حسب نوع المبادرة / الخدمة">'+slices+'</svg></div>';
   };
   const legend=rows.map((d,i)=>'<div class="pie-item"><span class="pie-name"><span class="pie-dot" style="background:'+PIE_COLORS[i%PIE_COLORS.length]+'"></span>'+esc(d.service)+'</span><span class="dept-num">العدد '+fmtInt(d.count)+" ("+fmtPct(d.count,t.count)+") · القيمة "+fmtMoney(d.value)+" EGP ("+fmtPct(d.value,t.value)+")</span></div>").join("");
-  $("initBreakdownChart").innerHTML='<div class="init-pies">'+pieSvg("count",t.count,"العدد")+pieSvg("value",t.value,"القيمة")+'</div><div class="pie-legend" style="margin-top:14px">'+legend+'</div>';
+  const metricTotal=state.init.metric==="value"?t.value:t.count;
+  const bars=rows.map(d=>{
+    const share=metricTotal?d[state.init.metric]/metricTotal*100:0;
+    return '<div class="dept-row"><div class="dept-top"><span class="dept-name">'+esc(d.service)+'</span><span class="dept-num">'+fmtInt(d.count)+" · "+fmtMoney(d.price)+" × · "+fmtMoney(d.value)+" EGP · "+fmtPct(d.value,t.value)+'</span></div><div class="bar" role="img" aria-label="'+esc(d.service)+": "+fmtPct(d[state.init.metric],metricTotal)+'"><span style="width:'+Math.max(share,d[state.init.metric]>0?1.5:0)+'%"></span></div></div>';
+  }).join("");
+  $("initBreakdownChart").innerHTML=bars+'<div class="init-pies" style="margin-top:22px">'+pieSvg("count",t.count,"العدد")+pieSvg("value",t.value,"القيمة")+'</div><div class="pie-legend" style="margin-top:14px">'+legend+'</div>';
   $("initBreakdownTable").innerHTML='<table class="init-table"><thead><tr><th>نوع المبادرة / الخدمة</th><th class="num">العدد</th><th class="num">السعر</th><th class="num">إجمالي القيمة</th><th class="num">نسبة القيمة</th><th class="num">نسبة العدد</th></tr></thead><tbody>'+
     rows.map(d=>'<tr'+(d.service===state.init.service?' class="selected"':"")+'><td><button type="button" class="service-btn" data-init-service="'+esc(d.service)+'">'+esc(d.service)+'</button></td><td class="num">'+fmtInt(d.count)+'</td><td class="num">'+fmtMoney(d.price)+'</td><td class="num">'+fmtMoney(d.value)+'</td><td class="num">'+fmtPct(d.value,t.value)+'</td><td class="num">'+fmtPct(d.count,t.count)+"</td></tr>").join("")+
     '<tr><td><b>إجمالي الشهر</b></td><td class="num"><b>'+fmtInt(t.count)+'</b></td><td class="num">—</td><td class="num"><b>'+fmtMoney(t.value)+'</b></td><td class="num"><b>'+fmtPct(t.value,t.value)+'</b></td><td class="num"><b>'+fmtPct(t.count,t.count)+"</b></td></tr></tbody></table>";
@@ -3839,6 +3850,8 @@ $("initYearSelect").addEventListener("change",(e)=>{
 });
 $("initMonthSelect").addEventListener("change",(e)=>{state.init.month=e.target.value;renderInitiatives();updateDownloadButtons();});
 document.querySelectorAll("[data-init-download]").forEach(btn=>btn.addEventListener("click",()=>handleInitDownload(btn.getAttribute("data-init-download"))));
+$("initMetricValue").addEventListener("click",()=>{state.init.metric="value";renderInitBreakdown();});
+$("initMetricCount").addEventListener("click",()=>{state.init.metric="count";renderInitBreakdown();});
 $("initFileInput").addEventListener("change",(e)=>handleInitFile(e.target.files&&e.target.files[0]));
 $("initConfirmAddBtn").addEventListener("click",confirmInitAdd);
 $("initClearPreviewBtn").addEventListener("click",clearInitPreview);
