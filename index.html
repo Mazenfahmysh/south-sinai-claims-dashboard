@@ -171,6 +171,7 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
 }
 @media print{.hero-actions,.downloads,.tabs,#add-section,#add-init-section,#add-payer-section,#add-revenue-section,.toast{display:none!important}body{background:#fff}.card,.hero{box-shadow:none}}
 .hero-title{display:flex;align-items:center;gap:18px}.hero-logo{width:132px;height:92px;object-fit:cover;border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.28);flex:0 0 auto}@media(max-width:640px){.hero-title{gap:12px}.hero-logo{width:92px;height:72px;border-radius:14px}}
+.hero{background-size:cover;background-position:center 28%}
 </style>
 </head>
 <body>
@@ -3748,5 +3749,6 @@ $("payerConfirmAddBtn").addEventListener("click",confirmPayerAdd);
 $("payerClearPreviewBtn").addEventListener("click",clearPayerPreview);
 refreshData();
 </script>
+<script id="hero-background-logo">(function(){var img=document.querySelector('.hero-logo');var hero=document.querySelector('.hero');if(img&&hero){hero.style.backgroundImage='linear-gradient(rgba(3,35,48,.62),rgba(3,35,48,.72)),url("'+img.src+'")';}})();</script>
 </body>
 </html>
