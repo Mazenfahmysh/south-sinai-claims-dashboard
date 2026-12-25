@@ -2204,15 +2204,15 @@ function initBreakdown(){
   list.sort((a,b)=>b[state.init.metric]-a[state.init.metric]||b.value-a.value);
   return list;
 }
-function initYearMonths(){ const y=state.init.month.slice(0,4); return initMonthsList().filter(m=>m.startsWith(y+"-")); }
-function initTrendData(){
+function initYearMonths(year){ const y=year||state.init.month.slice(0,4); return initMonthsList().filter(m=>m.startsWith(y+"-")); }
+function initTrendData(year){
   const byMonth=new Map();
   state.initiatives.forEach(r=>{
     const cur=byMonth.get(r.month)||{month:r.month,label:monthShort(r.month),count:0,value:0,price:r.price,rows:0};
     cur.count+=r.count;cur.value+=r.value;cur.rows++;if(cur.rows===1)cur.price=r.price;
     byMonth.set(r.month,cur);
   });
-  return initYearMonths().map(m=>byMonth.get(m)||{month:m,label:monthShort(m),count:0,value:0,price:0,rows:0});
+  return initYearMonths(year).map(m=>byMonth.get(m)||{month:m,label:monthShort(m),count:0,value:0,price:0,rows:0});
 }
 function initYearServiceData(){
   const rows=state.init.service==="ALL"?state.initiatives:state.initiatives.filter(r=>r.service===state.init.service);
@@ -2291,7 +2291,7 @@ function renderInitSelection(){
   $("initCountUnit").textContent=single?"في "+monthLabel(state.init.month):"خدمة / مستفيد في "+monthLabel(state.init.month);
   $("initValueUnit").textContent="جنيه — إجمالي القيمة (العدد × السعر)";
   $("initBreakdownSubtitle").textContent=monthLabel(state.init.month)+" ("+state.init.month+") · إجمالي الشهر "+fmtInt(monthTotal.count)+" / "+fmtMoney(monthTotal.value)+" جنيه · اضغط اسم أي مبادرة لاختيارها";
-  $("initTrendTitle").textContent="الاتجاه الشهري — كل المبادرات ("+state.init.month.slice(0,4)+")";
+  $("initTrendTitle").textContent="الاتجاه الشهري — كل المبادرات";
   $("initMonthsTitle").textContent=(single?"شهور "+state.init.month.slice(0,4)+" — "+state.init.service:"إجمالي كل شهر — كل المبادرات ("+state.init.month.slice(0,4)+")");
 }
 function renderInitBreakdown(){
@@ -2330,31 +2330,34 @@ function renderInitBreakdown(){
   }));
 }
 function renderInitTrend(){
-  const data=initTrendData();
-  if(!data.length||!state.initiativesLoaded){
+  if(!state.initiativesLoaded||!initMonthsList().length){
     $("initTrendChart").innerHTML='<p class="muted">لا يوجد اتجاه شهري للعرض بعد.</p>';
     $("initTrendNote").textContent="";return;
   }
-  const w=1000,h=430,left=92,right=92,top=34,bottom=82,pw=w-left-right,ph=h-top-bottom;
-  const maxV=Math.max(1,...data.map(d=>d.value)), maxC=Math.max(1,...data.map(d=>d.count));
-  const slot=pw/Math.max(1,data.length), barW=Math.min(34,slot*.62);
-  let svg='<svg class="trend-svg" viewBox="0 0 '+w+" "+h+'" role="img" aria-label="الاتجاه الشهري للمبادرات">';
-  for(let i=0;i<=4;i++){ const y=top+ph-(ph*i/4);
-    svg+='<line x1="'+left+'" y1="'+y+'" x2="'+(w-right)+'" y2="'+y+'" stroke="var(--border)"/>';
-    svg+='<text x="'+(left-10)+'" y="'+(y+5)+'" text-anchor="end" fill="var(--accent)" font-size="19" font-family="IBM Plex Mono">'+compact(maxV*i/4)+'</text>';
-    svg+='<text x="'+(w-right+10)+'" y="'+(y+5)+'" fill="var(--amber)" font-size="19" font-family="IBM Plex Mono">'+compact(maxC*i/4)+'</text>';
-  }
-  data.forEach((d,i)=>{ const cx=left+slot*i+slot/2, bh=d.value/maxV*ph, y=top+ph-bh;
-    if(bh>0)svg+='<rect x="'+(cx-barW/2)+'" y="'+y+'" width="'+barW+'" height="'+bh+'" rx="5" fill="'+(d.month===state.init.month?"var(--accent)":"var(--accent2)")+'"><title>'+esc(monthLabel(d.month))+": العدد "+fmtInt(d.count)+"، إجمالي القيمة "+fmtMoney(d.value)+'</title></rect>';
-    if(data.length<=18||i%2===0||i===data.length-1)svg+='<text x="'+cx+'" y="'+(h-38)+'" transform="rotate(-38 '+cx+" "+(h-38)+')" text-anchor="end" fill="var(--dim)" font-size="18" font-family="IBM Plex Mono">'+d.label+'</text>';
-  });
-  const pts=data.map((d,i)=>(left+slot*i+slot/2)+","+(top+ph-d.count/maxC*ph)).join(" ");
-  svg+='<polyline points="'+pts+'" fill="none" stroke="var(--amber)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
-  data.forEach((d,i)=>{ const cx=left+slot*i+slot/2, cy=top+ph-d.count/maxC*ph; svg+='<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="var(--amber)"><title>'+esc(monthLabel(d.month))+": العدد "+fmtInt(d.count)+'</title></circle>'; });
-  svg+="</svg>";
-  $("initTrendChart").innerHTML=svg;
-  const t=initTotals(data);
-  $("initTrendNote").textContent="إجمالي سنة "+state.init.month.slice(0,4)+" (كل المبادرات): "+fmtInt(t.count)+" / "+fmtMoney(t.value)+" جنيه عبر "+fmtInt(data.length)+" شهراً موجوداً في المصدر. العمود الداكن هو الشهر المختار.";
+  const years=[...new Set(initMonthsList().map(m=>m.slice(0,4)))].sort().reverse();
+  const allData=years.map(y=>({year:y,data:initTrendData(y)}));
+  const maxV=Math.max(1,...allData.flatMap(x=>x.data.map(d=>d.value))), maxC=Math.max(1,...allData.flatMap(x=>x.data.map(d=>d.count)));
+  $("initTrendChart").innerHTML=allData.map(({year,data})=>{
+    const w=1000,h=430,left=92,right=92,top=34,bottom=82,pw=w-left-right,ph=h-top-bottom;
+    const slot=pw/Math.max(1,data.length), barW=Math.min(34,slot*.62);
+    let svg='<svg class="trend-svg" viewBox="0 0 '+w+" "+h+'" role="img" aria-label="الاتجاه الشهري للمبادرات سنة '+year+'">';
+    for(let i=0;i<=4;i++){ const y=top+ph-(ph*i/4);
+      svg+='<line x1="'+left+'" y1="'+y+'" x2="'+(w-right)+'" y2="'+y+'" stroke="var(--border)"/>';
+      svg+='<text x="'+(left-10)+'" y="'+(y+5)+'" text-anchor="end" fill="var(--accent)" font-size="19" font-family="IBM Plex Mono">'+compact(maxV*i/4)+'</text>';
+      svg+='<text x="'+(w-right+10)+'" y="'+(y+5)+'" fill="var(--amber)" font-size="19" font-family="IBM Plex Mono">'+compact(maxC*i/4)+'</text>';
+    }
+    data.forEach((d,i)=>{ const cx=left+slot*i+slot/2, bh=d.value/maxV*ph, y=top+ph-bh;
+      if(bh>0)svg+='<rect x="'+(cx-barW/2)+'" y="'+y+'" width="'+barW+'" height="'+bh+'" rx="5" fill="'+(d.month===state.init.month?"var(--accent)":"var(--accent2)")+'"><title>'+esc(monthLabel(d.month))+": العدد "+fmtInt(d.count)+"، إجمالي القيمة "+fmtMoney(d.value)+'</title></rect>';
+      svg+='<text x="'+cx+'" y="'+(h-38)+'" transform="rotate(-38 '+cx+" "+(h-38)+')" text-anchor="end" fill="var(--dim)" font-size="18" font-family="IBM Plex Mono">'+d.label+'</text>';
+    });
+    const pts=data.map((d,i)=>(left+slot*i+slot/2)+","+(top+ph-d.count/maxC*ph)).join(" ");
+    svg+='<polyline points="'+pts+'" fill="none" stroke="var(--amber)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
+    data.forEach((d,i)=>{ const cx=left+slot*i+slot/2, cy=top+ph-d.count/maxC*ph; svg+='<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="var(--amber)"><title>'+esc(monthLabel(d.month))+": العدد "+fmtInt(d.count)+'</title></circle>'; });
+    svg+="</svg>";
+    const t=initTotals(data);
+    return '<div style="margin-top:18px"><h3 style="text-align:center;margin:6px 0">الاتجاه الشهري — كل المبادرات ('+year+')</h3>'+svg+'<p class="muted small">إجمالي سنة '+year+' (كل المبادرات): '+fmtInt(t.count)+" / "+fmtMoney(t.value)+" جنيه عبر "+fmtInt(data.length)+' شهراً موجوداً في المصدر.</p></div>';
+  }).join("");
+  $("initTrendNote").textContent="العمود الداكن هو الشهر المختار.";
 }
 function renderInitMonthsTable(){
   const data=initYearServiceData(), single=state.init.service!=="ALL";
