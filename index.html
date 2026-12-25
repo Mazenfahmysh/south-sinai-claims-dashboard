@@ -339,7 +339,7 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
       <div class="card-head">
         <div>
           <h2>إضافة شيت مطابقة للبيانات المشتركة</h2>
-          <p>ارفع Excel ‏(.xlsx) أو CSV، أو الصق جدولاً. هتظهر معاينة وفحص مكرر قبل الإرسال، وبعد التأكيد الإضافة هتسمع عند الكل.</p>
+          <p>ارفع Excel ‏(.xlsx) أو CSV. هتظهر معاينة وفحص مكرر قبل الإرسال، وبعد التأكيد الإضافة هتسمع عند الكل.</p>
         </div>
         <button class="btn" data-download="template" type="button">تنزيل النموذج الفارغ</button>
       </div>
@@ -547,7 +547,7 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
         <div class="card-head">
           <div>
             <h2>إضافة شيت مبادرات وتنظيم أسرة للبيانات المشتركة</h2>
-            <p>ارفع Excel ‏(.xlsx) أو CSV، أو الصق جدولاً. لو الملف فيه شيتات شهرية متعددة هتتقرأ كلها، مع تجاهل شيتات الإجمالي والشيتات الفاضية/الصفرية، ومعاينة وفحص مكرر قبل الإرسال. بعد التأكيد الإضافة هتسمع عند الكل.</p>
+            <p>ارفع Excel ‏(.xlsx) أو CSV. لو الملف فيه شيتات شهرية متعددة هتتقرأ كلها، مع تجاهل شيتات الإجمالي والشيتات الفاضية/الصفرية، ومعاينة وفحص مكرر قبل الإرسال. بعد التأكيد الإضافة هتسمع عند الكل.</p>
           </div>
           <button class="btn" data-init-download="template" type="button">تنزيل النموذج الفارغ</button>
         </div>
@@ -557,23 +557,6 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
             <label for="initFileInput">رفع ملف مبادرات</label>
             <input id="initFileInput" type="file" accept=".xlsx,.csv,.tsv,.txt">
             <p class="muted small">الشكل المتوقع زي ملف المطالبة المالية لخدمات تنظيم الأسرة والمبادرات: اسم الخدمة، عدد، سعر، إجمالي، وشهر/سنة الشيت من اسم الشيت أو عنوانه. ملفات ‎.xls القديمة حوّلها إلى ‎.xlsx أو CSV أولاً.</p>
-          </div>
-          <div>
-            <label for="initPasteInput">أو الصق بيانات الجدول هنا</label>
-            <textarea id="initPasteInput" placeholder="اسم الخدمة&#9;عدد&#9;سعر&#9;إجمالي"></textarea>
-            <button class="btn" id="initAnalyzePasteBtn" type="button">معاينة البيانات الملصقة</button>
-          </div>
-        </div>
-
-        <div class="grid add-grid" style="margin-top:16px">
-          <div>
-            <label for="initFallbackMonth">الشهر إذا لم يُعرف من اسم الشيت أو العنوان</label>
-            <input id="initFallbackMonth" type="month">
-            <p class="muted small" id="initDetectedMonthHint"></p>
-          </div>
-          <div>
-            <label for="initAddedBy">اسم اللي بيضيف (اختياري)</label>
-            <input id="initAddedBy" type="text" maxlength="80" placeholder="مثال: أحمد — إدارة المطالبات">
           </div>
         </div>
 
@@ -2605,7 +2588,7 @@ function showInitPreview(analysis,source){
   $("ipvDup").textContent=fmtInt(analysis.duplicates.length);
   $("ipvRejected").textContent=fmtInt(analysis.rejected.length);
   $("ipvSkipped").textContent=fmtInt(analysis.skippedSheets.length+analysis.skippedRows);
-  $("initDetectedMonthHint").textContent=analysis.detectedMonths.length?
+  if($("initDetectedMonthHint"))$("initDetectedMonthHint").textContent=analysis.detectedMonths.length?
     "تم التعرف على شهر/شهور من اسم الشيت أو العنوان: "+analysis.detectedMonths.map(m=>monthLabel(m)+" ("+m+")").join("، "):"";
   let html='<p><b>المصدر:</b> '+esc(source.fileName)+'</p>';
   html+='<p><b>الشهور الصالحة:</b> '+(analysis.months.length?analysis.months.map(m=>esc(monthLabel(m))+" ("+m+")").join("، "):"—")+
@@ -2650,7 +2633,7 @@ async function handleInitFile(file){
     else if(lower.endsWith(".xls"))throw new Error("ملفات .xls القديمة غير مدعومة في القارئ الآمن؛ احفظ الملف بصيغة .xlsx أو CSV وارفعه تاني.");
     else throw new Error("صيغة الملف غير مدعومة. ارفع .xlsx أو .csv.");
     state.init.upload={fileName:file.name,sheets};
-    const analysis=analyzeInitiativeSheets(sheets,$("initFallbackMonth").value||null,file.name);
+    const analysis=analyzeInitiativeSheets(sheets,null,file.name);
     showInitPreview(analysis,{fileName:file.name});
     setStatus("متصل بالمصدر المركزي المشترك","ok");
   }catch(err){
@@ -2658,18 +2641,11 @@ async function handleInitFile(file){
     showAlert(err.message||String(err),"error");setStatus("تعذر قراءة ملف المبادرات","err");
   }
 }
-function analyzeInitPaste(){
-  const text=$("initPasteInput").value.trim();
-  if(!text){toast("الصق بيانات جدول المبادرات أولاً.");return;}
-  state.init.upload={fileName:"بيانات ملصقة",sheets:[{name:"لصق",rows:parseDelimited(text)}]};
-  const analysis=analyzeInitiativeSheets(state.init.upload.sheets,$("initFallbackMonth").value||null,"بيانات ملصقة");
-  showInitPreview(analysis,{fileName:"بيانات ملصقة"});
-}
 async function confirmInitAdd(){
   if(!state.init.preview||!state.init.preview.valid.length||state.busy||!state.initiativesLoaded)return;
   const rows=state.init.preview.valid.map(r=>({...r}));
   const fileName=state.init.previewSource?state.init.previewSource.fileName:"شيت مبادرات";
-  const addedBy=$("initAddedBy").value.trim()||"زائر اللينك";
+  const addedBy="زائر اللينك";
   const beforeBatchIds=new Set(state.initiativeBatches.map(b=>String(b.batch_id||"")));
   const expectedKeys=new Set(rows.map(r=>r.month+"|"+serviceKey(r.service)+"|"+r.count+"|"+r.value));
   state.busy=true;updateDownloadButtons();updateInitConfirmState();
@@ -2688,7 +2664,7 @@ async function confirmInitAdd(){
     if(!verified)throw new Error("لم يظهر تأكيد إضافة المبادرات من المصدر المركزي بعد. اضغط تحديث البيانات قبل إعادة الإرسال؛ فحص المكرر سيمنع التكرار لو كانت وصلت.");
     state.init.month=rows[0].month;state.init.service="ALL";ensureInitSelection();switchTab("initiatives");renderAll();
     const msg="تمت إضافة دفعة المبادرات وتأكد ظهورها في المصدر المركزي"+(foundBatch&&foundBatch.batch_id?" (دفعة "+foundBatch.batch_id+")":"")+". دلوقتي ظاهرة عند الكل.";
-    clearInitPreview();$("initFileInput").value="";$("initPasteInput").value="";state.init.upload=null;
+    clearInitPreview();$("initFileInput").value="";state.init.upload=null;
     showAlert(msg,"success");toast(msg);setStatus("متصل بالمصدر المركزي المشترك","ok");
   }catch(err){
     $("initAddStatus").textContent=err.message||String(err);
@@ -3858,13 +3834,6 @@ $("initMetricValue").addEventListener("click",()=>{state.init.metric="value";ren
 $("initMetricCount").addEventListener("click",()=>{state.init.metric="count";renderInitBreakdown();});
 document.querySelectorAll("[data-init-download]").forEach(btn=>btn.addEventListener("click",()=>handleInitDownload(btn.getAttribute("data-init-download"))));
 $("initFileInput").addEventListener("change",(e)=>handleInitFile(e.target.files&&e.target.files[0]));
-$("initAnalyzePasteBtn").addEventListener("click",analyzeInitPaste);
-$("initFallbackMonth").addEventListener("change",()=>{
-  if(state.init.upload){
-    const analysis=analyzeInitiativeSheets(state.init.upload.sheets,$("initFallbackMonth").value||null,state.init.upload.fileName);
-    showInitPreview(analysis,{fileName:state.init.upload.fileName});
-  }
-});
 $("initConfirmAddBtn").addEventListener("click",confirmInitAdd);
 $("initClearPreviewBtn").addEventListener("click",clearInitPreview);
 $("refreshBtn4").addEventListener("click",()=>refreshData({message:"تم تحديث البيانات من المصدر المركزي."}));
