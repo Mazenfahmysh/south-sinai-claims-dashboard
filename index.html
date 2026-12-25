@@ -353,23 +353,6 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
           <label for="sheetSelect">الشيت داخل الملف</label>
           <select id="sheetSelect" disabled><option>لم يتم اختيار ملف بعد</option></select>
         </div>
-        <div>
-          <label for="pasteInput">أو الصق بيانات الجدول هنا</label>
-          <textarea id="pasteInput" placeholder="اسم المستشفى&#9;القسم&#9;شهر المطالبة&#9;العدد&#9;المساهمة&#9;القيمة&#9;تاريخ التسليم"></textarea>
-          <button class="btn" id="analyzePasteBtn" type="button">معاينة البيانات الملصقة</button>
-        </div>
-      </div>
-
-      <div class="grid add-grid" style="margin-top:16px">
-        <div>
-          <label for="fallbackMonth">شهر المطالبة إذا لم يوجد عمود شهر في الشيت</label>
-          <input id="fallbackMonth" type="month">
-          <p class="muted small" id="detectedMonthHint"></p>
-        </div>
-        <div>
-          <label for="addedBy">اسم اللي بيضيف (اختياري)</label>
-          <input id="addedBy" type="text" maxlength="80" placeholder="مثال: أحمد — إدارة المطالبات">
-        </div>
       </div>
 
       <div id="previewBox" hidden>
@@ -1398,7 +1381,7 @@ function showPreview(analysis,source){
   $("pvDup").textContent=fmtInt(analysis.duplicates.length);
   $("pvRejected").textContent=fmtInt(analysis.rejected.length);
   $("pvSkipped").textContent=fmtInt(analysis.skippedTotals);
-  $("detectedMonthHint").textContent=analysis.detectedMonth?("تم التعرف على شهر مطالبة من العنوان/اسم الملف: "+monthLabel(analysis.detectedMonth)+" ("+analysis.detectedMonth+")"):"";
+  if($("detectedMonthHint"))$("detectedMonthHint").textContent=analysis.detectedMonth?("تم التعرف على شهر مطالبة من العنوان/اسم الملف: "+monthLabel(analysis.detectedMonth)+" ("+analysis.detectedMonth+")"):"";
   let html="";
   if(analysis.headerRowIndex<0){
     html='<div class="alert error">لم نتعرف على صف العناوين. لازم الشيت يحتوي أعمدة: اسم المستشفى، القسم، العدد، القيمة، ويفضل شهر المطالبة. نزّل النموذج الفارغ وقارن العناوين.</div>';
@@ -1453,15 +1436,8 @@ function analyzeSelectedSheet(){
   if(!state.upload)return;
   const idx=Number($("sheetSelect").value||0), sheet=state.upload.sheets[idx];
   if(!sheet)return;
-  const analysis=analyzeGrid(sheet.rows,$("fallbackMonth").value||null,state.upload.fileName,sheet.name);
+  const analysis=analyzeGrid(sheet.rows,null,state.upload.fileName,sheet.name);
   showPreview(analysis,{fileName:state.upload.fileName,sheetName:sheet.name});
-}
-function analyzePaste(){
-  const text=$("pasteInput").value.trim();
-  if(!text){toast("الصق بيانات الجدول أولاً.");return;}
-  state.upload=null;$("sheetSelect").innerHTML="<option>بيانات ملصقة</option>";$("sheetSelect").disabled=true;
-  const analysis=analyzeGrid(parseDelimited(text),$("fallbackMonth").value||null,"بيانات ملصقة","لصق");
-  showPreview(analysis,{fileName:"بيانات ملصقة",sheetName:"لصق"});
 }
 async function postToCentral(payload){
   await fetch(API_URL,{
@@ -1482,7 +1458,7 @@ async function confirmAdd(){
   if(!state.preview||!state.preview.valid.length||state.busy)return;
   const rows=state.preview.valid.map(r=>({...r}));
   const fileName=state.previewSource?state.previewSource.fileName:"شيت مطابقة";
-  const addedBy=$("addedBy").value.trim()||"زائر اللينك";
+  const addedBy="زائر اللينك";
   const beforeBatchIds=new Set(state.batches.map(b=>String(b.batch_id||"")));
   const expectedKeys=new Set(rows.map(r=>duplicateKey(r.hospital,r.department,r.claim_month,r.count,r.value)));
   state.busy=true;updateDownloadButtons();$("confirmAddBtn").disabled=true;
@@ -1501,7 +1477,7 @@ async function confirmAdd(){
     if(!verified)throw new Error("لم يظهر تأكيد الإضافة من المصدر المركزي بعد. اضغط تحديث البيانات وتحقق من سجل الدفعات قبل إعادة الإرسال؛ فحص المكرر سيمنع التكرار لو كانت وصلت.");
     state.hospital=rows[0].hospital;state.month=rows[0].claim_month;ensureSelection();renderAll();
     const msg="تمت الإضافة وتأكد ظهورها في المصدر المركزي"+(foundBatch&&foundBatch.batch_id?" (دفعة "+foundBatch.batch_id+")":"")+". دلوقتي ظاهرة عند الكل.";
-    clearPreview();$("fileInput").value="";$("pasteInput").value="";state.upload=null;
+    clearPreview();$("fileInput").value="";state.upload=null;
     $("sheetSelect").innerHTML="<option>لم يتم اختيار ملف بعد</option>";$("sheetSelect").disabled=true;
     showAlert(msg,"success");toast(msg);setStatus("متصل بالمصدر المركزي المشترك","ok");
   }catch(err){
@@ -3803,11 +3779,6 @@ $("metricCount").addEventListener("click",()=>{state.metric="count";renderDept()
 document.querySelectorAll("[data-download]").forEach(btn=>btn.addEventListener("click",()=>handleDownload(btn.getAttribute("data-download"))));
 $("fileInput").addEventListener("change",(e)=>handleFile(e.target.files&&e.target.files[0]));
 $("sheetSelect").addEventListener("change",analyzeSelectedSheet);
-$("analyzePasteBtn").addEventListener("click",analyzePaste);
-$("fallbackMonth").addEventListener("change",()=>{
-  if(state.upload)analyzeSelectedSheet();
-  else if($("pasteInput").value.trim()&&state.preview)analyzePaste();
-});
 $("confirmAddBtn").addEventListener("click",confirmAdd);
 $("clearPreviewBtn").addEventListener("click",clearPreview);
 $("modalCancel").addEventListener("click",closeDeleteModal);
