@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <link rel="icon" href="data:,">
 <title>داشبورد مطالبات جنوب سيناء</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -588,7 +591,7 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
 const API_URL = "https://script.google.com/macros/s/AKfycbyp0UMcx2x-PU6TI3UekuDKQTbaybh2dzMYgtP0I3Xhh49RRDxYpWeMr6Vy1JPGBp2Kmw/exec";
 const MONTH_NAMES = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const state = {
-  claims: [], batches: [], hospital: "مستشفى شرم الشيخ الدولي", month: "2025-01",
+  claims: [], batches: [], hospital: "مستشفى شرم الشيخ الدولي", month: "2026-01",
   search: "", metric: "value", loaded: false, busy: false,
   upload: null, preview: null, previewSource: null, pendingDelete: null,
   tab: "claims",
@@ -667,12 +670,17 @@ function normalizeInitiative(r){
     record_id:String(r.record_id||"")
   };
 }
+function toNumber(v){
+  if(typeof v==="number")return v;
+  const s=String(v??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[,٬\s]/g,"").replace(/٫/g,".");
+  return Number(s)||0;
+}
 function normalizePayer(r){
   return {
-    facility_key:String(r.facility_key||"").trim(), facility:String(r.facility||"").replace(/\s+/g," ").trim(),
+    facility_key:String(r.facility_key||"").trim().toLowerCase(), facility:String(r.facility||"").replace(/\s+/g," ").trim(),
     service_month:normalizeClaimMonthValue(r.service_month), payer:String(r.payer||"").replace(/\s+/g," ").trim(),
     payer_type:String(r.payer_type||"detail").trim().toLowerCase(),
-    count:Number(r.count)||0, value:Number(r.value)||0,
+    count:toNumber(r.count), value:toNumber(r.value),
     source_file:String(r.source_file||""), source_sheet:String(r.source_sheet||""),
     batch_id:String(r.batch_id||""), added_by:String(r.added_by||""), added_at:r.added_at||"",
     record_id:String(r.record_id||"")
@@ -715,7 +723,7 @@ async function refreshData(options){
       try{ const extra=await loadJsonp("payer",15000); if(Array.isArray(extra.payer_claims))payerData=extra; }catch(e){ /* payer API v3 may not be published yet */ }
     }
     if(Array.isArray(payerData.payer_claims)){
-      state.payerClaims=payerData.payer_claims.map(normalizePayer).filter(r=>/^\d{4}-\d{2}$/.test(r.service_month)&&r.facility_key&&r.payer);
+      state.payerClaims=payerData.payer_claims.map(normalizePayer).filter(r=>/^\d{4}-\d{2}$/.test(r.service_month)&&(r.facility_key||r.facility)&&r.payer);
       state.payerBatches=Array.isArray(payerData.payer_batches)?payerData.payer_batches:[];
       state.payerLoaded=true;
     }else{
@@ -742,7 +750,7 @@ function ensureSelection(){
   const hospitals=uniqueSorted(state.claims.map(r=>r.hospital));
   const months=[...new Set(state.claims.map(r=>r.claim_month))].sort();
   if(!hospitals.includes(state.hospital)) state.hospital=hospitals.includes("مستشفى شرم الشيخ الدولي")?"مستشفى شرم الشيخ الدولي":(hospitals[0]||"");
-  if(!months.includes(state.month)) state.month=months.includes("2025-01")?"2025-01":(months[months.length-1]||"");
+  if(!months.includes(state.month)) state.month=months.includes("2026-01")?"2026-01":(months[months.length-1]||"");
 }
 function selectionRows(){ return state.claims.filter(r=>r.hospital===state.hospital&&r.claim_month===state.month); }
 function monthRows(){ return state.claims.filter(r=>r.claim_month===state.month); }
@@ -1642,7 +1650,7 @@ function payerSelection(){
   const match=payerMatchForHospital();
   const empty={match,rows:[],details:[],subtotals:[],grand:null,availableMonths:[]};
   if(!match||!state.payerLoaded)return empty;
-  const facilityRows=state.payerClaims.filter(r=>r.facility_key===match.key);
+  const facilityRows=state.payerClaims.filter(r=>r.facility_key===match.key||payerKeyForName(r.facility)===match.key);
   const availableMonths=[...new Set(facilityRows.filter(r=>r.payer_type==="grand").map(r=>r.service_month))].sort();
   const rows=facilityRows.filter(r=>r.service_month===state.month);
   if(!rows.length)return {...empty,availableMonths};
@@ -1667,7 +1675,7 @@ function payerSelection(){
 }
 function payerTrendData(key){
   const byMonth=new Map();
-  state.payerClaims.filter(r=>r.facility_key===key&&r.payer_type==="grand").forEach(r=>{
+  state.payerClaims.filter(r=>(r.facility_key===key||payerKeyForName(r.facility)===key)&&r.payer_type==="grand").forEach(r=>{
     const cur=byMonth.get(r.service_month)||{month:r.service_month,label:monthShort(r.service_month),count:0,value:0};
     cur.count+=r.count;cur.value+=r.value;byMonth.set(r.service_month,cur);
   });
@@ -1704,14 +1712,21 @@ function renderPayerPanel(){
     alertBox.hidden=false;
     alertBox.innerHTML="<b>بيانات جهة التحمل لم تصل من المصدر المركزي بعد.</b> تحديث Apps Script الخاص بجهة التحمل (v3) لم يكن منشوراً وقت آخر تحميل، لذلك لا تُعرض أي أرقام بديلة ثابتة هنا. اضغط «تحديث البيانات» بعد نشر التحديث وستظهر التقسيمة تلقائياً مع اختيار المستشفى. يمكنك معاينة شيت Total Claims جديد، لكن تأكيد الإضافة متوقف حتى يصل المصدر المركزي.";
   }else alertBox.hidden=true;
-  const unavailable=(reason)=>{
-    $("payerBody").innerHTML='<div class="payer-unavailable"><b>تقسيمة جهة التحمل غير متاحة لهذا الاختيار</b><p class="muted">'+esc(reason)+"</p></div>";
+  const unavailable=(reason,jumpMonth)=>{
+    $("payerBody").innerHTML='<div class="payer-unavailable"><b>تقسيمة جهة التحمل غير متاحة لهذا الاختيار</b><p class="muted">'+esc(reason)+"</p>"+
+      (jumpMonth?'<button class="btn primary" type="button" data-payer-jump="'+esc(jumpMonth)+'">اعرض تقسيمة جهة التحمل لشهر '+esc(monthLabel(jumpMonth))+" ("+esc(jumpMonth)+")</button>":"")+"</div>";
+    const jumpBtn=document.querySelector("[data-payer-jump]");
+    if(jumpBtn)jumpBtn.addEventListener("click",()=>{
+      state.month=jumpBtn.getAttribute("data-payer-jump"); renderAll();
+      $("payerPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    });
   };
   if(!state.payerLoaded){unavailable("في انتظار وصول بيانات جهة التحمل من المصدر المركزي.");return;}
   if(!match){unavailable("جهة التحمل متاحة حالياً لسبع جهات فقط: شرم الشيخ الدولي، رأس سدر، طابا، مجمع الفيروز، سانت كاترين، نويبع، والرعاية الأولية (يناير–نوفمبر 2026 حسب شهر الخدمة).");return;}
   if(!sel.grand){
     const monthsText=sel.availableMonths.length?sel.availableMonths.map(m=>monthLabel(m)+" ("+m+")").join("، "):"لا توجد شهور بعد";
-    unavailable("لا توجد بيانات جهة تحمل لـ"+match.facilityLabel+" في شهر خدمة "+monthLabel(state.month)+" ("+state.month+"). الشهور المتاحة لهذه الجهة: "+monthsText+".");
+    const jumpMonth=sel.availableMonths.length?[...sel.availableMonths].sort((a,b)=>Math.abs(Date.parse(a+"-01")-Date.parse(state.month+"-01"))-Math.abs(Date.parse(b+"-01")-Date.parse(state.month+"-01")))[0]:null;
+    unavailable("لا توجد بيانات جهة تحمل لـ"+match.facilityLabel+" في شهر خدمة "+monthLabel(state.month)+" ("+state.month+"). الشهور المتاحة لهذه الجهة: "+monthsText+".",jumpMonth);
     return;
   }
   const grand=sel.grand, metric=state.payerMetric, metricTotal=metric==="value"?grand.value:grand.count;
