@@ -2388,7 +2388,7 @@ function renderInitBreakdown(){
     let angle=-90;const cx=200,cy=200,r=178;
     const slices=rows.map((d,i)=>{
       const share=total?d[metric]/total:0,sweep=share*360,a0=angle,a1=angle+sweep;angle=a1;
-      const color=CHART_COLORS[i%CHART_COLORS.length];
+      const color=PIE_COLORS[i%PIE_COLORS.length];
       if(share<=0)return "";
       if(share>=0.9999)return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+color+'"><title>'+esc(d.service)+": "+fmtPct(d[metric],total)+'</title></circle>';
       const x0=cx+r*Math.cos(a0*Math.PI/180),y0=cy+r*Math.sin(a0*Math.PI/180),x1=cx+r*Math.cos(a1*Math.PI/180),y1=cy+r*Math.sin(a1*Math.PI/180);
@@ -2396,7 +2396,7 @@ function renderInitBreakdown(){
     }).join("");
     return '<div class="init-pie"><h3>'+title+'</h3><svg class="pie-svg" viewBox="0 0 400 400" role="img" aria-label="Pie chart '+title+' تقسيمة الشهر حسب نوع المبادرة / الخدمة">'+slices+'</svg></div>';
   };
-  const legend=rows.map((d,i)=>'<div class="pie-item"><span class="pie-name"><span class="pie-dot" style="background:'+CHART_COLORS[i%CHART_COLORS.length]+'"></span>'+esc(d.service)+'</span><span class="dept-num">العدد '+fmtInt(d.count)+" ("+fmtPct(d.count,t.count)+") · القيمة "+fmtMoney(d.value)+" EGP ("+fmtPct(d.value,t.value)+")</span></div>").join("");
+  const legend=rows.map((d,i)=>'<div class="pie-item"><span class="pie-name"><span class="pie-dot" style="background:'+PIE_COLORS[i%PIE_COLORS.length]+'"></span>'+esc(d.service)+'</span><span class="dept-num">العدد '+fmtInt(d.count)+" ("+fmtPct(d.count,t.count)+") · القيمة "+fmtMoney(d.value)+" EGP ("+fmtPct(d.value,t.value)+")</span></div>").join("");
   $("initBreakdownChart").innerHTML='<div class="init-pies">'+pieSvg("count",t.count,"العدد")+pieSvg("value",t.value,"القيمة")+'</div><div class="pie-legend" style="margin-top:14px">'+legend+'</div>';
   $("initBreakdownTable").innerHTML='<table class="init-table"><thead><tr><th>نوع المبادرة / الخدمة</th><th class="num">العدد</th><th class="num">السعر</th><th class="num">إجمالي القيمة</th><th class="num">نسبة القيمة</th><th class="num">نسبة العدد</th></tr></thead><tbody>'+
     rows.map(d=>'<tr'+(d.service===state.init.service?' class="selected"':"")+'><td><button type="button" class="service-btn" data-init-service="'+esc(d.service)+'">'+esc(d.service)+'</button></td><td class="num">'+fmtInt(d.count)+'</td><td class="num">'+fmtMoney(d.price)+'</td><td class="num">'+fmtMoney(d.value)+'</td><td class="num">'+fmtPct(d.value,t.value)+'</td><td class="num">'+fmtPct(d.count,t.count)+"</td></tr>").join("")+
@@ -2773,14 +2773,14 @@ async function drawInitBreakdownChart(){
     ctx.direction="rtl";ctx.textAlign="center";ctx.fillStyle=CHART.ink;ctx.font="700 42px "+CHART.font;ctx.fillText(title,cx,top+64);
     let angle=-Math.PI/2;const cy=top+430,r=330;
     rows.forEach((d,i)=>{const share=total?d[metric]/total:0,sweep=share*Math.PI*2;
-      if(share>0){ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,angle+sweep);ctx.closePath();ctx.fillStyle=CHART_COLORS[i%CHART_COLORS.length];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.stroke();}
+      if(share>0){ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,angle+sweep);ctx.closePath();ctx.fillStyle=PIE_COLORS[i%PIE_COLORS.length];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.stroke();}
       angle+=sweep;});
   };
   drawPie(470,"count",t.count,"العدد");drawPie(1330,"value",t.value,"القيمة");
   let y=top+850;
   rows.forEach((d,i)=>{
     const col=i%2,x=col?width-90:width/2-40;
-    ctx.fillStyle=CHART_COLORS[i%CHART_COLORS.length];ctx.beginPath();ctx.arc(x,y-12,14,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=PIE_COLORS[i%PIE_COLORS.length];ctx.beginPath();ctx.arc(x,y-12,14,0,Math.PI*2);ctx.fill();
     ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="600 27px "+CHART.font;
     ctx.fillText(fitText(ctx,d.service,760),x-28,y);
     ctx.direction="ltr";ctx.fillStyle=CHART.dim;ctx.font="500 24px "+CHART.mono;
