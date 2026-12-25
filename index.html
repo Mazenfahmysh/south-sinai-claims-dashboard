@@ -138,30 +138,49 @@ tr.subtotal-row{background:var(--surface2);font-weight:700}
 tr.grand-row{background:var(--accent-soft);font-weight:700}
 .payer-unavailable{border:1.5px dashed var(--border);border-radius:16px;padding:22px;text-align:center;background:var(--surface2)}
 .payer-unavailable b{font-size:1.08rem}
+.rev-filters{grid-template-columns:.7fr 1fr 1.8fr;margin-top:18px}
+.rev-kpis{grid-template-columns:1.35fr 1fr 1fr;margin-top:16px}
+.rev-scroll{overflow-x:auto;max-width:100%;border:1px solid var(--border);border-radius:14px;-webkit-overflow-scrolling:touch}
+.rev-merged{min-width:1560px}
+.rev-merged th,.rev-merged td{border-inline-start:1px solid var(--border);text-align:center;vertical-align:middle}
+.rev-merged th:first-child,.rev-merged td:first-child{border-inline-start:0}
+.rev-group-head{color:#fff;font-size:1rem;padding:12px 8px}
+.rev-group-total{display:block;font-family:"IBM Plex Mono",monospace;direction:ltr;font-size:.88rem;font-weight:600;opacity:.92;margin-top:3px}
+.rev-cat-head{background:var(--surface2);color:var(--ink);font-size:.86rem;min-width:82px}
+.rev-corner{background:var(--accent-soft);color:var(--accent);min-width:92px}
+.rev-row-label{background:var(--surface2);color:var(--dim);white-space:nowrap}
+.rev-merged td.num{text-align:center}
+.rev-grand-cell{background:var(--accent-soft);font-weight:700}
+.rev-detail td.num,.rev-detail th.num{white-space:normal}
+.rev-cat-cell{padding-inline-start:34px!important}
+.rev-months{min-width:1180px}
+.rev-months td.num,.rev-months th.num{white-space:nowrap}
 @media(max-width:900px){
-  .filters,.init-filters{grid-template-columns:1fr 1fr}.two,.add-grid{grid-template-columns:1fr}
+  .filters,.init-filters,.rev-filters{grid-template-columns:1fr 1fr}
+  .rev-kpis{grid-template-columns:1fr}.two,.add-grid{grid-template-columns:1fr}
   .source-grid{grid-template-columns:1fr}.preview-stats{grid-template-columns:1fr 1fr}
 }
 @media(max-width:620px){
   .wrap{width:calc(100% - 20px);padding-top:12px}.hero{padding:22px 18px;border-radius:20px}
-  .filters,.init-filters,.kpis,.notes,.payer-kpis{grid-template-columns:1fr}.card{padding:16px;border-radius:18px}
+  .filters,.init-filters,.rev-filters,.kpis,.notes,.payer-kpis{grid-template-columns:1fr}.card{padding:16px;border-radius:18px}
   .payer-table th,.payer-table td{font-size:.86rem;padding:8px 3px}
   .tabs{flex-direction:column}.init-table th,.init-table td{font-size:.86rem;padding:8px 3px}
   th,td{padding:9px 4px;font-size:.92rem}.dept-top{align-items:flex-start;flex-direction:column;gap:2px}
   .dept-num{white-space:normal}.meta{grid-template-columns:1fr}.batch{flex-direction:column}
   .hero-actions .btn{flex:1}.downloads .btn{flex:1 1 46%}
 }
-@media print{.hero-actions,.downloads,.tabs,#add-section,#add-init-section,#add-payer-section,.toast{display:none!important}body{background:#fff}.card,.hero{box-shadow:none}}
+@media print{.hero-actions,.downloads,.tabs,#add-section,#add-init-section,#add-payer-section,#add-revenue-section,.toast{display:none!important}body{background:#fff}.card,.hero{box-shadow:none}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <section class="hero">
     <h1>مطالبات محافظة جنوب سيناء</h1>
-    <p>داشبورد مشترك مرتبط بمصدر بيانات مركزي واحد، بقسمين مستقلين: مطالبات المنشآت (التجميع بشهر المطالبة فقط، والقيمة المعروضة هي القيمة المحصلة وليست المساهمة)، والمبادرات وتنظيم الأسرة (مخرج شهري حسب نوع المبادرة/الخدمة). وداخل مطالبات المنشآت، لما تختار مستشفى زي شرم الشيخ الدولي، هتظهر مع بياناتها تقسيمة المطالبات حسب جهة التحمل لنفس الشهر (حسب شهر الخدمة). أي إضافة تظهر عند كل من يفتح اللينك، وكل مستخدم يقدر يفلتر وينزّل نتيجته والـcharts على جهازه.</p>
+    <p>داشبورد مشترك مرتبط بمصدر بيانات مركزي واحد، بثلاثة أقسام مستقلة: مطالبات المنشآت (التجميع بشهر المطالبة فقط، والقيمة المعروضة هي القيمة المحصلة وليست المساهمة)، والمبادرات وتنظيم الأسرة (مخرج شهري حسب نوع المبادرة/الخدمة). وداخل مطالبات المنشآت، لما تختار مستشفى زي شرم الشيخ الدولي، هتظهر مع بياناتها تقسيمة المطالبات حسب جهة التحمل لنفس الشهر (حسب شهر الخدمة). وقسم «الإيرادات المالية الشهرية (الفعلي)» لإجمالي إيرادات جنوب سيناء كل شهر متفرداً حسب أعمدة الإيرادات بتقسيمة يوليو 2026 الموحدة، مع استخراج جاهز للباور بوينت. أي إضافة تظهر عند كل من يفتح اللينك، وكل مستخدم يقدر يفلتر وينزّل نتيجته والـcharts على جهازه.</p>
     <div class="hero-actions">
       <a class="btn primary" href="#add-section" id="heroAddClaims">إضافة شيت مطابقة</a>
       <button class="btn ghost" id="heroInitBtn" type="button">المبادرات وتنظيم الأسرة</button>
+      <button class="btn ghost" id="heroRevBtn" type="button">الإيرادات المالية الشهرية (الفعلي)</button>
       <button class="btn ghost" id="refreshBtn" type="button">تحديث البيانات</button>
       <a class="btn ghost" href="#downloads" id="heroDownloads">التنزيلات</a>
     </div>
@@ -172,7 +191,7 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
     <span class="muted" id="datasetSummary"></span>
     <span class="muted" id="lastRefresh"></span>
   </div>
-  <div class="alert warn"><b>تنبيه مشاركة:</b> أي شخص معاه اللينك يقدر يضيف شيت مطابقة أو شيت مبادرات أو شيت Total Claims (جهة التحمل) أو يحذف دفعة مضافة، والإضافة أو الحذف هيظهر عند الكل. البيانات الأساسية لا يمكن حذفها.</div>
+  <div class="alert warn"><b>تنبيه مشاركة:</b> أي شخص معاه اللينك يقدر يضيف شيت مطابقة أو شيت مبادرات أو شيت Total Claims (جهة التحمل) أو شيت إيرادات مالية أو يحذف دفعة مضافة، والإضافة أو الحذف هيظهر عند الكل. البيانات الأساسية لا يمكن حذفها.</div>
   <div id="globalAlert" class="alert" hidden></div>
 
   <section id="loadingBox" class="card section loading">
@@ -183,6 +202,7 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
     <div class="tabs" role="tablist" aria-label="أقسام الداشبورد">
       <button class="tab-btn" id="tabClaims" type="button" role="tab" aria-selected="true" aria-controls="claimsPanel">مطالبات المنشآت</button>
       <button class="tab-btn" id="tabInitiatives" type="button" role="tab" aria-selected="false" aria-controls="initiativesPanel">المبادرات وتنظيم الأسرة</button>
+      <button class="tab-btn" id="tabRevenue" type="button" role="tab" aria-selected="false" aria-controls="revenuePanel">الإيرادات المالية الشهرية (الفعلي)</button>
     </div>
 
     <div id="claimsPanel" role="tabpanel" aria-labelledby="tabClaims">
@@ -571,6 +591,150 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
         </div>
       </section>
     </div>
+
+    <div id="revenuePanel" role="tabpanel" aria-labelledby="tabRevenue" hidden>
+      <div id="revApiAlert" class="alert warn" hidden></div>
+
+      <section class="grid rev-filters" aria-label="فلاتر الإيرادات المالية الشهرية">
+        <div class="card">
+          <label for="revYearSelect">السنة</label>
+          <select id="revYearSelect"></select>
+        </div>
+        <div class="card">
+          <label for="revMonthSelect">الشهر</label>
+          <select id="revMonthSelect"></select>
+        </div>
+        <div class="card">
+          <h3>إجمالي جنوب سيناء — من غير تفريدة منشآت</h3>
+          <p class="muted small" style="margin:4px 0 0">المعروض هو صف «الإجمالي» لكل شهر، متفرداً حسب أعمدة الإيرادات وبتقسيمة المجموعات المدمجة (merged headers) الخاصة بيوليو 2026 موحدة لكل الشهور.</p>
+        </div>
+      </section>
+
+      <p class="selection-line" id="revSelectionLine"></p>
+      <section class="grid rev-kpis" aria-label="إجمالي إيرادات الشهر المختار">
+        <article class="kpi">
+          <div class="label">إجمالي الإيرادات المالية (الفعلي)</div>
+          <div class="value" id="revTotalValue">—</div>
+          <div class="unit">جنيه — مجموع كل أعمدة الإيرادات شامل التدريب</div>
+        </article>
+        <article class="kpi alt">
+          <div class="label">مقارنة بالشهر السابق</div>
+          <div class="value" id="revPrevDelta" style="font-size:clamp(1.5rem,4vw,2.4rem)">—</div>
+          <div class="unit" id="revPrevNote">—</div>
+        </article>
+        <article class="kpi alt">
+          <div class="label">أكبر مجموعة إيرادات</div>
+          <div class="value" id="revTopGroup" style="font-family:inherit;direction:rtl;text-align:right;font-size:clamp(1.3rem,3.4vw,2rem)">—</div>
+          <div class="unit" id="revTopGroupNote">—</div>
+        </article>
+      </section>
+      <div class="alert warn"><b>ملحوظة الإجمالي:</b> الإجمالي المعتمد هنا هو مجموع كل أعمدة الإيرادات شاملاً «إيرادات التدريب»، لأن عمود إجمالي المصدر كان يستبعد التدريب بمبالغ صغيرة؛ كده التقسيمة بتتطابق مع الإجمالي.</div>
+
+      <section class="card section" id="rev-downloads">
+        <div class="card-head">
+          <div><h2>استخراج الشهر جاهز للعرض التقديمي</h2><p>Excel وCSV وPNG وPDF وباوربوينت PPTX للشهر المختار، أو PPTX لكل الشهور. التنزيل على جهازك ولا يغيّر البيانات المشتركة.</p></div>
+        </div>
+        <div class="downloads">
+          <button class="btn primary" data-rev-download="pptx" type="button">PowerPoint الشهر PPTX</button>
+          <button class="btn primary" data-rev-download="pptxAll" type="button">PowerPoint كل الشهور PPTX</button>
+          <button class="btn" data-rev-download="xlsx" type="button">الشهر Excel</button>
+          <button class="btn" data-rev-download="csv" type="button">الشهر CSV</button>
+          <button class="btn" data-rev-download="pdf" type="button">ملخص الشهر PDF</button>
+          <button class="btn" data-rev-download="groupPng" type="button">Chart المجموعات PNG</button>
+          <button class="btn" data-rev-download="trendPng" type="button">Chart الاتجاه الشهري PNG</button>
+          <button class="btn" data-rev-download="slidePng" type="button">سلايد الشهر PNG</button>
+          <button class="btn" data-rev-download="allXlsx" type="button">كل الشهور Excel</button>
+        </div>
+        <p class="muted small" id="revDownloadStatus" aria-live="polite"></p>
+      </section>
+
+      <section class="card section">
+        <div class="card-head">
+          <div><h2>جدول الإيرادات بتقسيمة يوليو 2026 الموحدة</h2><p id="revMergedSubtitle">الهيدر المدمج فوق، وتحته أعمدة الإيرادات التابعة له، ثم القيمة ونسبة كل عمود من إجمالي الشهر.</p></div>
+        </div>
+        <div id="revMergedTable"></div>
+        <div id="revDetailTable" style="margin-top:18px"></div>
+      </section>
+
+      <section class="grid two section">
+        <article class="card">
+          <div class="card-head">
+            <div><h2>تقسيمة الشهر حسب مجموعة الإيرادات</h2><p id="revGroupSubtitle"></p></div>
+            <button class="btn small" data-rev-download="groupPng" type="button">تنزيل PNG</button>
+          </div>
+          <div id="revGroupChart"></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div><h2>الاتجاه الشهري للإجمالي والمجموعات</h2><p>أعمدة إجمالي الإيرادات لكل شهر موجود في المصدر.</p></div>
+            <button class="btn small" data-rev-download="trendPng" type="button">تنزيل PNG</button>
+          </div>
+          <div id="revTrendChart"></div>
+          <p class="muted small" id="revTrendNote"></p>
+        </article>
+      </section>
+
+      <section class="card section">
+        <div class="card-head">
+          <div><h2>كل الشهور حسب مجموعة الإيرادات</h2><p>قيمة كل مجموعة وإجمالي الشهر، بتقسيمة يوليو الموحدة.</p></div>
+        </div>
+        <div id="revMonthsTable"></div>
+      </section>
+
+      <section class="card section" id="add-revenue-section">
+        <div class="card-head">
+          <div>
+            <h2>إضافة شيت إيرادات مالية للبيانات المشتركة</h2>
+            <p>ارفع ملف الإيرادات بنفس الشكل (.xlsx) أو CSV، أو الصق جدول شهر واحد. هتتقرأ شيتات الشهور بس، ويتاخد صف «الإجمالي» فقط من كل شيت، وتتعاد ترتيب الأعمدة على تقسيمة يوليو 2026، مع تجاهل «القائمة الموحدة» وشيت الإجمالي العام، ومعاينة وفحص مكرر قبل الإرسال. بعد التأكيد الإضافة هتسمع عند الكل.</p>
+          </div>
+        </div>
+        <div class="grid add-grid">
+          <div class="file-box">
+            <label for="revFileInput">رفع ملف إيرادات مالية</label>
+            <input id="revFileInput" type="file" accept=".xlsx,.csv,.tsv,.txt">
+            <p class="muted small">الشكل المتوقع: شيت لكل شهر فيه صف هيدر مدمج وصف أعمدة الإيرادات وصف «الإجمالي» في الآخر. ملفات ‎.xls القديمة حوّلها إلى ‎.xlsx أو CSV أولاً.</p>
+          </div>
+          <div>
+            <label for="revPasteInput">أو الصق جدول شهر واحد هنا</label>
+            <textarea id="revPasteInput" placeholder="المنشآت&#9;مطالبات تأمين صحي شامل - ورقية&#9;مطالبات تأمين صحي شامل - الكترونية&#9;…"></textarea>
+            <button class="btn" id="revAnalyzePasteBtn" type="button">معاينة البيانات الملصقة</button>
+          </div>
+        </div>
+        <div class="grid add-grid" style="margin-top:16px">
+          <div>
+            <label for="revFallbackMonth">الشهر إذا لم يُعرف من اسم الشيت أو عنوانه</label>
+            <input id="revFallbackMonth" type="month">
+            <p class="muted small" id="revDetectedHint"></p>
+          </div>
+          <div>
+            <label for="revAddedBy">اسم اللي بيضيف (اختياري)</label>
+            <input id="revAddedBy" type="text" maxlength="80" placeholder="مثال: أحمد — الإدارة المالية">
+          </div>
+        </div>
+        <div id="revPreviewBox" hidden>
+          <div class="preview-stats">
+            <div class="stat"><span>صفوف إيرادات صالحة</span><b id="rpvValid">0</b></div>
+            <div class="stat"><span>مكررة ستُستبعد</span><b id="rpvDup">0</b></div>
+            <div class="stat"><span>مرفوضة / متعارضة</span><b id="rpvRejected">0</b></div>
+            <div class="stat"><span>شيتات تخطيناها</span><b id="rpvSkipped">0</b></div>
+          </div>
+          <div id="revPreviewDetails"></div>
+          <div class="downloads" style="margin-top:16px">
+            <button class="btn primary" id="revConfirmAddBtn" type="button">تأكيد الإضافة للكل</button>
+            <button class="btn" id="revClearPreviewBtn" type="button">إلغاء المعاينة</button>
+          </div>
+          <p class="muted small" id="revAddStatus" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="card section">
+        <div class="card-head">
+          <div><h2>سجل دفعات الإيرادات</h2><p>كل دفعة إيرادات مضافة من اللينك تظهر هنا. حذف دفعة غير أساسية ينعكس عند الكل.</p></div>
+          <button class="btn small" id="refreshBtn5" type="button">تحديث</button>
+        </div>
+        <div id="revBatchesList"></div>
+      </section>
+    </div>
   </div>
 </main>
 
@@ -598,7 +762,9 @@ const state = {
   initiatives: [], initiativeBatches: [], initiativesLoaded: false,
   init: { month: "", service: "ALL", search: "", metric: "value", upload: null, preview: null, previewSource: null },
   payerClaims: [], payerBatches: [], payerLoaded: false, payerMetric: "value",
-  payer: { upload: null, preview: null, previewSource: null }
+  payer: { upload: null, preview: null, previewSource: null },
+  revenue: [], revenueBatches: [], revenueLoaded: false,
+  rev: { month: "", upload: null, preview: null, previewSource: null }
 };
 const $ = (id) => document.getElementById(id);
 const intFmt = new Intl.NumberFormat("en-US",{maximumFractionDigits:0});
@@ -686,6 +852,16 @@ function normalizePayer(r){
     record_id:String(r.record_id||"")
   };
 }
+function normalizeRevenue(r){
+  return {
+    month:normalizeClaimMonthValue(r.month), group_order:Number(r.group_order)||0,
+    group:String(r.group||"").replace(/\s+/g," ").trim(), category_order:Number(r.category_order)||0,
+    category:String(r.category||"").replace(/\s+/g," ").trim(), value:toNumber(r.value),
+    source_file:String(r.source_file||""), source_sheet:String(r.source_sheet||""),
+    batch_id:String(r.batch_id||""), added_by:String(r.added_by||""), added_at:r.added_at||"",
+    record_id:String(r.record_id||"")
+  };
+}
 function loadJsonp(action,timeoutMs){
   return new Promise((resolve,reject)=>{
     const cb="dashCb"+Date.now()+Math.floor(Math.random()*100000);
@@ -729,8 +905,19 @@ async function refreshData(options){
     }else{
       state.payerClaims=[]; state.payerBatches=[]; state.payerLoaded=false;
     }
+    let revData=data;
+    if(!Array.isArray(revData.revenue_monthly)){
+      try{ const extra=await loadJsonp("revenue",15000); if(Array.isArray(extra.revenue_monthly))revData=extra; }catch(e){ /* revenue API v4 may not be published yet */ }
+    }
+    if(Array.isArray(revData.revenue_monthly)){
+      state.revenue=revData.revenue_monthly.map(normalizeRevenue).filter(r=>/^\d{4}-\d{2}$/.test(r.month)&&r.category);
+      state.revenueBatches=Array.isArray(revData.revenue_batches)?revData.revenue_batches:[];
+      state.revenueLoaded=true;
+    }else{
+      state.revenue=[]; state.revenueBatches=[]; state.revenueLoaded=false;
+    }
     state.loaded=true;
-    ensureSelection(); ensureInitSelection();
+    ensureSelection(); ensureInitSelection(); ensureRevenueSelection();
     renderAll();
     $("loadingBox").hidden=true; $("app").hidden=false; showAlert("");
     setStatus("متصل بالمصدر المركزي المشترك","ok");
@@ -760,7 +947,7 @@ function trendData(){
   const byMonth=aggregate(state.claims.filter(r=>r.hospital===state.hospital),r=>r.claim_month);
   return months.map(m=>({month:m,label:monthShort(m),count:(byMonth.get(m)||{}).count||0,value:(byMonth.get(m)||{}).value||0}));
 }
-function renderAll(){ renderDatasetSummary(); renderFilters(); renderSelection(); renderPayerPanel(); renderDept(); renderTrend(); renderFacilities(); renderSourceRows(); renderBatches(); renderPayerBatches(); renderInitiatives(); updateDownloadButtons(); }
+function renderAll(){ renderDatasetSummary(); renderFilters(); renderSelection(); renderPayerPanel(); renderDept(); renderTrend(); renderFacilities(); renderSourceRows(); renderBatches(); renderPayerBatches(); renderInitiatives(); renderRevenue(); updateDownloadButtons(); }
 function renderDatasetSummary(){
   const hospitals=new Set(state.claims.map(r=>r.hospital)); const months=[...new Set(state.claims.map(r=>r.claim_month))].sort();
   const t=totalsOf(state.claims);
@@ -776,6 +963,10 @@ function renderDatasetSummary(){
     const pg=state.payerClaims.filter(r=>r.payer_type==="grand").reduce((a,r)=>({count:a.count+r.count,value:a.value+r.value}),{count:0,value:0});
     text+=" · جهة التحمل: "+fmtInt(state.payerClaims.length)+" صف · "+fmtInt(pf.size)+" جهات · شهور خدمة "+(pm[0]||"—")+" إلى "+(pm[pm.length-1]||"—")+" · "+fmtInt(pg.count)+" / "+fmtMoney(pg.value)+" جنيه";
   }else text+=" · جهة التحمل: لم تصل من المصدر المركزي بعد";
+  if(state.revenueLoaded){
+    const rm=[...new Set(state.revenue.map(r=>r.month))].sort();
+    text+=" · الإيرادات المالية: "+fmtInt(state.revenue.length)+" صف · "+fmtInt(rm.length)+" شهراً ("+(rm[0]||"—")+" إلى "+(rm[rm.length-1]||"—")+")";
+  }else text+=" · الإيرادات المالية: لم تصل من المصدر المركزي بعد";
   $("datasetSummary").textContent=text;
 }
 function renderFilters(){
@@ -882,6 +1073,11 @@ function updateDownloadButtons(){
   });
   const hasPayer=typeof payerSelection==="function"&&!!payerSelection().grand;
   document.querySelectorAll("[data-payer-download]").forEach(btn=>{ btn.disabled=state.busy||!state.payerLoaded||!hasPayer; });
+  const hasRevMonth=typeof revMonthsList==="function"&&revMonthsList().length>0&&!!state.rev.month;
+  document.querySelectorAll("[data-rev-download]").forEach(btn=>{
+    const kind=btn.getAttribute("data-rev-download");
+    btn.disabled=state.busy||!state.revenueLoaded||!hasRevMonth;
+  });
   const hasInitMonth=typeof initMonthRows==="function"&&initMonthRows().length>0;
   document.querySelectorAll("[data-init-download]").forEach(btn=>{
     const kind=btn.getAttribute("data-init-download");
@@ -984,7 +1180,7 @@ async function readXlsx(buffer){
 }
 const CRC_TABLE=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0;} return t; })();
 function crc32(bytes){ let crc=0xffffffff; for(const b of bytes)crc=(CRC_TABLE[(crc^b)&0xff])^(crc>>>8); return (crc^0xffffffff)>>>0; }
-function zipStored(files){
+function zipStored(files,type){
   const encoder=new TextEncoder(), chunks=[], central=[]; let offset=0;
   for(const file of files){
     const nameBytes=encoder.encode(file.name), crc=crc32(file.data);
@@ -1003,18 +1199,19 @@ function zipStored(files){
   const centralSize=central.reduce((s,c)=>s+c.length,0), eocd=new DataView(new ArrayBuffer(22));
   eocd.setUint32(0,0x06054b50,true);eocd.setUint16(8,files.length,true);eocd.setUint16(10,files.length,true);
   eocd.setUint32(12,centralSize,true);eocd.setUint32(16,offset,true);
-  return new Blob([...chunks,...central,new Uint8Array(eocd.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  return new Blob([...chunks,...central,new Uint8Array(eocd.buffer)],{type:type||"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
 }
 function escapeXml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function colRef(idx){ let ref="",n=idx+1; while(n>0){const rem=(n-1)%26;ref=String.fromCharCode(65+rem)+ref;n=Math.floor((n-1)/26);} return ref; }
-function sheetXml(rows){
+function sheetXml(rows,merges){
   const body=rows.map((row,r)=>'<row r="'+(r+1)+'">'+row.map((cell,c)=>{
     if(cell===null||cell===undefined||cell==="")return "";
     const ref=colRef(c)+(r+1);
     if(typeof cell==="number"&&Number.isFinite(cell))return '<c r="'+ref+'"><v>'+cell+"</v></c>";
     return '<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+escapeXml(cell)+"</t></is></c>";
   }).join("")+"</row>").join("");
-  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+body+"</sheetData></worksheet>";
+  const mergeXml=merges&&merges.length?'<mergeCells count="'+merges.length+'">'+merges.map(m=>'<mergeCell ref="'+m+'"/>').join("")+"</mergeCells>":"";
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+body+"</sheetData>"+mergeXml+"</worksheet>";
 }
 function writeXlsx(sheets){
   const encoder=new TextEncoder();
@@ -1031,7 +1228,7 @@ function writeXlsx(sheets){
     {name:"_rels/.rels",data:encoder.encode(rels)},
     {name:"xl/workbook.xml",data:encoder.encode(workbook)},
     {name:"xl/_rels/workbook.xml.rels",data:encoder.encode(workbookRels)},
-    ...sheets.map((s,i)=>({name:"xl/worksheets/sheet"+(i+1)+".xml",data:encoder.encode(sheetXml(s.rows))}))
+    ...sheets.map((s,i)=>({name:"xl/worksheets/sheet"+(i+1)+".xml",data:encoder.encode(sheetXml(s.rows,s.merges))}))
   ]);
 }
 
@@ -1337,12 +1534,12 @@ async function confirmAdd(){
 }
 function openDeleteModal(batchId,kind){
   kind=kind||"claims";
-  const list=kind==="initiatives"?state.initiativeBatches:kind==="payer"?state.payerBatches:state.batches;
+  const list=kind==="initiatives"?state.initiativeBatches:kind==="payer"?state.payerBatches:kind==="revenue"?state.revenueBatches:state.batches;
   const batch=list.find(b=>String(b.batch_id)===String(batchId));
   if(!batch||batchId==="BASE"||String(batchId).startsWith("BASE"))return;
   state.pendingDelete={kind,batchId:String(batchId)};
-  const monthsText=displayClaimMonths(batch.months||batch.service_months||batch.claim_months||batch.month);
-  $("modalText").textContent="هتحذف دفعة "+(kind==="initiatives"?"المبادرات ":kind==="payer"?"جهة التحمل ":"")+"«"+(batch.file_name||batchId)+"» ("+fmtInt(batch.rows)+" صف، "+(kind==="initiatives"?"شهر/شهور":kind==="payer"?"شهر/شهور خدمة":"شهر/شهور مطالبة")+" "+monthsText+") من المصدر المركزي، والحذف هيظهر عند الكل. البيانات الأساسية مش هتتأثر.";
+  const monthsText=displayClaimMonths(batch.months||batch.service_months||batch.claim_months||batch.revenue_months||batch.month);
+  $("modalText").textContent="هتحذف دفعة "+(kind==="initiatives"?"المبادرات ":kind==="payer"?"جهة التحمل ":kind==="revenue"?"الإيرادات المالية ":"")+"«"+(batch.file_name||batchId)+"» ("+fmtInt(batch.rows)+" صف، "+(kind==="initiatives"||kind==="revenue"?"شهر/شهور":kind==="payer"?"شهر/شهور خدمة":"شهر/شهور مطالبة")+" "+monthsText+") من المصدر المركزي، والحذف هيظهر عند الكل. البيانات الأساسية مش هتتأثر.";
   $("modalBackdrop").hidden=false;$("modalConfirm").focus();
 }
 function closeDeleteModal(){ state.pendingDelete=null;$("modalBackdrop").hidden=true; }
@@ -1352,8 +1549,12 @@ async function confirmDelete(){
   closeDeleteModal();state.busy=true;updateDownloadButtons();
   setStatus("جاري حذف الدفعة من المصدر المركزي…","");
   try{
-    await postToCentral({action:kind==="initiatives"?"deleteInitiativeBatch":kind==="payer"?"deletePayerBatch":"deleteBatch",batch_id:batchId});
+    await postToCentral({action:kind==="initiatives"?"deleteInitiativeBatch":kind==="payer"?"deletePayerBatch":kind==="revenue"?"deleteRevenueBatch":"deleteBatch",batch_id:batchId});
     const verified=await pollVerify(()=>{
+      if(kind==="revenue"){
+        const batch=state.revenueBatches.find(b=>String(b.batch_id)===String(batchId));
+        return !state.revenue.some(r=>r.batch_id===String(batchId))&&(!batch||String(batch.status||"")==="deleted");
+      }
       if(kind==="payer"){
         const batch=state.payerBatches.find(b=>String(b.batch_id)===String(batchId));
         return !state.payerClaims.some(r=>r.batch_id===String(batchId))&&(!batch||String(batch.status||"")==="deleted");
@@ -2091,9 +2292,12 @@ function switchTab(tab){
   state.tab=tab;
   $("claimsPanel").hidden=tab!=="claims";
   $("initiativesPanel").hidden=tab!=="initiatives";
+  $("revenuePanel").hidden=tab!=="revenue";
   $("tabClaims").setAttribute("aria-selected",String(tab==="claims"));
   $("tabInitiatives").setAttribute("aria-selected",String(tab==="initiatives"));
+  $("tabRevenue").setAttribute("aria-selected",String(tab==="revenue"));
   if(tab==="initiatives")renderInitiatives();
+  if(tab==="revenue")renderRevenue();
 }
 function initMonthsList(){ return [...new Set(state.initiatives.map(r=>r.month))].sort(); }
 function initServicesList(){ return uniqueSorted(state.initiatives.map(r=>r.service)); }
@@ -2697,6 +2901,755 @@ async function handleInitDownload(kind){
   }
 }
 
+
+/* ---------------- Monthly financial revenue (الإيرادات المالية الشهرية - الفعلي) ---------------- */
+const REV_DEFS=[
+  {group:"التأمين الصحي الشامل",color:"#0b5563",categories:[
+    "مطالبات تأمين صحي شامل - ورقية","مطالبات تأمين صحي شامل - الكترونية",
+    "مطالبات Capitation ( ملفات المشتركين )","ايرادات المساهمات"]},
+  {group:"ايرادات خدمات طبية أخرى",color:"#2e9db4",categories:[
+    "مطالبات نفقة الدولة","مطالبات التأمين الصحي الحالي",
+    "مطالبات قوائم الانتظار ( نفقة - وتامين )","مطالبات الخدمات الوقائية"]},
+  {group:"التعاقدات & النقدي",color:"#b97a14",categories:[
+    "ايرادات اللجان الطبية","مطالبت تعاقدات الشركات","ايرادات العلاج النقدى"]},
+  {group:"السياحة العلاجية",color:"#7a4fa3",categories:["مطالبات وايرادات السياحة العلاجية"]},
+  {group:"الايرادات الغير طبية",color:"#3f7d4e",categories:[
+    "ايرادات زيارات المرضى","ايرادات مرافقين المرضى","ايرادات انتظار السيارات","ايرادات مدرسة التمريض"]},
+  {group:"التدريب & التبرعات",color:"#a34a5e",categories:["ايرادات التدريب"]},
+  {group:"إجمالي الإيرادات",color:"#10222b",categories:["اجمالي الإيرادات"],grand:true}
+];
+const REV_FOOTER="الإيرادات المالية الشهرية (الفعلي) — جنوب سيناء · إجمالي الشهر على مستوى المحافظة بتقسيمة يوليو 2026 الموحدة · الإجمالي مجموع كل أعمدة الإيرادات شامل التدريب";
+function revCategoryKey(s){ return normalizeAr(s).replace(/[()&\-–—]/g," ").replace(/\s+/g," ").trim(); }
+const REV_CATEGORY_LOOKUP=(()=>{ const m=new Map();
+  REV_DEFS.forEach((g,gi)=>g.categories.forEach((c,ci)=>m.set(revCategoryKey(c),{groupOrder:gi+1,categoryOrder:ci+1,group:g.group,category:c,grand:!!g.grand})));
+  m.set(revCategoryKey("إجمالي الإيرادات"),{groupOrder:7,categoryOrder:1,group:"إجمالي الإيرادات",category:"اجمالي الإيرادات",grand:true});
+  m.set(revCategoryKey("مطالبات تعاقدات الشركات"),{groupOrder:3,categoryOrder:2,group:"التعاقدات & النقدي",category:"مطالبت تعاقدات الشركات"});
+  m.set(revCategoryKey("إيرادات العلاج النقدي"),{groupOrder:3,categoryOrder:3,group:"التعاقدات & النقدي",category:"ايرادات العلاج النقدى"});
+  return m; })();
+function revMonthsList(){ return [...new Set(state.revenue.map(r=>r.month))].sort(); }
+function ensureRevenueSelection(){
+  const months=revMonthsList();
+  if(!months.includes(state.rev.month))state.rev.month=months[months.length-1]||"";
+}
+function revMonthData(month){
+  const rows=state.revenue.filter(r=>r.month===month);
+  const byCat=new Map(); let grand=null;
+  rows.forEach(r=>{
+    const def=REV_CATEGORY_LOOKUP.get(revCategoryKey(r.category));
+    const cat=def?def.category:r.category;
+    if(def&&def.grand)grand=(grand||0)+r.value;
+    else byCat.set(cat,(byCat.get(cat)||0)+r.value);
+  });
+  const groups=REV_DEFS.filter(g=>!g.grand).map(g=>{
+    const categories=g.categories.map(c=>({category:c,value:byCat.get(c)||0}));
+    return {group:g.group,color:g.color,categories,value:categories.reduce((a,c)=>a+c.value,0)};
+  });
+  const sum=groups.reduce((a,g)=>a+g.value,0);
+  return {month,rows,groups,sum,total:grand!==null?grand:sum,grandRow:grand};
+}
+function revPrevMonth(month){ const ms=revMonthsList().filter(m=>m<month); return ms.length?ms[ms.length-1]:null; }
+function revDeltaText(cur,prev){
+  if(prev===null||prev===undefined)return "—";
+  const d=cur-prev, pct=prev?d/Math.abs(prev)*100:0;
+  return (d>=0?"+":"−")+fmtMoney(Math.abs(d))+" ("+(d>=0?"+":"−")+Math.abs(pct).toFixed(2)+"%)";
+}
+function renderRevenue(){
+  if(!$("revenuePanel"))return;
+  ensureRevenueSelection();
+  const alertBox=$("revApiAlert"), months=revMonthsList();
+  if(!state.revenueLoaded){
+    alertBox.hidden=false;
+    alertBox.innerHTML="<b>بيانات الإيرادات المالية لم تصل من المصدر المركزي بعد.</b> تحديث Apps Script الخاص بالإيرادات (v4) لم يكن منشوراً وقت آخر تحميل، لذلك لا تُعرض أي أرقام بديلة ثابتة هنا. اضغط «تحديث البيانات» بعد نشر التحديث وستظهر شهور يوليو–أكتوبر 2026 تلقائياً. يمكنك معاينة شيت جديد، لكن تأكيد الإضافة متوقف حتى يصل المصدر المركزي.";
+  }else if(!months.length){
+    alertBox.hidden=false;
+    alertBox.innerHTML="<b>لا توجد بيانات إيرادات مالية في المصدر المركزي بعد.</b> أضف أول شيت إيرادات من قسم الإضافة بالأسفل.";
+  }else alertBox.hidden=true;
+  renderRevFilters(); renderRevSelection(); renderRevMerged(); renderRevGroupChart(); renderRevTrend(); renderRevMonthsTable(); renderRevBatches();
+  if(state.rev.preview)updateRevConfirmState();
+}
+function renderRevFilters(){
+  const months=revMonthsList(), years=[...new Set(months.map(m=>m.slice(0,4)))].sort();
+  const year=state.rev.month.slice(0,4);
+  $("revYearSelect").innerHTML=years.length?years.map(y=>'<option value="'+y+'"'+(y===year?" selected":"")+'>'+y+'</option>').join(""):'<option value="">—</option>';
+  const yearMonths=months.filter(m=>m.startsWith(year+"-"));
+  $("revMonthSelect").innerHTML=yearMonths.length?yearMonths.map(m=>'<option value="'+m+'"'+(m===state.rev.month?" selected":"")+'>'+esc(monthLabel(m))+" ("+m+")</option>").join(""):'<option value="">—</option>';
+  const disabled=!state.revenueLoaded||!months.length;
+  $("revYearSelect").disabled=disabled;$("revMonthSelect").disabled=disabled;
+}
+function renderRevSelection(){
+  const month=state.rev.month;
+  if(!month){
+    $("revSelectionLine").textContent=state.revenueLoaded?"لا توجد شهور إيرادات في المصدر المركزي بعد.":"في انتظار وصول بيانات الإيرادات من المصدر المركزي.";
+    $("revTotalValue").textContent="—";$("revPrevDelta").textContent="—";$("revPrevNote").textContent="—";
+    $("revTopGroup").textContent="—";$("revTopGroupNote").textContent="—";return;
+  }
+  const d=revMonthData(month), prevM=revPrevMonth(month), prev=prevM?revMonthData(prevM):null;
+  $("revSelectionLine").innerHTML="إيرادات جنوب سيناء المالية (الفعلي) — <b>"+esc(monthLabel(month))+" ("+esc(month)+")</b> · إجمالي المحافظة متفرداً حسب أعمدة الإيرادات";
+  $("revTotalValue").textContent=fmtMoney(d.total);
+  if(prev){
+    const delta=d.total-prev.total;
+    $("revPrevDelta").textContent=revDeltaText(d.total,prev.total);
+    $("revPrevDelta").style.color=delta>=0?"var(--ok)":"var(--danger)";
+    $("revPrevNote").textContent="جنيه مقارنة بـ"+monthLabel(prevM)+" ("+fmtMoney(prev.total)+" جنيه)";
+  }else{
+    $("revPrevDelta").textContent="—";$("revPrevDelta").style.color="";
+    $("revPrevNote").textContent="لا يوجد شهر سابق في المصدر للمقارنة";
+  }
+  const top=[...d.groups].sort((a,b)=>b.value-a.value)[0];
+  $("revTopGroup").textContent=top?top.group:"—";
+  $("revTopGroupNote").textContent=top?(fmtMoney(top.value)+" جنيه · "+fmtPct(top.value,d.total)+" من إجمالي الشهر"):"—";
+  $("revGroupSubtitle").textContent=monthLabel(month)+" ("+month+") · إجمالي الإيرادات "+fmtMoney(d.total)+" جنيه";
+  $("revMergedSubtitle").textContent=monthLabel(month)+" ("+month+") · الهيدر المدمج فوق، وتحته أعمدة الإيرادات التابعة له، ثم القيمة ونسبة كل عمود من إجمالي الشهر. مرّر الجدول أفقياً على الموبايل.";
+}
+function renderRevMerged(){
+  const month=state.rev.month;
+  if(!month){ $("revMergedTable").innerHTML='<p class="muted">لا توجد بيانات لعرضها بعد.</p>'; $("revDetailTable").innerHTML=""; return; }
+  const d=revMonthData(month), prevM=revPrevMonth(month), prev=prevM?revMonthData(prevM):null;
+  const prevCat=new Map(), prevGroup=new Map();
+  if(prev)prev.groups.forEach(g=>{ prevGroup.set(g.group,g.value); g.categories.forEach(c=>prevCat.set(c.category,c.value)); });
+  let head1='<tr><th class="rev-corner" rowspan="2">الشهر<br><span class="mono">'+esc(month)+'</span></th>';
+  d.groups.forEach((g,i)=>{
+    head1+='<th colspan="'+g.categories.length+'" class="rev-group-head" style="background:'+g.color+'">'+esc(g.group)+
+      '<span class="rev-group-total">'+fmtMoney(g.value)+' جنيه · '+fmtPct(g.value,d.total)+'</span></th>';
+  });
+  head1+='<th class="rev-group-head rev-grand-head" style="background:#10222b">إجمالي الإيرادات<span class="rev-group-total">'+fmtMoney(d.total)+' جنيه · 100%</span></th></tr>';
+  let head2="<tr>";
+  d.groups.forEach(g=>g.categories.forEach(c=>{ head2+='<th class="rev-cat-head">'+esc(c.category)+"</th>"; }));
+  head2+='<th class="rev-cat-head">اجمالي الإيرادات</th></tr>';
+  let valRow='<tr><th class="rev-row-label">القيمة (جنيه)</th>';
+  d.groups.forEach(g=>g.categories.forEach(c=>{ valRow+='<td class="num">'+fmtMoney(c.value)+"</td>"; }));
+  valRow+='<td class="num rev-grand-cell">'+fmtMoney(d.total)+"</td></tr>";
+  let pctRow='<tr><th class="rev-row-label">النسبة من الإجمالي</th>';
+  d.groups.forEach(g=>g.categories.forEach(c=>{ pctRow+='<td class="num">'+fmtPct(c.value,d.total)+"</td>"; }));
+  pctRow+='<td class="num rev-grand-cell">100%</td></tr>';
+  $("revMergedTable").innerHTML='<div class="rev-scroll" tabindex="0" aria-label="جدول الإيرادات بالهيدر المدمج، قابل للتمرير أفقياً"><table class="rev-merged"><thead>'+head1+head2+"</thead><tbody>"+valRow+pctRow+"</tbody></table></div>";
+  let detail='<table class="rev-detail"><thead><tr><th>المجموعة / عمود الإيراد</th><th class="num">القيمة (جنيه)</th><th class="num">النسبة من الإجمالي</th><th class="num">مقارنة بالشهر السابق</th></tr></thead><tbody>';
+  d.groups.forEach(g=>{
+    detail+='<tr class="subtotal-row"><td><span class="swatch" style="background:'+g.color+'"></span>'+esc(g.group)+'</td><td class="num">'+fmtMoney(g.value)+'</td><td class="num">'+fmtPct(g.value,d.total)+'</td><td class="num">'+(prev?esc(revDeltaText(g.value,prevGroup.get(g.group)||0)):"—")+"</td></tr>";
+    g.categories.forEach(c=>{
+      detail+='<tr><td class="rev-cat-cell">'+esc(c.category)+'</td><td class="num">'+fmtMoney(c.value)+'</td><td class="num">'+fmtPct(c.value,d.total)+'</td><td class="num">'+(prev?esc(revDeltaText(c.value,prevCat.get(c.category)||0)):"—")+"</td></tr>";
+    });
+  });
+  detail+='<tr class="grand-row"><td>اجمالي الإيرادات</td><td class="num">'+fmtMoney(d.total)+'</td><td class="num">100%</td><td class="num">'+(prev?esc(revDeltaText(d.total,prev.total)):"—")+"</td></tr></tbody></table>";
+  $("revDetailTable").innerHTML=detail;
+}
+function renderRevGroupChart(){
+  const month=state.rev.month;
+  if(!month){ $("revGroupChart").innerHTML='<p class="muted">لا توجد تقسيمة لعرضها بعد.</p>'; return; }
+  const d=revMonthData(month), max=Math.max(1,...d.groups.map(g=>g.value));
+  $("revGroupChart").innerHTML=d.groups.map(g=>{
+    const share=g.value/max*100;
+    return '<div class="dept-row"><div class="dept-top"><span class="dept-name">'+esc(g.group)+'</span><span class="dept-num">'+fmtMoney(g.value)+" EGP · "+fmtPct(g.value,d.total)+'</span></div><div class="bar" role="img" aria-label="'+esc(g.group)+": "+fmtPct(g.value,d.total)+'"><span style="width:'+Math.max(share,g.value>0?1.5:0)+'%;background:'+g.color+'"></span></div></div>';
+  }).join("");
+}
+function renderRevTrend(){
+  const months=revMonthsList();
+  if(!months.length){ $("revTrendChart").innerHTML='<p class="muted">لا يوجد اتجاه شهري لعرضه بعد.</p>'; $("revTrendNote").textContent=""; return; }
+  const data=months.map(m=>({month:m,label:monthShort(m),total:revMonthData(m).total}));
+  const w=1000,h=430,left=110,right=40,top=54,bottom=82,pw=w-left-right,ph=h-top-bottom;
+  const maxV=Math.max(1,...data.map(x=>x.total));
+  const slot=pw/Math.max(1,data.length), barW=Math.min(90,slot*.58);
+  let svg='<svg class="trend-svg" viewBox="0 0 '+w+" "+h+'" role="img" aria-label="الاتجاه الشهري لإجمالي الإيرادات المالية">';
+  for(let i=0;i<=4;i++){ const y=top+ph-(ph*i/4);
+    svg+='<line x1="'+left+'" y1="'+y+'" x2="'+(w-right)+'" y2="'+y+'" stroke="var(--border)"/>';
+    svg+='<text x="'+(left-10)+'" y="'+(y+5)+'" text-anchor="end" fill="var(--accent)" font-size="19" font-family="IBM Plex Mono">'+compact(maxV*i/4)+'</text>';
+  }
+  data.forEach((x,i)=>{ const cx=left+slot*i+slot/2, bh=x.total/maxV*ph, y=top+ph-bh;
+    if(bh>0)svg+='<rect x="'+(cx-barW/2)+'" y="'+y+'" width="'+barW+'" height="'+bh+'" rx="6" fill="'+(x.month===state.rev.month?"var(--accent)":"var(--accent2)")+'"><title>'+esc(monthLabel(x.month))+": "+fmtMoney(x.total)+' جنيه</title></rect>';
+    svg+='<text x="'+cx+'" y="'+(y-10)+'" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="700" font-family="IBM Plex Mono">'+compact(x.total)+'</text>';
+    svg+='<text x="'+cx+'" y="'+(h-38)+'" transform="rotate(-30 '+cx+" "+(h-38)+')" text-anchor="end" fill="var(--dim)" font-size="18" font-family="IBM Plex Mono">'+x.label+'</text>';
+  });
+  svg+="</svg>";
+  $("revTrendChart").innerHTML=svg;
+  $("revTrendNote").textContent="الشهور المعروضة هي شهور الإيرادات الموجودة في المصدر المركزي ("+months.map(m=>monthLabel(m)).join("، ")+").";
+}
+function renderRevMonthsTable(){
+  const months=revMonthsList();
+  if(!months.length){ $("revMonthsTable").innerHTML='<p class="muted">لا توجد شهور لعرضها بعد.</p>'; return; }
+  const groupNames=REV_DEFS.filter(g=>!g.grand).map(g=>g.group);
+  let html='<div class="rev-scroll" tabindex="0" aria-label="جدول كل الشهور حسب مجموعة الإيرادات، قابل للتمرير أفقياً"><table class="rev-months"><thead><tr><th>الشهر</th>'+
+    groupNames.map(g=>'<th class="num">'+esc(g)+"</th>").join("")+'<th class="num">اجمالي الإيرادات</th><th class="num">مقارنة بالسابق</th></tr></thead><tbody>';
+  let prevTotal=null;
+  months.forEach(m=>{
+    const d=revMonthData(m);
+    html+='<tr'+(m===state.rev.month?' class="selected"':"")+'><td><button type="button" class="facility-btn" data-rev-month="'+esc(m)+'">'+esc(monthLabel(m))+' <span class="mono">('+esc(m)+")</span></button></td>"+
+      d.groups.map(g=>'<td class="num">'+fmtMoney(g.value)+"</td>").join("")+
+      '<td class="num"><b>'+fmtMoney(d.total)+'</b></td><td class="num">'+(prevTotal===null?"—":esc(revDeltaText(d.total,prevTotal)))+"</td></tr>";
+    prevTotal=d.total;
+  });
+  html+="</tbody></table></div>";
+  $("revMonthsTable").innerHTML=html;
+  document.querySelectorAll("[data-rev-month]").forEach(btn=>btn.addEventListener("click",()=>{
+    state.rev.month=btn.getAttribute("data-rev-month"); renderRevenue(); updateDownloadButtons();
+    $("revSelectionLine").scrollIntoView({behavior:"smooth",block:"center"});
+  }));
+}
+function renderRevBatches(){
+  const batches=[...state.revenueBatches].filter(b=>String(b.status||"active")!=="deleted")
+    .sort((a,b)=>String(b.added_at||"").localeCompare(String(a.added_at||"")));
+  if(!batches.length){ $("revBatchesList").innerHTML='<p class="muted">'+(state.revenueLoaded?"لا يوجد سجل دفعات إيرادات نشطة بعد.":"في انتظار وصول سجل دفعات الإيرادات من المصدر المركزي.")+"</p>"; return; }
+  $("revBatchesList").innerHTML=batches.map(b=>{
+    const id=String(b.batch_id||""); const status=String(b.status||"active");
+    const canDelete=id&&id!=="BASE"&&!id.startsWith("BASE")&&status!=="deleted";
+    const monthsText=displayClaimMonths(b.months||b.month||b.revenue_months||"—");
+    return '<div class="batch"><div><b>'+esc(b.file_name||"شيت إيرادات مالية")+'</b> <span class="badge'+(status==="deleted"?" deleted":"")+'">'+(status==="deleted"?"محذوفة":(id==="BASE"||id.startsWith("BASE"))?"بيانات أساسية":"نشطة")+'</span>'+
+      '<div class="muted small">الدفعة: <span class="mono">'+esc(id)+'</span> · أضافها: '+esc(b.added_by||"—")+' · الوقت: '+esc(formatDateTime(b.added_at))+'</div>'+
+      '<div class="muted small">شهر/شهور الإيرادات: '+esc(monthsText)+' · الصفوف: '+fmtInt(b.rows)+(b.value_total!==undefined&&b.value_total!==""?' · الإجمالي: '+fmtMoney(toNumber(b.value_total))+' جنيه':"")+"</div></div>"+
+      (canDelete?'<button type="button" class="btn danger" data-delete-rev-batch="'+esc(id)+'">حذف الدفعة</button>':"")+"</div>";
+  }).join("");
+  document.querySelectorAll("[data-delete-rev-batch]").forEach(btn=>btn.addEventListener("click",()=>openDeleteModal(btn.getAttribute("data-delete-rev-batch"),"revenue")));
+}
+
+/* ---------------- Revenue upload parsing ---------------- */
+function revRowKey(r){ return [r.month,revCategoryKey(r.category)].join("|"); }
+function revDetectMonth(text){
+  const found=detectMonthInText(text); if(found)return found;
+  const n=normalizeAr(text), y=(n.match(/(20\d{2})/)||[])[1]; if(!y)return null;
+  const aliases=[["اكتوابر",10],["اكتوبر",10],["يوليه",7],["ستمبر",9],["فبراير",2],["نوفمبر",11],["ديسمبر",12]];
+  for(const pair of aliases)if(n.includes(pair[0]))return y+"-"+String(pair[1]).padStart(2,"0");
+  return null;
+}
+function analyzeRevenueSheets(sheets,fileName,fallbackMonth){
+  const existing=new Map(state.revenue.map(r=>[revRowKey(r),r]));
+  const valid=[],duplicates=[],rejected=[],skipped=[],monthSummaries=[];
+  const seenInUpload=new Map();
+  (sheets||[]).forEach(sheet=>{
+    const sheetName=String(sheet.name||"");
+    const normName=normalizeAr(sheetName);
+    if(normName.includes("القائمه الموحده")||normName.includes("القائمة الموحدة")||normName==="الاجمالي"||normName==="الاجمالى"||normName==="الاجمالي العام"){
+      skipped.push({sheet:sheetName,reason:"شيت قائمة موحدة / إجمالي عام — تم تجاهله"});return;
+    }
+    const rows=sheet.rows||[];
+    let month=revDetectMonth(sheetName);
+    if(!month){
+      for(let i=0;i<Math.min(4,rows.length)&&!month;i++)month=revDetectMonth((rows[i]||[]).map(cellText).join(" "));
+    }
+    if(!month)month=fallbackMonth||null;
+    let headerIdx=-1, colMap=new Map();
+    for(let i=0;i<Math.min(10,rows.length);i++){
+      const map=new Map();
+      (rows[i]||[]).forEach((cell,c)=>{
+        const def=REV_CATEGORY_LOOKUP.get(revCategoryKey(cellText(cell).replace(/\n/g," ")));
+        if(def&&!map.has(def.category))map.set(def.category,{col:c,def});
+      });
+      if(map.size>=8){ headerIdx=i; colMap=map; break; }
+    }
+    if(headerIdx<0){ skipped.push({sheet:sheetName,reason:"لم يتم العثور على صف أعمدة الإيرادات"}); return; }
+    if(!month){ rejected.push({sheet:sheetName,reason:"لم يتم التعرف على الشهر من اسم الشيت أو عنوانه — حدّد الشهر الاحتياطي وحاول تاني"}); return; }
+    let totalRow=null;
+    for(let i=headerIdx+1;i<rows.length;i++){
+      const first=normalizeAr(cellText((rows[i]||[])[0])), second=normalizeAr(cellText((rows[i]||[])[1]));
+      if(first==="الاجمالي"||first==="الاجمالى"||second==="الاجمالي"||second==="الاجمالى"){ totalRow=rows[i]; break; }
+    }
+    if(!totalRow){ rejected.push({sheet:sheetName,reason:"لم يتم العثور على صف «الإجمالي» في الشيت"}); return; }
+    const monthRows=[]; let missing=0;
+    REV_DEFS.filter(g=>!g.grand).forEach((g,gi)=>{
+      g.categories.forEach((cat,ci)=>{
+        const found=colMap.get(cat);
+        const raw=found?totalRow[found.col]:null;
+        const value=raw===null||raw===undefined||raw===""?0:parseNumber(raw);
+        if(!found)missing++;
+        monthRows.push({month,group_order:gi+1,group:g.group,category_order:ci+1,category:cat,
+          value:value===null?0:value,source_file:fileName,source_sheet:sheetName});
+      });
+    });
+    const total=monthRows.reduce((a,r)=>a+r.value,0);
+    monthRows.push({month,group_order:7,group:"إجمالي الإيرادات",category_order:1,category:"اجمالي الإيرادات",
+      value:total,source_file:fileName,source_sheet:sheetName});
+    if(total===0){ skipped.push({sheet:sheetName,reason:"شهر "+monthLabel(month)+" إجماليه صفر — تم تجاهله"}); return; }
+    monthSummaries.push({month,sheet:sheetName,total,missing});
+    monthRows.forEach(r=>{
+      const key=revRowKey(r), ex=existing.get(key), seen=seenInUpload.get(key);
+      if(seen!==undefined){
+        if(Math.abs(seen-r.value)<0.01)duplicates.push({sheet:sheetName,month,category:r.category,value:r.value,reason:"مكررة داخل الملف نفسه"});
+        else rejected.push({sheet:sheetName,month,category:r.category,value:r.value,reason:"تعارض داخل الملف: نفس الشهر والعمود بقيمة مختلفة"});
+        return;
+      }
+      seenInUpload.set(key,r.value);
+      if(ex){
+        if(Math.abs(ex.value-r.value)<0.01)duplicates.push({sheet:sheetName,month,category:r.category,value:r.value,reason:"موجودة أصلاً في المصدر المركزي بنفس القيمة"});
+        else rejected.push({sheet:sheetName,month,category:r.category,value:r.value,reason:"الشهر موجود أصلاً بقيمة مختلفة ("+fmtMoney(ex.value)+") — لن يتم الاستبدال تلقائياً"});
+        return;
+      }
+      valid.push(r);
+    });
+  });
+  return {valid,duplicates,rejected,skipped,monthSummaries};
+}
+function updateRevConfirmState(){
+  const btn=$("revConfirmAddBtn"); if(!btn)return;
+  btn.disabled=state.busy||!state.revenueLoaded||!(state.rev.preview&&state.rev.preview.valid.length);
+  btn.textContent=state.revenueLoaded?"تأكيد الإضافة للكل":"تأكيد الإضافة (متوقف حتى يصل المصدر المركزي)";
+}
+function showRevPreview(analysis,source){
+  state.rev.preview=analysis; state.rev.previewSource=source;
+  $("revPreviewBox").hidden=false;
+  $("rpvValid").textContent=fmtInt(analysis.valid.length);
+  $("rpvDup").textContent=fmtInt(analysis.duplicates.length);
+  $("rpvRejected").textContent=fmtInt(analysis.rejected.length);
+  $("rpvSkipped").textContent=fmtInt(analysis.skipped.length);
+  let html="";
+  if(analysis.monthSummaries.length){
+    html+='<h3>الشهور المقروءة من صف الإجمالي فقط</h3><table><thead><tr><th>الشهر</th><th>الشيت</th><th class="num">إجمالي الإيرادات (مجموع الأعمدة شامل التدريب)</th><th class="num">أعمدة غير موجودة اعتُبرت صفراً</th></tr></thead><tbody>'+
+      analysis.monthSummaries.map(s=>"<tr><td>"+esc(monthLabel(s.month))+" ("+esc(s.month)+")</td><td>"+esc(s.sheet)+'</td><td class="num">'+fmtMoney(s.total)+'</td><td class="num">'+fmtInt(s.missing)+"</td></tr>").join("")+"</tbody></table>";
+  }
+  if(analysis.valid.length){
+    const byMonth=new Map();
+    analysis.valid.forEach(r=>{ if(!byMonth.has(r.month))byMonth.set(r.month,[]); byMonth.get(r.month).push(r); });
+    html+='<h3 style="margin-top:16px">معاينة الصفوف الصالحة (بتقسيمة يوليو الموحدة)</h3>';
+    [...byMonth.entries()].sort().forEach(([month,rows])=>{
+      html+="<p><b>"+esc(monthLabel(month))+" ("+esc(month)+")</b></p><table><thead><tr><th>المجموعة</th><th>عمود الإيراد</th><th class=\"num\">القيمة</th></tr></thead><tbody>"+
+        rows.map(r=>"<tr><td>"+esc(r.group)+"</td><td>"+esc(r.category)+'</td><td class="num">'+fmtMoney(r.value)+"</td></tr>").join("")+"</tbody></table>";
+    });
+  }
+  const detailList=(title,items,fmt)=>{
+    if(!items.length)return "";
+    return '<h3 style="margin-top:16px">'+title+" ("+fmtInt(items.length)+')</h3><ul class="list">'+items.slice(0,40).map(fmt).join("")+
+      (items.length>40?"<li>… و"+fmtInt(items.length-40)+" أخرى</li>":"")+"</ul>";
+  };
+  html+=detailList("مكررة ستُستبعد",analysis.duplicates,x=>"<li>"+esc(monthLabel(x.month))+" — "+esc(x.category)+": "+fmtMoney(x.value)+" ("+esc(x.reason)+")</li>");
+  html+=detailList("مرفوضة / متعارضة",analysis.rejected,x=>"<li>"+esc(x.sheet||"")+(x.category?" — "+esc(x.category):"")+": "+esc(x.reason)+"</li>");
+  html+=detailList("شيتات تخطيناها",analysis.skipped,x=>"<li>"+esc(x.sheet)+": "+esc(x.reason)+"</li>");
+  if(!analysis.valid.length&&!analysis.monthSummaries.length)html+='<p class="muted">لم يتم العثور على شيتات شهور إيرادات صالحة في هذا الملف.</p>';
+  $("revPreviewDetails").innerHTML=html;
+  $("revDetectedHint").textContent=analysis.monthSummaries.length?("الشهور المكتشفة: "+analysis.monthSummaries.map(s=>monthLabel(s.month)+" ("+s.month+")").join("، ")):"";
+  updateRevConfirmState();
+  $("revPreviewBox").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function clearRevPreview(){
+  state.rev.preview=null;state.rev.previewSource=null;$("revPreviewBox").hidden=true;$("revAddStatus").textContent="";
+}
+async function handleRevFile(file){
+  if(!file)return;
+  clearRevPreview();
+  const lower=file.name.toLowerCase();
+  try{
+    setStatus("جاري قراءة ملف الإيرادات المالية…","");
+    let sheets;
+    if(lower.endsWith(".xlsx"))sheets=await readXlsx(await file.arrayBuffer());
+    else if(lower.endsWith(".csv")||lower.endsWith(".tsv")||lower.endsWith(".txt"))sheets=[{name:file.name.replace(/\.[^.]+$/,""),rows:parseDelimited(await file.text())}];
+    else if(lower.endsWith(".xls"))throw new Error("ملفات .xls القديمة غير مدعومة في القارئ الآمن؛ احفظ الملف بصيغة .xlsx أو CSV وارفعه تاني.");
+    else throw new Error("صيغة الملف غير مدعومة. ارفع .xlsx أو .csv.");
+    state.rev.upload={fileName:file.name,sheets};
+    showRevPreview(analyzeRevenueSheets(sheets,file.name,$("revFallbackMonth").value||null),{fileName:file.name});
+    setStatus("متصل بالمصدر المركزي المشترك","ok");
+  }catch(err){
+    state.rev.upload=null;
+    showAlert(err.message||String(err),"error");setStatus("تعذر قراءة ملف الإيرادات","err");
+  }
+}
+function analyzeRevPaste(){
+  const text=$("revPasteInput").value.trim();
+  if(!text){toast("الصق جدول شهر الإيرادات أولاً.");return;}
+  state.rev.upload={fileName:"بيانات ملصقة",sheets:[{name:"بيانات ملصقة",rows:parseDelimited(text)}]};
+  showRevPreview(analyzeRevenueSheets(state.rev.upload.sheets,"بيانات ملصقة",$("revFallbackMonth").value||null),{fileName:"بيانات ملصقة"});
+}
+async function confirmRevAdd(){
+  if(!state.rev.preview||!state.rev.preview.valid.length||state.busy||!state.revenueLoaded)return;
+  const rows=state.rev.preview.valid.map(r=>({...r}));
+  const fileName=state.rev.previewSource?state.rev.previewSource.fileName:"شيت إيرادات مالية";
+  const addedBy=$("revAddedBy").value.trim()||"زائر اللينك";
+  const expectedKeys=new Set(rows.map(revRowKey));
+  state.busy=true;updateDownloadButtons();updateRevConfirmState();
+  $("revAddStatus").textContent="جاري إرسال دفعة الإيرادات للمصدر المركزي والتحقق من ظهورها عند الكل…";
+  setStatus("جاري إضافة دفعة الإيرادات للمصدر المركزي…","");
+  try{
+    await postToCentral({action:"addRevenueBatch",added_by:addedBy,file_name:fileName,rows});
+    let foundBatch=null;
+    const verified=await pollVerify(()=>{
+      const present=new Set(state.revenue.map(revRowKey));
+      if([...expectedKeys].every(k=>present.has(k))){
+        const matched=state.revenue.find(r=>expectedKeys.has(revRowKey(r)));
+        if(matched)foundBatch=state.revenueBatches.find(b=>String(b.batch_id)===matched.batch_id)||{batch_id:matched.batch_id};
+        return true;
+      }
+      return false;
+    },7);
+    if(!verified)throw new Error("لم يظهر تأكيد إضافة الإيرادات من المصدر المركزي بعد. اضغط تحديث البيانات وتحقق من سجل دفعات الإيرادات قبل إعادة الإرسال؛ فحص المكرر سيمنع التكرار لو كانت وصلت.");
+    state.rev.month=rows[0].month;ensureRevenueSelection();renderAll();
+    const msg="تمت إضافة دفعة الإيرادات وتأكد ظهورها في المصدر المركزي"+(foundBatch&&foundBatch.batch_id?" (دفعة "+foundBatch.batch_id+")":"")+". دلوقتي ظاهرة عند الكل.";
+    clearRevPreview();$("revFileInput").value="";$("revPasteInput").value="";state.rev.upload=null;
+    showAlert(msg,"success");toast(msg);setStatus("متصل بالمصدر المركزي المشترك","ok");
+    $("revenuePanel").scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(err){
+    $("revAddStatus").textContent=err.message||String(err);
+    showAlert(err.message||String(err),"error");setStatus("لم يتم تأكيد إضافة الإيرادات","err");
+  }finally{
+    state.busy=false;updateDownloadButtons();updateRevConfirmState();
+  }
+}
+
+/* ---------------- Revenue downloads & presentation export ---------------- */
+function revExportBase(month){ return "الإيرادات-المالية-الفعلي-"+(month||state.rev.month); }
+const REV_EXPORT_HEADERS=["الشهر","الشهر بالعربي","المجموعة (merged header)","عمود الإيراد","القيمة (جنيه)","النسبة من إجمالي الشهر","مقارنة بالشهر السابق (جنيه)","مقارنة بالشهر السابق %"];
+function revExportRows(month){
+  const d=revMonthData(month), prevM=revPrevMonth(month), prev=prevM?revMonthData(prevM):null;
+  const prevCat=new Map(), prevGroup=new Map();
+  if(prev)prev.groups.forEach(g=>{ prevGroup.set(g.group,g.value); g.categories.forEach(c=>prevCat.set(c.category,c.value)); });
+  const rows=[];
+  d.groups.forEach(g=>{
+    rows.push([month,monthLabel(month),g.group,"إجمالي "+g.group,g.value,d.total?g.value/d.total:0,
+      prev?g.value-(prevGroup.get(g.group)||0):"",prev&&(prevGroup.get(g.group)||0)?(g.value-prevGroup.get(g.group))/Math.abs(prevGroup.get(g.group)):""]);
+    g.categories.forEach(c=>rows.push([month,monthLabel(month),g.group,c.category,c.value,d.total?c.value/d.total:0,
+      prev?c.value-(prevCat.get(c.category)||0):"",prev&&(prevCat.get(c.category)||0)?(c.value-prevCat.get(c.category))/Math.abs(prevCat.get(c.category)):""]));
+  });
+  rows.push([month,monthLabel(month),"إجمالي الإيرادات","اجمالي الإيرادات",d.total,1,
+    prev?d.total-prev.total:"",prev&&prev.total?(d.total-prev.total)/Math.abs(prev.total):""]);
+  return rows;
+}
+function buildRevCsv(month){
+  const lines=[REV_EXPORT_HEADERS.map(csvEscape).join(",")];
+  revExportRows(month).forEach(r=>lines.push(r.map(csvEscape).join(",")));
+  return {filename:revExportBase(month)+".csv",blob:new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"})};
+}
+function revMergedSheet(month){
+  const d=revMonthData(month);
+  const groupRow=["المجموعة"], catRow=["عمود الإيراد"], valRow=["القيمة (جنيه)"], pctRow=["النسبة من الإجمالي"];
+  const merges=[]; let col=1;
+  d.groups.forEach(g=>{
+    groupRow.push(g.group); for(let i=1;i<g.categories.length;i++)groupRow.push("");
+    if(g.categories.length>1)merges.push(colRef(col)+"2:"+colRef(col+g.categories.length-1)+"2");
+    g.categories.forEach(c=>{ catRow.push(c.category); valRow.push(c.value); pctRow.push(d.total?c.value/d.total:0); });
+    col+=g.categories.length;
+  });
+  groupRow.push("إجمالي الإيرادات"); catRow.push("اجمالي الإيرادات"); valRow.push(d.total); pctRow.push(1);
+  return {name:monthLabel(month).slice(0,31),merges,rows:[
+    ["الإيرادات المالية الشهرية (الفعلي) — جنوب سيناء · "+monthLabel(month)+" ("+month+") · إجمالي المحافظة بتقسيمة يوليو 2026 الموحدة"],
+    groupRow,catRow,valRow,pctRow,
+    ["ملحوظة","الإجمالي مجموع كل أعمدة الإيرادات شامل التدريب؛ عمود إجمالي المصدر كان يستبعد التدريب بمبالغ صغيرة."]
+  ]};
+}
+function revTrendSheet(){
+  const months=revMonthsList(), groupNames=REV_DEFS.filter(g=>!g.grand).map(g=>g.group);
+  const rows=[["الشهر","الشهر بالعربي",...groupNames,"اجمالي الإيرادات","مقارنة بالشهر السابق (جنيه)","مقارنة بالشهر السابق %"]];
+  let prevTotal=null;
+  months.forEach(m=>{
+    const d=revMonthData(m);
+    rows.push([m,monthLabel(m),...d.groups.map(g=>g.value),d.total,
+      prevTotal===null?"":d.total-prevTotal,prevTotal?(d.total-prevTotal)/Math.abs(prevTotal):""]);
+    prevTotal=d.total;
+  });
+  return {name:"الاتجاه الشهري",rows};
+}
+function buildRevXlsx(month){
+  return {filename:revExportBase(month)+".xlsx",blob:writeXlsx([
+    revMergedSheet(month),
+    {name:"تفصيلي",rows:[REV_EXPORT_HEADERS,...revExportRows(month)]},
+    revTrendSheet()
+  ])};
+}
+function buildRevAllXlsx(){
+  const months=revMonthsList();
+  return {filename:"الإيرادات-المالية-الفعلي-كل-الشهور.xlsx",blob:writeXlsx([
+    revTrendSheet(),
+    ...months.map(m=>revMergedSheet(m)),
+    {name:"تفصيلي كل الشهور",rows:[REV_EXPORT_HEADERS,...months.flatMap(m=>revExportRows(m))]}
+  ])};
+}
+async function drawRevGroupChart(month){
+  await document.fonts.ready;
+  const d=revMonthData(month), width=1800,rowH=128;
+  const height=Math.max(900,300+d.groups.length*rowH+110), made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
+  const top=chartHeader(ctx,width,"تقسيمة الإيرادات حسب المجموعة — "+monthLabel(month),
+    "الإيرادات المالية الشهرية (الفعلي) · "+month+" · إجمالي الإيرادات "+fmtMoney(d.total)+" جنيه");
+  const max=Math.max(1,...d.groups.map(g=>g.value)),barRight=width-72,barLeft=72,barWidth=barRight-barLeft;
+  let y=top+60;
+  d.groups.forEach(g=>{
+    ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="600 38px "+CHART.font;ctx.fillText(g.group,barRight,y);
+    ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 33px "+CHART.mono;
+    ctx.fillText(fmtMoney(g.value)+" EGP  ·  "+fmtPct(g.value,d.total),barLeft,y);
+    ctx.fillStyle="#e0eef0";roundRect(ctx,barLeft,y+20,barWidth,32,16);ctx.fill();
+    const fillW=Math.max(g.value/max*barWidth,g.value>0?18:0);
+    if(fillW>0){ctx.fillStyle=g.color;roundRect(ctx,barRight-fillW,y+20,fillW,32,16);ctx.fill();}
+    y+=rowH;
+  });
+  chartFooter(ctx,width,height,REV_FOOTER);return canvas;
+}
+async function drawRevTrendChart(){
+  await document.fonts.ready;
+  const months=revMonthsList(), data=months.map(m=>({month:m,label:monthShort(m),total:revMonthData(m).total}));
+  const width=1800,height=1050,made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
+  const top=chartHeader(ctx,width,"الاتجاه الشهري للإيرادات المالية (الفعلي)","إجمالي إيرادات جنوب سيناء لكل شهر (جنيه) — مجموع كل أعمدة الإيرادات شامل التدريب");
+  const plotLeft=190,plotRight=width-110,plotTop=top+80,plotBottom=height-190,plotW=plotRight-plotLeft,plotH=plotBottom-plotTop;
+  const maxV=Math.max(1,...data.map(x=>x.total));
+  ctx.font="500 28px "+CHART.mono;
+  for(let i=0;i<=4;i++){const gy=plotBottom-plotH*i/4;
+    ctx.strokeStyle=CHART.grid;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(plotLeft,gy);ctx.lineTo(plotRight,gy);ctx.stroke();
+    ctx.direction="ltr";ctx.fillStyle=CHART.accent;ctx.textAlign="right";ctx.fillText(compact(maxV*i/4),plotLeft-16,gy+10);
+  }
+  const slot=plotW/Math.max(1,data.length),barW=Math.min(150,slot*.56);
+  data.forEach((x,i)=>{const cx=plotLeft+slot*i+slot/2,bh=x.total/maxV*plotH;
+    if(bh>0){ctx.fillStyle=x.month===state.rev.month?CHART.accent:CHART.accent2;roundRect(ctx,cx-barW/2,plotBottom-bh,barW,bh,8);ctx.fill();}
+    ctx.direction="ltr";ctx.textAlign="center";ctx.fillStyle=CHART.ink;ctx.font="700 30px "+CHART.mono;
+    ctx.fillText(compact(x.total),cx,plotBottom-bh-16);
+    ctx.fillStyle=CHART.dim;ctx.font="500 27px "+CHART.mono;ctx.fillText(x.label,cx,plotBottom+42);
+    ctx.direction="rtl";ctx.font="600 27px "+CHART.font;ctx.fillText(monthLabel(x.month),cx,plotBottom+84);
+  });
+  chartFooter(ctx,width,height,REV_FOOTER);return canvas;
+}
+function drawRevTableBlock(ctx,groups,total,xRight,yTop,width){
+  let y=yTop; const rowH=42;
+  groups.forEach(g=>{
+    ctx.fillStyle=g.color;roundRect(ctx,xRight-width,y,width,38,8);ctx.fill();
+    ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle="#fff";ctx.font="700 25px "+CHART.font;
+    ctx.fillText(fitText(ctx,g.group,width-250),xRight-14,y+28);
+    ctx.direction="ltr";ctx.textAlign="left";ctx.font="700 24px "+CHART.mono;
+    ctx.fillText(fmtMoney(g.value)+" · "+fmtPct(g.value,total),xRight-width+12,y+28);
+    y+=rowH;
+    g.categories.forEach(c=>{
+      ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="400 23px "+CHART.font;
+      ctx.fillText(fitText(ctx,c.category,width-270),xRight-26,y+28);
+      ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 23px "+CHART.mono;
+      ctx.fillText(fmtMoney(c.value)+" · "+fmtPct(c.value,total),xRight-width+12,y+28);
+      ctx.strokeStyle=CHART.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xRight-width,y+38);ctx.lineTo(xRight,y+38);ctx.stroke();
+      y+=rowH;
+    });
+    y+=8;
+  });
+  return y;
+}
+async function drawRevSlideCanvas(month,withHeader){
+  await document.fonts.ready;
+  const d=revMonthData(month), prevM=revPrevMonth(month), prev=prevM?revMonthData(prevM):null;
+  const width=1920,height=1080,made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
+  let bodyTop=56;
+  if(withHeader){
+    ctx.fillStyle=CHART.accent;ctx.fillRect(0,0,width,16);
+    ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="700 54px "+CHART.font;
+    ctx.fillText("الإيرادات المالية الشهرية (الفعلي) — "+monthLabel(month),width-64,96);
+    ctx.fillStyle=CHART.dim;ctx.font="500 32px "+CHART.font;
+    ctx.fillText("جنوب سيناء · "+month+" · إجمالي الإيرادات "+fmtMoney(d.total)+" جنيه"+(prev?" · مقارنة بالشهر السابق "+revDeltaText(d.total,prev.total):""),width-64,148);
+    bodyTop=196;
+  }
+  const chartRight=width-64, chartWidth=560;
+  ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="700 34px "+CHART.font;
+  ctx.fillText("تقسيمة المجموعات",chartRight,bodyTop+34);
+  const max=Math.max(1,...d.groups.map(g=>g.value));
+  let y=bodyTop+86;
+  d.groups.forEach(g=>{
+    ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="600 27px "+CHART.font;
+    ctx.fillText(fitText(ctx,g.group,chartWidth),chartRight,y);
+    ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 25px "+CHART.mono;
+    ctx.fillText(fmtMoney(g.value)+" · "+fmtPct(g.value,d.total),chartRight-chartWidth,y);
+    ctx.fillStyle="#e0eef0";roundRect(ctx,chartRight-chartWidth,y+14,chartWidth,26,13);ctx.fill();
+    const fillW=Math.max(g.value/max*chartWidth,g.value>0?14:0);
+    if(fillW>0){ctx.fillStyle=g.color;roundRect(ctx,chartRight-fillW,y+14,fillW,26,13);ctx.fill();}
+    y+=104;
+  });
+  ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="700 34px "+CHART.font;
+  ctx.fillText("جدول المجموعات والأعمدة (بتقسيمة يوليو الموحدة)",chartRight-chartWidth-70,bodyTop+34);
+  const half=Math.ceil(d.groups.length/2);
+  drawRevTableBlock(ctx,d.groups.slice(0,half),d.total,chartRight-chartWidth-70,bodyTop+62,560);
+  drawRevTableBlock(ctx,d.groups.slice(half),d.total,chartRight-chartWidth-70-590,bodyTop+62,560);
+  const grandY=height-92;
+  ctx.fillStyle="#10222b";roundRect(ctx,64,grandY,width-128,56,12);ctx.fill();
+  ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle="#fff";ctx.font="700 30px "+CHART.font;
+  ctx.fillText("اجمالي الإيرادات — "+monthLabel(month),width-92,grandY+38);
+  ctx.direction="ltr";ctx.textAlign="left";ctx.font="700 30px "+CHART.mono;
+  ctx.fillText(fmtMoney(d.total)+" EGP · 100%",92,grandY+38);
+  if(withHeader){
+    ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.dim;ctx.font="400 23px "+CHART.font;
+    ctx.fillText(REV_FOOTER,width-64,height-14);
+  }
+  return canvas;
+}
+async function drawRevSummaryPage(month){
+  await document.fonts.ready;
+  const d=revMonthData(month), prevM=revPrevMonth(month), prev=prevM?revMonthData(prevM):null;
+  const width=1800,rowH=104,height=Math.max(1250,620+d.groups.length*rowH+110),made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
+  const top=chartHeader(ctx,width,"ملخص الإيرادات المالية (الفعلي) — "+monthLabel(month),"جنوب سيناء · "+month+" · إجمالي المحافظة بتقسيمة يوليو 2026 الموحدة");
+  const topGroup=[...d.groups].sort((a,b)=>b.value-a.value)[0];
+  const kpis=[["إجمالي الإيرادات",fmtMoney(d.total),"جنيه"],
+    ["مقارنة بالشهر السابق",prev?revDeltaText(d.total,prev.total):"—",prev?monthLabel(prevM):"لا يوجد شهر سابق"],
+    ["أكبر مجموعة",topGroup?fmtPct(topGroup.value,d.total):"—",topGroup?topGroup.group:"—"],
+    ["عدد مجموعات الإيرادات",fmtInt(d.groups.length),"مجموعة · 17 عمود إيراد"]];
+  const gap=28,boxW=(width-144-gap*3)/4,boxY=top+36,boxH=210;
+  kpis.forEach((k,i)=>{const x=width-72-boxW-i*(boxW+gap),primary=i<2;
+    ctx.fillStyle=primary?CHART.accent:"#f4f8f8";roundRect(ctx,x,boxY,boxW,boxH,24);ctx.fill();
+    if(!primary){ctx.strokeStyle=CHART.grid;ctx.lineWidth=2;roundRect(ctx,x,boxY,boxW,boxH,24);ctx.stroke();}
+    ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=primary?"#fff":CHART.dim;ctx.font="600 30px "+CHART.font;
+    ctx.fillText(k[0],x+boxW-28,boxY+58);
+    ctx.direction="ltr";ctx.fillStyle=primary?"#fff":CHART.ink;ctx.font="700 "+(k[1].length>14?36:48)+"px "+CHART.mono;
+    ctx.fillText(k[1],x+boxW-28,boxY+138);
+    ctx.direction="rtl";ctx.fillStyle=primary?"#d7ecef":CHART.dim;ctx.font="400 27px "+CHART.font;
+    ctx.fillText(fitText(ctx,k[2],boxW-56),x+boxW-28,boxY+182);
+  });
+  ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="700 40px "+CHART.font;
+  ctx.fillText("تقسيمة المجموعات",width-72,boxY+boxH+84);
+  const barRight=width-72,barLeft=72,barWidth=barRight-barLeft,max=Math.max(1,...d.groups.map(g=>g.value));
+  let y=boxY+boxH+150;
+  d.groups.forEach(g=>{
+    ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="600 34px "+CHART.font;ctx.fillText(g.group,barRight,y);
+    ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 30px "+CHART.mono;
+    ctx.fillText(fmtMoney(g.value)+" EGP  ·  "+fmtPct(g.value,d.total),barLeft,y);
+    ctx.fillStyle="#e0eef0";roundRect(ctx,barLeft,y+16,barWidth,26,13);ctx.fill();
+    const fillW=Math.max(g.value/max*barWidth,g.value>0?16:0);
+    if(fillW>0){ctx.fillStyle=g.color;roundRect(ctx,barRight-fillW,y+16,fillW,26,13);ctx.fill();}
+    y+=rowH;
+  });
+  chartFooter(ctx,width,height,REV_FOOTER);return canvas;
+}
+/* Minimal PPTX (OOXML) writer: native title/total text + chart/table image per slide */
+function pptxTextBox(id,name,x,y,cx,cy,text,size,bold,color){
+  return '<p:sp><p:nvSpPr><p:cNvPr id="'+id+'" name="'+escapeXml(name)+'"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>'+
+    '<p:spPr><a:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm>'+
+    '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>'+
+    '<p:txBody><a:bodyPr wrap="square" rtlCol="1"><a:normAutofit/></a:bodyPr><a:lstStyle/>'+
+    '<a:p><a:pPr algn="r" rtl="1"/><a:r><a:rPr lang="ar-EG" sz="'+size+'"'+(bold?' b="1"':"")+' dirty="0">'+
+    '<a:solidFill><a:srgbClr val="'+color+'"/></a:solidFill><a:latin typeface="Calibri"/><a:cs typeface="Calibri"/></a:rPr>'+
+    '<a:t>'+escapeXml(text)+'</a:t></a:r></a:p></p:txBody></p:sp>';
+}
+function pptxSlideXml(slide){
+  const EMU=914400, W=12192000, H=6858000;
+  const title=pptxTextBox(2,"Title",Math.round(.45*EMU),Math.round(.22*EMU),W-Math.round(.9*EMU),Math.round(.62*EMU),slide.title,3000,true,"10222B");
+  const sub=pptxTextBox(3,"Subtitle",Math.round(.45*EMU),Math.round(.86*EMU),W-Math.round(.9*EMU),Math.round(.5*EMU),slide.subtitle,1800,false,"0B5563");
+  const pic='<p:pic><p:nvPicPr><p:cNvPr id="4" name="Chart and table"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>'+
+    '<p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>'+
+    '<p:spPr><a:xfrm><a:off x="'+Math.round(.35*EMU)+'" y="'+Math.round(1.42*EMU)+'"/><a:ext cx="'+(W-Math.round(.7*EMU))+'" cy="'+Math.round(5.78*EMU)+'"/></a:xfrm>'+
+    '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>';
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+    '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'+
+    '<p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'+
+    '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>'+
+    title+sub+pic+'</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>';
+}
+function buildPptx(slides){
+  const enc=new TextEncoder();
+  const relsNs='xmlns="http://schemas.openxmlformats.org/package/2006/relationships"';
+  const contentTypes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+    '<Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>'+
+    '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>'+
+    '<Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>'+
+    '<Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>'+
+    '<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>'+
+    slides.map((_,i)=>'<Override PartName="/ppt/slides/slide'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>').join("")+"</Types>";
+  const rootRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships '+relsNs+'>'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>';
+  const presentation='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+    '<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'+
+    '<p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>'+
+    slides.map((_,i)=>'<p:sldId id="'+(256+i)+'" r:id="rId'+(i+2)+'"/>').join("")+'</p:sldIdLst>'+
+    '<p:sldSz cx="12192000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>';
+  const presRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships '+relsNs+'>'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>'+
+    slides.map((_,i)=>'<Relationship Id="rId'+(i+2)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide'+(i+1)+'.xml"/>').join("")+"</Relationships>";
+  const master='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+    '<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'+
+    '<p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'+
+    '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld>'+
+    '<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>'+
+    '<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst>'+
+    '<p:txStyles><p:titleStyle><a:lvl1pPr algn="r"><a:defRPr sz="3000" b="1"><a:solidFill><a:srgbClr val="10222B"/></a:solidFill><a:latin typeface="Calibri"/><a:cs typeface="Calibri"/></a:defRPr></a:lvl1pPr></p:titleStyle>'+
+    '<p:bodyStyle><a:lvl1pPr algn="r"><a:defRPr sz="1800"><a:solidFill><a:srgbClr val="10222B"/></a:solidFill><a:latin typeface="Calibri"/><a:cs typeface="Calibri"/></a:defRPr></a:lvl1pPr></p:bodyStyle>'+
+    '<p:otherStyle><a:lvl1pPr><a:defRPr sz="1800"><a:latin typeface="Calibri"/><a:cs typeface="Calibri"/></a:defRPr></a:lvl1pPr></p:otherStyle></p:txStyles></p:sldMaster>';
+  const masterRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships '+relsNs+'>'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>'+
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/></Relationships>';
+  const layout='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+    '<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank" preserve="1">'+
+    '<p:cSld name="Blank"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'+
+    '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld>'+
+    '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>';
+  const layoutRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships '+relsNs+'>'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>';
+  const theme='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+    '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="South Sinai Revenue"><a:themeElements>'+
+    '<a:clrScheme name="South Sinai"><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1>'+
+    '<a:dk2><a:srgbClr val="10222B"/></a:dk2><a:lt2><a:srgbClr val="EEF4F4"/></a:lt2>'+
+    '<a:accent1><a:srgbClr val="0B5563"/></a:accent1><a:accent2><a:srgbClr val="2E9DB4"/></a:accent2><a:accent3><a:srgbClr val="B97A14"/></a:accent3>'+
+    '<a:accent4><a:srgbClr val="7A4FA3"/></a:accent4><a:accent5><a:srgbClr val="3F7D4E"/></a:accent5><a:accent6><a:srgbClr val="A34A5E"/></a:accent6>'+
+    '<a:hlink><a:srgbClr val="0563C1"/></a:hlink><a:folHlink><a:srgbClr val="954F72"/></a:folHlink></a:clrScheme>'+
+    '<a:fontScheme name="Calibri"><a:majorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface="Calibri"/></a:majorFont>'+
+    '<a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface="Calibri"/></a:minorFont></a:fontScheme>'+
+    '<a:fmtScheme name="Office"><a:fillStyleLst>'+
+    '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>'+
+    '<a:gradFill rotWithShape="1"><a:gsLst><a:gs pos="0"><a:schemeClr val="phClr"><a:lumMod val="110000"/><a:satMod val="105000"/><a:tint val="67000"/></a:schemeClr></a:gs>'+
+    '<a:gs pos="50000"><a:schemeClr val="phClr"><a:lumMod val="105000"/><a:satMod val="103000"/><a:tint val="73000"/></a:schemeClr></a:gs>'+
+    '<a:gs pos="100000"><a:schemeClr val="phClr"><a:lumMod val="105000"/><a:satMod val="109000"/><a:tint val="81000"/></a:schemeClr></a:gs></a:gsLst><a:lin ang="4200000" scaled="0"/></a:gradFill>'+
+    '<a:gradFill rotWithShape="1"><a:gsLst><a:gs pos="0"><a:schemeClr val="phClr"><a:satMod val="103000"/><a:lumMod val="102000"/><a:tint val="94000"/></a:schemeClr></a:gs>'+
+    '<a:gs pos="50000"><a:schemeClr val="phClr"><a:satMod val="110000"/><a:lumMod val="100000"/><a:shade val="100000"/></a:schemeClr></a:gs>'+
+    '<a:gs pos="100000"><a:schemeClr val="phClr"><a:lumMod val="99000"/><a:satMod val="120000"/><a:shade val="78000"/></a:schemeClr></a:gs></a:gsLst><a:lin ang="4200000" scaled="0"/></a:gradFill></a:fillStyleLst>'+
+    '<a:lnStyleLst>'+
+    '<a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"><a:shade val="95000"/><a:satMod val="105000"/></a:schemeClr></a:solidFill><a:prstDash val="solid"/></a:ln>'+
+    '<a:ln w="25400" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln>'+
+    '<a:ln w="38100" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln></a:lnStyleLst>'+
+    '<a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst>'+
+    '<a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill>'+
+    '<a:solidFill><a:schemeClr val="phClr"><a:tint val="95000"/><a:satMod val="170000"/></a:schemeClr></a:solidFill>'+
+    '<a:gradFill rotWithShape="1"><a:gsLst><a:gs pos="0"><a:schemeClr val="phClr"><a:tint val="93000"/><a:satMod val="150000"/><a:shade val="98000"/><a:lumMod val="102000"/></a:schemeClr></a:gs>'+
+    '<a:gs pos="50000"><a:schemeClr val="phClr"><a:tint val="98000"/><a:satMod val="130000"/><a:shade val="90000"/><a:lumMod val="103000"/></a:schemeClr></a:gs>'+
+    '<a:gs pos="100000"><a:schemeClr val="phClr"><a:shade val="63000"/><a:satMod val="120000"/></a:schemeClr></a:gs></a:gsLst><a:lin ang="5400000" scaled="0"/></a:gradFill></a:bgFillStyleLst>'+
+    '</a:fmtScheme></a:themeElements></a:theme>';
+  const files=[
+    {name:"[Content_Types].xml",data:enc.encode(contentTypes)},
+    {name:"_rels/.rels",data:enc.encode(rootRels)},
+    {name:"ppt/presentation.xml",data:enc.encode(presentation)},
+    {name:"ppt/_rels/presentation.xml.rels",data:enc.encode(presRels)},
+    {name:"ppt/slideMasters/slideMaster1.xml",data:enc.encode(master)},
+    {name:"ppt/slideMasters/_rels/slideMaster1.xml.rels",data:enc.encode(masterRels)},
+    {name:"ppt/slideLayouts/slideLayout1.xml",data:enc.encode(layout)},
+    {name:"ppt/slideLayouts/_rels/slideLayout1.xml.rels",data:enc.encode(layoutRels)},
+    {name:"ppt/theme/theme1.xml",data:enc.encode(theme)}
+  ];
+  slides.forEach((slide,i)=>{
+    files.push({name:"ppt/slides/slide"+(i+1)+".xml",data:enc.encode(pptxSlideXml(slide))});
+    files.push({name:"ppt/slides/_rels/slide"+(i+1)+".xml.rels",data:enc.encode(
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships '+relsNs+'>'+
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>'+
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image'+(i+1)+'.png"/></Relationships>')});
+    files.push({name:"ppt/media/image"+(i+1)+".png",data:slide.imageBytes});
+  });
+  return zipStored(files,"application/vnd.openxmlformats-officedocument.presentationml.presentation");
+}
+async function revSlideForMonth(month){
+  const d=revMonthData(month), prevM=revPrevMonth(month), prev=prevM?revMonthData(prevM):null;
+  const canvas=await drawRevSlideCanvas(month,false);
+  const imageBytes=new Uint8Array(await (await canvasToBlob(canvas,"image/png")).arrayBuffer());
+  return {title:"الإيرادات المالية الشهرية (الفعلي) — "+monthLabel(month),
+    subtitle:"جنوب سيناء · "+month+" · إجمالي الإيرادات "+fmtMoney(d.total)+" جنيه"+(prev?" · مقارنة بالشهر السابق "+revDeltaText(d.total,prev.total):""),
+    imageBytes};
+}
+async function revTrendSlide(){
+  const months=revMonthsList();
+  const canvas=await drawRevTrendChart();
+  const imageBytes=new Uint8Array(await (await canvasToBlob(canvas,"image/png")).arrayBuffer());
+  const last=months.length?revMonthData(months[months.length-1]):null;
+  return {title:"الاتجاه الشهري للإيرادات المالية (الفعلي)",
+    subtitle:"جنوب سيناء · "+months.map(m=>monthLabel(m)).join(" — ")+(last?" · آخر شهر "+fmtMoney(last.total)+" جنيه":""),
+    imageBytes};
+}
+async function handleRevDownload(kind){
+  if(state.busy)return;
+  const month=state.rev.month;
+  const labels={xlsx:"Excel الشهر",csv:"CSV الشهر",pdf:"ملخص PDF",groupPng:"صورة Chart المجموعات",trendPng:"صورة Chart الاتجاه الشهري",slidePng:"صورة سلايد الشهر",pptx:"PowerPoint الشهر",pptxAll:"PowerPoint كل الشهور",allXlsx:"Excel كل الشهور"};
+  $("revDownloadStatus").textContent="جاري تجهيز "+(labels[kind]||"الملف")+"…";
+  try{
+    let file;
+    if(kind==="xlsx")file=buildRevXlsx(month);
+    else if(kind==="csv")file=buildRevCsv(month);
+    else if(kind==="allXlsx")file=buildRevAllXlsx();
+    else if(kind==="groupPng")file={filename:revExportBase(month)+"-تقسيمة-المجموعات.png",blob:await canvasToBlob(await drawRevGroupChart(month),"image/png")};
+    else if(kind==="trendPng")file={filename:"الإيرادات-المالية-الفعلي-الاتجاه-الشهري.png",blob:await canvasToBlob(await drawRevTrendChart(),"image/png")};
+    else if(kind==="slidePng")file={filename:revExportBase(month)+"-سلايد.png",blob:await canvasToBlob(await drawRevSlideCanvas(month,true),"image/png")};
+    else if(kind==="pdf")file={filename:revExportBase(month)+"-ملخص.pdf",blob:await buildSummaryPdf(await drawRevSummaryPage(month))};
+    else if(kind==="pptx")file={filename:revExportBase(month)+".pptx",blob:buildPptx([await revSlideForMonth(month)])};
+    else if(kind==="pptxAll"){
+      const slides=[];
+      for(const m of revMonthsList())slides.push(await revSlideForMonth(m));
+      slides.push(await revTrendSlide());
+      file={filename:"الإيرادات-المالية-الفعلي-كل-الشهور.pptx",blob:buildPptx(slides)};
+    }
+    else return;
+    downloadBlob(file.filename,file.blob);
+    $("revDownloadStatus").textContent="تم تنزيل "+file.filename+" على جهازك.";
+    toast("تم تنزيل "+file.filename);
+  }catch(err){
+    $("revDownloadStatus").textContent="تعذر تجهيز التنزيل: "+(err.message||err);
+    showAlert("تعذر تجهيز التنزيل: "+(err.message||err),"error");
+  }
+}
+
 /* ---------------- Events ---------------- */
 $("refreshBtn").addEventListener("click",()=>refreshData({message:"تم تحديث البيانات من المصدر المركزي."}));
 $("refreshBtn2").addEventListener("click",()=>refreshData({message:"تم تحديث البيانات من المصدر المركزي."}));
@@ -2731,6 +3684,31 @@ $("modalBackdrop").addEventListener("click",(e)=>{if(e.target===$("modalBackdrop
 document.addEventListener("keydown",(e)=>{if(e.key==="Escape"&&!$("modalBackdrop").hidden)closeDeleteModal();});
 $("tabClaims").addEventListener("click",()=>switchTab("claims"));
 $("tabInitiatives").addEventListener("click",()=>switchTab("initiatives"));
+$("tabRevenue").addEventListener("click",()=>switchTab("revenue"));
+$("heroRevBtn").addEventListener("click",()=>{switchTab("revenue");$("revenuePanel").scrollIntoView({behavior:"smooth",block:"start"});});
+$("refreshBtn5").addEventListener("click",()=>refreshData({message:"تم تحديث البيانات من المصدر المركزي."}));
+$("revYearSelect").addEventListener("change",(e)=>{
+  const months=revMonthsList().filter(m=>m.startsWith(e.target.value+"-"));
+  const same=e.target.value+"-"+state.rev.month.slice(5,7);
+  if(months.includes(same))state.rev.month=same;
+  else{
+    const target=Number(state.rev.month.slice(5,7));
+    state.rev.month=[...months].sort((a,b)=>Math.abs(Number(a.slice(5,7))-target)-Math.abs(Number(b.slice(5,7))-target))[0]||state.rev.month;
+  }
+  renderRevenue();updateDownloadButtons();
+});
+$("revMonthSelect").addEventListener("change",(e)=>{state.rev.month=e.target.value;renderRevenue();updateDownloadButtons();});
+document.querySelectorAll("[data-rev-download]").forEach(btn=>btn.addEventListener("click",()=>handleRevDownload(btn.getAttribute("data-rev-download"))));
+$("revFileInput").addEventListener("change",(e)=>handleRevFile(e.target.files&&e.target.files[0]));
+$("revAnalyzePasteBtn").addEventListener("click",analyzeRevPaste);
+$("revFallbackMonth").addEventListener("change",()=>{
+  if(state.rev.upload){
+    const analysis=analyzeRevenueSheets(state.rev.upload.sheets,state.rev.upload.fileName,$("revFallbackMonth").value||null);
+    showRevPreview(analysis,{fileName:state.rev.upload.fileName});
+  }
+});
+$("revConfirmAddBtn").addEventListener("click",confirmRevAdd);
+$("revClearPreviewBtn").addEventListener("click",clearRevPreview);
 $("heroInitBtn").addEventListener("click",()=>{switchTab("initiatives");$("initiativesPanel").scrollIntoView({behavior:"smooth",block:"start"});});
 $("heroAddClaims").addEventListener("click",()=>switchTab("claims"));
 $("heroDownloads").addEventListener("click",()=>switchTab("claims"));
