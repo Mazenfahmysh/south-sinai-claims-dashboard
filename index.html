@@ -593,20 +593,6 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
         </div>
       </section>
 
-      <section class="card section">
-        <div class="card-head">
-          <div><h2>سجل دفعات المبادرات</h2><p>كل دفعة مبادرات مضافة من اللينك تظهر هنا. حذف دفعة غير أساسية ينعكس عند الكل.</p></div>
-          <button class="btn small" id="refreshBtn3" type="button">تحديث</button>
-        </div>
-        <div id="initBatchesList"></div>
-      </section>
-
-      <section class="section">
-        <div class="notes">
-          <div class="note"><b>إجمالي القيمة:</b> هو عمود «إجمالي» في شيت المبادرات (العدد × السعر)، ومعروض هنا باسم إجمالي القيمة وليس القيمة المحصلة.</div>
-          <div class="note"><b>استقلالية القسم:</b> أرقام المبادرات وتنظيم الأسرة لا تدخل في إجماليات مطالبات المنشآت، والعكس صحيح.</div>
-        </div>
-      </section>
     </div>
 
     <div id="revenuePanel" role="tabpanel" aria-labelledby="tabRevenue" hidden>
@@ -2371,7 +2357,7 @@ function renderInitiatives(){
     alertBox.hidden=false;
     alertBox.innerHTML="<b>لا توجد بيانات مبادرات في المصدر المركزي بعد.</b> أضف أول شيت مبادرات من قسم الإضافة بالأسفل.";
   }else alertBox.hidden=true;
-  renderInitFilters(); renderInitSelection(); renderInitBreakdown(); renderInitTrend(); renderInitMonthsTable(); renderInitBatches();
+  renderInitFilters(); renderInitSelection(); renderInitBreakdown(); renderInitTrend(); renderInitMonthsTable();
   if(state.init.preview)updateInitConfirmState();
 }
 function renderInitFilters(){
@@ -2475,23 +2461,6 @@ function renderInitMonthsTable(){
     document.querySelector("#initiativesPanel .kpis").scrollIntoView({behavior:"smooth",block:"center"});
   }));
 }
-function renderInitBatches(){
-  const batches=[...state.initiativeBatches].filter(b=>String(b.status||"active")!=="deleted")
-    .sort((a,b)=>String(b.added_at||"").localeCompare(String(a.added_at||"")));
-  if(!state.initiativesLoaded){ $("initBatchesList").innerHTML='<p class="muted">سجل دفعات المبادرات سيظهر بعد وصول بيانات المبادرات من المصدر المركزي.</p>';return; }
-  if(!batches.length){ $("initBatchesList").innerHTML='<p class="muted">لا يوجد سجل دفعات مبادرات نشطة بعد.</p>';return; }
-  $("initBatchesList").innerHTML=batches.map(b=>{
-    const id=String(b.batch_id||""); const status=String(b.status||"active");
-    const isBase=id==="BASE"||id.startsWith("BASE");
-    const canDelete=id&&!isBase&&status!=="deleted";
-    return '<div class="batch"><div><b>'+esc(b.file_name||"شيت مبادرات")+'</b> <span class="badge'+(status==="deleted"?" deleted":"")+'">'+(status==="deleted"?"محذوفة":isBase?"بيانات أساسية":"نشطة")+'</span>'+
-      '<div class="muted small">الدفعة: <span class="mono">'+esc(id)+'</span> · أضافها: '+esc(b.added_by||"—")+' · الوقت: '+esc(formatDateTime(b.added_at))+'</div>'+
-      '<div class="muted small">شهر/شهور: '+esc(displayClaimMonths(b.months||b.claim_months||b.month))+' · الصفوف: '+fmtInt(b.rows)+' · العدد: '+fmtInt(b.count_total)+' · إجمالي القيمة: '+fmtMoney(b.value_total)+' جنيه</div></div>'+
-      (canDelete?'<button type="button" class="btn danger" data-delete-init-batch="'+esc(id)+'">حذف الدفعة</button>':"")+'</div>';
-  }).join("");
-  document.querySelectorAll("[data-delete-init-batch]").forEach(btn=>btn.addEventListener("click",()=>openDeleteModal(btn.getAttribute("data-delete-init-batch"),"initiatives")));
-}
-
 /* ---------------- Initiatives sheet parsing ---------------- */
 function serviceKey(s){ return normalizeAr(s).replace(/\s+/g,""); }
 function cleanServiceName(s){ return String(s||"").replace(/\s+/g," ").trim(); }
@@ -2716,7 +2685,7 @@ async function confirmInitAdd(){
       if(matched.length){foundBatch=state.initiativeBatches.find(b=>String(b.batch_id)===matched[0].batch_id)||{batch_id:matched[0].batch_id};return true;}
       return false;
     },7);
-    if(!verified)throw new Error("لم يظهر تأكيد إضافة المبادرات من المصدر المركزي بعد. اضغط تحديث البيانات وتحقق من سجل دفعات المبادرات قبل إعادة الإرسال؛ فحص المكرر سيمنع التكرار لو كانت وصلت.");
+    if(!verified)throw new Error("لم يظهر تأكيد إضافة المبادرات من المصدر المركزي بعد. اضغط تحديث البيانات قبل إعادة الإرسال؛ فحص المكرر سيمنع التكرار لو كانت وصلت.");
     state.init.month=rows[0].month;state.init.service="ALL";ensureInitSelection();switchTab("initiatives");renderAll();
     const msg="تمت إضافة دفعة المبادرات وتأكد ظهورها في المصدر المركزي"+(foundBatch&&foundBatch.batch_id?" (دفعة "+foundBatch.batch_id+")":"")+". دلوقتي ظاهرة عند الكل.";
     clearInitPreview();$("initFileInput").value="";$("initPasteInput").value="";state.init.upload=null;
@@ -3872,7 +3841,6 @@ $("revClearPreviewBtn").addEventListener("click",clearRevPreview);
 $("heroInitBtn").addEventListener("click",()=>{switchTab("initiatives");$("initiativesPanel").scrollIntoView({behavior:"smooth",block:"start"});});
 $("heroAddClaims").addEventListener("click",()=>switchTab("claims"));
 $("heroDownloads").addEventListener("click",()=>switchTab("claims"));
-$("refreshBtn3").addEventListener("click",()=>refreshData({message:"تم تحديث البيانات من المصدر المركزي."}));
 $("initSearchInput").addEventListener("input",(e)=>{state.init.search=e.target.value;renderInitFilters();});
 $("initServiceSelect").addEventListener("change",(e)=>{state.init.service=e.target.value;renderInitiatives();updateDownloadButtons();});
 $("initYearSelect").addEventListener("change",(e)=>{
