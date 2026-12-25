@@ -371,14 +371,6 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
       </div>
     </section>
 
-    <section class="card section">
-      <div class="card-head">
-        <div><h2>سجل الدفعات</h2><p>كل دفعة مضافة من اللينك تظهر هنا. حذف دفعة غير أساسية ينعكس عند الكل.</p></div>
-        <button class="btn small" id="refreshBtn2" type="button">تحديث</button>
-      </div>
-      <div id="batchesList"></div>
-    </section>
-
     <section class="card section" id="add-payer-section">
       <div class="card-head">
         <div>
@@ -911,7 +903,7 @@ function trendData(){
   const byMonth=aggregate(state.claims.filter(r=>r.hospital===state.hospital),r=>r.claim_month);
   return months.map(m=>({month:m,label:monthShort(m),count:(byMonth.get(m)||{}).count||0,value:(byMonth.get(m)||{}).value||0}));
 }
-function renderAll(){ renderFilters(); renderSelection(); renderPayerPanel(); renderDept(); renderTrend(); renderFacilities(); renderSourceRows(); renderBatches(); renderPayerBatches(); renderInitiatives(); renderRevenue(); updateDownloadButtons(); }
+function renderAll(){ renderFilters(); renderSelection(); renderPayerPanel(); renderDept(); renderTrend(); renderFacilities(); renderSourceRows(); renderPayerBatches(); renderInitiatives(); renderRevenue(); updateDownloadButtons(); }
 function renderFilters(){
   const hospitals=uniqueSorted(state.claims.map(r=>r.hospital));
   const q=normalizeAr(state.search);
@@ -1012,20 +1004,6 @@ function renderSourceRows(){
     '<span>تاريخ التسليم: <b>'+esc(dateOnly(r.delivery_date))+'</b></span><span>الدفعة: <b>'+esc(r.batch_id||"—")+'</b></span>'+
     '</div><p class="muted small">المصدر: '+esc(r.source_label||r.source_file||"—")+(r.source_sheet?" · شيت: "+esc(r.source_sheet):"")+(r.source_row!==""?" · صف: "+esc(r.source_row):"")+(r.added_by?" · أضافها: "+esc(r.added_by):"")+'</p></article>'
   ).join("")+"</div>";
-}
-function renderBatches(){
-  const batches=[...state.batches].filter(b=>String(b.status||"active")!=="deleted")
-    .sort((a,b)=>String(b.added_at||"").localeCompare(String(a.added_at||"")));
-  if(!batches.length){ $("batchesList").innerHTML='<p class="muted">لا يوجد سجل دفعات نشطة بعد.</p>'; return; }
-  $("batchesList").innerHTML=batches.map(b=>{
-    const id=String(b.batch_id||""); const status=String(b.status||"active");
-    const canDelete=id&&id!=="BASE"&&status!=="deleted";
-    return '<div class="batch"><div><b>'+esc(b.file_name||"شيت مطابقة")+'</b> <span class="badge'+(status==="deleted"?" deleted":"")+'">'+(status==="deleted"?"محذوفة":id==="BASE"?"بيانات أساسية":"نشطة")+'</span>'+
-      '<div class="muted small">الدفعة: <span class="mono">'+esc(id)+'</span> · أضافها: '+esc(b.added_by||"—")+' · الوقت: '+esc(formatDateTime(b.added_at))+'</div>'+
-      '<div class="muted small">شهر/شهور المطالبة: '+esc(displayClaimMonths(b.claim_months))+' · الصفوف: '+fmtInt(b.rows)+' · العدد: '+fmtInt(b.count_total)+' · القيمة: '+fmtMoney(b.value_total)+' جنيه</div></div>'+
-      (canDelete?'<button type="button" class="btn danger" data-delete-batch="'+esc(id)+'">حذف الدفعة</button>':"")+'</div>';
-  }).join("");
-  document.querySelectorAll("[data-delete-batch]").forEach(btn=>btn.addEventListener("click",()=>openDeleteModal(btn.getAttribute("data-delete-batch"),"claims")));
 }
 function updateDownloadButtons(){
   const hasSelection=selectionRows().length>0;
@@ -3760,7 +3738,6 @@ async function handleRevDownload(kind){
 
 /* ---------------- Events ---------------- */
 $("refreshBtn").addEventListener("click",()=>refreshData({message:"تم تحديث البيانات من المصدر المركزي."}));
-$("refreshBtn2").addEventListener("click",()=>refreshData({message:"تم تحديث البيانات من المصدر المركزي."}));
 $("searchInput").addEventListener("input",(e)=>{state.search=e.target.value;renderFilters();renderFacilities();});
 $("hospitalSelect").addEventListener("change",(e)=>{state.hospital=e.target.value;renderAll();});
 $("yearSelect").addEventListener("change",(e)=>{
