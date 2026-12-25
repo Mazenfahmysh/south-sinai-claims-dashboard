@@ -192,6 +192,7 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
   .downloads .btn{flex:1 1 46%}
 }
 @media print{.hero-actions,.downloads,.tabs,#add-section,#add-init-section,#add-payer-section,#add-revenue-section,.toast{display:none!important}body{background:#fff}.card,.hero{box-shadow:none}.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact;min-height:300px}}
+.init-pies{display:grid;grid-template-columns:1fr 1fr;gap:16px}.init-pie h3{text-align:center;margin:4px 0 8px}@media(max-width:620px){.init-pies{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -516,10 +517,6 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
         <article class="card">
           <div class="card-head">
             <div><h2>تقسيمة الشهر حسب نوع المبادرة / الخدمة</h2><p id="initBreakdownSubtitle"></p></div>
-            <div class="toggle" aria-label="مقياس رسم تقسيمة المبادرات">
-              <button id="initMetricValue" type="button" aria-pressed="true">القيمة</button>
-              <button id="initMetricCount" type="button" aria-pressed="false">العدد</button>
-            </div>
           </div>
           <div id="initBreakdownChart"></div>
           <div id="initBreakdownTable"></div>
@@ -2383,17 +2380,24 @@ function renderInitSelection(){
 }
 function renderInitBreakdown(){
   const rows=initBreakdown(), t=initTotals(initMonthRows());
-  $("initMetricValue").setAttribute("aria-pressed",String(state.init.metric==="value"));
-  $("initMetricCount").setAttribute("aria-pressed",String(state.init.metric==="count"));
   if(!rows.length){
     $("initBreakdownChart").innerHTML='<p class="muted">لا توجد تقسيمة مبادرات لهذا الشهر بعد.</p>';
     $("initBreakdownTable").innerHTML="";return;
   }
-  const metricTotal=state.init.metric==="value"?t.value:t.count;
-  $("initBreakdownChart").innerHTML=rows.map(d=>{
-    const share=metricTotal?d[state.init.metric]/metricTotal*100:0;
-    return '<div class="dept-row"><div class="dept-top"><span class="dept-name">'+esc(d.service)+'</span><span class="dept-num">'+fmtInt(d.count)+" · "+fmtMoney(d.price)+" × · "+fmtMoney(d.value)+" EGP · "+fmtPct(d.value,t.value)+'</span></div><div class="bar" role="img" aria-label="'+esc(d.service)+": "+fmtPct(d[state.init.metric],metricTotal)+'"><span style="width:'+Math.max(share,d[state.init.metric]>0?1.5:0)+'%"></span></div></div>';
-  }).join("");
+  const pieSvg=(metric,total,title)=>{
+    let angle=-90;const cx=200,cy=200,r=178;
+    const slices=rows.map((d,i)=>{
+      const share=total?d[metric]/total:0,sweep=share*360,a0=angle,a1=angle+sweep;angle=a1;
+      const color=CHART_COLORS[i%CHART_COLORS.length];
+      if(share<=0)return "";
+      if(share>=0.9999)return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+color+'"><title>'+esc(d.service)+": "+fmtPct(d[metric],total)+'</title></circle>';
+      const x0=cx+r*Math.cos(a0*Math.PI/180),y0=cy+r*Math.sin(a0*Math.PI/180),x1=cx+r*Math.cos(a1*Math.PI/180),y1=cy+r*Math.sin(a1*Math.PI/180);
+      return '<path d="M '+cx+' '+cy+' L '+x0.toFixed(2)+' '+y0.toFixed(2)+' A '+r+' '+r+' 0 '+(sweep>180?1:0)+' 1 '+x1.toFixed(2)+' '+y1.toFixed(2)+' Z" fill="'+color+'" stroke="var(--surface)" stroke-width="3"><title>'+esc(d.service)+": "+(metric==="count"?fmtInt(d.count):fmtMoney(d.value)+" EGP")+" · "+fmtPct(d[metric],total)+'</title></path>';
+    }).join("");
+    return '<div class="init-pie"><h3>'+title+'</h3><svg class="pie-svg" viewBox="0 0 400 400" role="img" aria-label="Pie chart '+title+' تقسيمة الشهر حسب نوع المبادرة / الخدمة">'+slices+'</svg></div>';
+  };
+  const legend=rows.map((d,i)=>'<div class="pie-item"><span class="pie-name"><span class="pie-dot" style="background:'+CHART_COLORS[i%CHART_COLORS.length]+'"></span>'+esc(d.service)+'</span><span class="dept-num">العدد '+fmtInt(d.count)+" ("+fmtPct(d.count,t.count)+") · القيمة "+fmtMoney(d.value)+" EGP ("+fmtPct(d.value,t.value)+")</span></div>").join("");
+  $("initBreakdownChart").innerHTML='<div class="init-pies">'+pieSvg("count",t.count,"العدد")+pieSvg("value",t.value,"القيمة")+'</div><div class="pie-legend" style="margin-top:14px">'+legend+'</div>';
   $("initBreakdownTable").innerHTML='<table class="init-table"><thead><tr><th>نوع المبادرة / الخدمة</th><th class="num">العدد</th><th class="num">السعر</th><th class="num">إجمالي القيمة</th><th class="num">نسبة القيمة</th><th class="num">نسبة العدد</th></tr></thead><tbody>'+
     rows.map(d=>'<tr'+(d.service===state.init.service?' class="selected"':"")+'><td><button type="button" class="service-btn" data-init-service="'+esc(d.service)+'">'+esc(d.service)+'</button></td><td class="num">'+fmtInt(d.count)+'</td><td class="num">'+fmtMoney(d.price)+'</td><td class="num">'+fmtMoney(d.value)+'</td><td class="num">'+fmtPct(d.value,t.value)+'</td><td class="num">'+fmtPct(d.count,t.count)+"</td></tr>").join("")+
     '<tr><td><b>إجمالي الشهر</b></td><td class="num"><b>'+fmtInt(t.count)+'</b></td><td class="num">—</td><td class="num"><b>'+fmtMoney(t.value)+'</b></td><td class="num"><b>'+fmtPct(t.value,t.value)+'</b></td><td class="num"><b>'+fmtPct(t.count,t.count)+"</b></td></tr></tbody></table>";
@@ -2762,22 +2766,26 @@ function buildInitTextSummary(){
 }
 async function drawInitBreakdownChart(){
   await document.fonts.ready;
-  const rows=initBreakdown(), t=initTotals(initMonthRows()), width=1800,rowH=118;
-  const height=Math.max(900,300+rows.length*rowH+110), made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
+  const rows=initBreakdown(), t=initTotals(initMonthRows()), width=1800,height=1500,made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
   const top=chartHeader(ctx,width,"تقسيمة الشهر حسب نوع المبادرة / الخدمة",
     monthLabel(state.init.month)+" ("+state.init.month+") · إجمالي العدد "+fmtInt(t.count)+" · إجمالي القيمة "+fmtMoney(t.value)+" جنيه");
-  const metricTotal=state.init.metric==="value"?t.value:t.count,barRight=width-72,barLeft=72,barWidth=barRight-barLeft;
-  let y=top+56;
-  rows.forEach(d=>{
-    const share=metricTotal?d[state.init.metric]/metricTotal:0;
-    ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="600 34px "+CHART.font;
-    ctx.fillText(fitText(ctx,d.service,barWidth*.58),barRight,y);
-    ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 30px "+CHART.mono;
-    ctx.fillText(fmtInt(d.count)+"  ·  "+fmtMoney(d.price)+" x  ·  "+fmtMoney(d.value)+" EGP  ·  "+fmtPct(d.value,t.value),barLeft,y);
-    ctx.fillStyle="#dceef7";roundRect(ctx,barLeft,y+18,barWidth,30,15);ctx.fill();
-    const fillW=Math.max(share*barWidth,d[state.init.metric]>0?18:0);
-    if(fillW>0){ctx.fillStyle=d.service===state.init.service?CHART.amber:CHART.accent;roundRect(ctx,barRight-fillW,y+18,fillW,30,15);ctx.fill();}
-    y+=rowH;
+  const drawPie=(cx,metric,total,title)=>{
+    ctx.direction="rtl";ctx.textAlign="center";ctx.fillStyle=CHART.ink;ctx.font="700 42px "+CHART.font;ctx.fillText(title,cx,top+64);
+    let angle=-Math.PI/2;const cy=top+430,r=330;
+    rows.forEach((d,i)=>{const share=total?d[metric]/total:0,sweep=share*Math.PI*2;
+      if(share>0){ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,angle+sweep);ctx.closePath();ctx.fillStyle=CHART_COLORS[i%CHART_COLORS.length];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.stroke();}
+      angle+=sweep;});
+  };
+  drawPie(470,"count",t.count,"العدد");drawPie(1330,"value",t.value,"القيمة");
+  let y=top+850;
+  rows.forEach((d,i)=>{
+    const col=i%2,x=col?width-90:width/2-40;
+    ctx.fillStyle=CHART_COLORS[i%CHART_COLORS.length];ctx.beginPath();ctx.arc(x,y-12,14,0,Math.PI*2);ctx.fill();
+    ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="600 27px "+CHART.font;
+    ctx.fillText(fitText(ctx,d.service,760),x-28,y);
+    ctx.direction="ltr";ctx.fillStyle=CHART.dim;ctx.font="500 24px "+CHART.mono;
+    ctx.fillText(fmtInt(d.count)+" ("+fmtPct(d.count,t.count)+") · "+fmtMoney(d.value)+" ("+fmtPct(d.value,t.value)+")",x-28,y+34);
+    if(col)y+=82;
   });
   chartFooter(ctx,width,height,INIT_CHART_FOOTER);return canvas;
 }
@@ -3830,8 +3838,6 @@ $("initYearSelect").addEventListener("change",(e)=>{
   renderInitiatives();updateDownloadButtons();
 });
 $("initMonthSelect").addEventListener("change",(e)=>{state.init.month=e.target.value;renderInitiatives();updateDownloadButtons();});
-$("initMetricValue").addEventListener("click",()=>{state.init.metric="value";renderInitBreakdown();});
-$("initMetricCount").addEventListener("click",()=>{state.init.metric="count";renderInitBreakdown();});
 document.querySelectorAll("[data-init-download]").forEach(btn=>btn.addEventListener("click",()=>handleInitDownload(btn.getAttribute("data-init-download"))));
 $("initFileInput").addEventListener("change",(e)=>handleInitFile(e.target.files&&e.target.files[0]));
 $("initConfirmAddBtn").addEventListener("click",confirmInitAdd);
