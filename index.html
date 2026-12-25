@@ -15,17 +15,17 @@
 <style>
 :root{
   color-scheme:light dark;
-  --bg:#eef4f4; --surface:#ffffff; --surface2:#f4f8f8; --ink:#10222b; --dim:#58707d;
-  --border:#d3e0e3; --accent:#0b5563; --accent2:#2e9db4; --accent-soft:#e0eef0;
-  --amber:#a96f0d; --amber-soft:#fdf3df; --danger:#b3261e; --danger-soft:#fdecea;
+  --bg:#eaf2f8; --surface:#ffffff; --surface2:#eef6fa; --ink:#06263f; --dim:#4d6b82;
+  --border:#b9d2e2; --accent:#064e73; --accent2:#0fb6c9; --accent-soft:#d9eef5;
+  --amber:#b8860b; --amber-soft:#fbf0d2; --danger:#b3261e; --danger-soft:#fdecea;
   --ok:#176b3a; --ok-soft:#e6f4ea; --on-accent:#fff; --shadow:0 10px 30px rgba(11,60,72,.08);
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#0b171c; --surface:#12242c; --surface2:#162d36; --ink:#edf6f7; --dim:#a9c0c8;
-    --border:#29444e; --accent:#57c3d6; --accent2:#2e9db4; --accent-soft:#173a44;
-    --amber:#f0b84a; --amber-soft:#3a2d12; --danger:#ff9b94; --danger-soft:#42201e;
-    --ok:#7ed6a2; --ok-soft:#173626; --on-accent:#06222a; --shadow:none;
+    --bg:#031827; --surface:#07263d; --surface2:#0a304d; --ink:#eef8fb; --dim:#a9c9dc;
+    --border:#174766; --accent:#25c7d9; --accent2:#0fb6c9; --accent-soft:#0a3a5c;
+    --amber:#d9a92c; --amber-soft:#3a2d12; --danger:#ff9b94; --danger-soft:#42201e;
+    --ok:#7ed6a2; --ok-soft:#173626; --on-accent:#031827; --shadow:none;
   }
 }
 *{box-sizing:border-box}
@@ -37,8 +37,8 @@ button{cursor:pointer}
 button:disabled{cursor:not-allowed;opacity:.55}
 :focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
 .wrap{width:min(1240px,100% - 28px);margin-inline:auto;padding:22px 0 56px}
-.hero{background:linear-gradient(135deg,var(--accent),#07333d);color:#fff;border-radius:24px;padding:28px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-@media (prefers-color-scheme:dark){.hero{background:linear-gradient(135deg,#124b59,#0a2b34);color:#fff}}
+.hero{background:linear-gradient(135deg,var(--accent),#041f38);color:#fff;border-radius:24px;padding:28px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+@media (prefers-color-scheme:dark){.hero{background:linear-gradient(135deg,#064e73,#041f38);color:#fff}}
 .hero:after{content:"";position:absolute;inset-inline-end:-70px;top:-90px;width:260px;height:260px;border:42px solid rgba(255,255,255,.08);border-radius:50%}
 .hero h1{margin:0 0 8px;font-size:clamp(1.75rem,4vw,2.7rem);line-height:1.25;position:relative;z-index:1}
 .hero p{margin:0;max-width:850px;color:#dceef1;position:relative;z-index:1}
@@ -46,7 +46,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .btn{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .btn:hover{border-color:var(--accent2)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.hero .btn.primary{background:#fff;border-color:#fff;color:#07333d}
+.hero .btn.primary{background:#fff;border-color:#fff;color:#041f38}
 .hero .btn.ghost{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.45);color:#fff}
 .btn.danger{background:var(--danger-soft);border-color:transparent;color:var(--danger);min-height:40px;padding:6px 12px}
 .btn.small{min-height:40px;padding:6px 12px;font-size:.92rem}
@@ -171,8 +171,9 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
 }
 @media print{.hero-actions,.downloads,.tabs,#add-section,#add-init-section,#add-payer-section,#add-revenue-section,.toast{display:none!important}body{background:#fff}.card,.hero{box-shadow:none}}
 .hero-title{display:flex;align-items:center;gap:18px}.hero-logo{width:132px;height:92px;object-fit:cover;border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.28);flex:0 0 auto}@media(max-width:640px){.hero-title{gap:12px}.hero-logo{width:92px;height:72px;border-radius:14px}}
-.hero{background-size:cover;background-position:center 28%}
-.hero-logo{display:none}.hero{min-height:340px;display:flex;flex-direction:column;justify-content:flex-end}
+.hero{background-size:cover;background-position:center top}
+.hero-logo{display:none}.hero{min-height:460px;display:flex;flex-direction:column;justify-content:flex-end;border:2px solid #c9a227}
+.pie-wrap{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:18px;align-items:center}.pie-svg{width:100%;height:auto;display:block}.pie-legend{display:grid;gap:10px}.pie-item{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid var(--border);padding-bottom:8px}.pie-name{font-weight:700}.pie-dot{width:14px;height:14px;border-radius:50%;display:inline-block;margin-inline-end:8px;vertical-align:-2px}.target-legend{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:8px;color:var(--dim);font-weight:700}@media(max-width:620px){.pie-wrap{grid-template-columns:1fr}.hero{min-height:520px}}
 </style>
 </head>
 <body>
@@ -187,12 +188,6 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
       <a class="btn ghost" href="#downloads" id="heroDownloads">التنزيلات</a>
     </div>
   </section>
-
-  <div class="statusbar" aria-live="polite">
-    <span><span class="dot" id="statusDot"></span><b id="statusText">جاري الاتصال بمصدر البيانات المركزي…</b></span>
-    <span class="muted" id="datasetSummary"></span>
-    <span class="muted" id="lastRefresh"></span>
-  </div>
   <div id="globalAlert" class="alert" hidden></div>
 
   <section id="loadingBox" class="card section loading">
@@ -677,6 +672,16 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
 
       <section class="card section">
         <div class="card-head">
+          <div><h2>المستهدف مقابل الفعلي لكل مجموعة</h2><p id="revTargetSubtitle"></p></div>
+          <button class="btn small" data-rev-download="targetPng" type="button">تنزيل PNG</button>
+        </div>
+        <div class="target-legend"><span><span class="swatch" style="background:#c9a227"></span>المستهدف</span><span><span class="swatch" style="background:#0fb6c9"></span>الفعلي</span></div>
+        <div id="revTargetChart"></div>
+        <div id="revTargetTable" style="margin-top:18px"></div>
+      </section>
+
+      <section class="card section">
+        <div class="card-head">
           <div><h2>كل الشهور حسب مجموعة الإيرادات</h2><p>قيمة كل مجموعة وإجمالي الشهر، بتقسيمة يوليو الموحدة.</p></div>
         </div>
         <div id="revMonthsTable"></div>
@@ -754,6 +759,7 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
 <script>
 "use strict";
 const API_URL = "https://script.google.com/macros/s/AKfycbyp0UMcx2x-PU6TI3UekuDKQTbaybh2dzMYgtP0I3Xhh49RRDxYpWeMr6Vy1JPGBp2Kmw/exec";
+const CHART_COLORS=["#064e73","#0fb6c9","#c9a227","#0a9b8e","#1677a8","#25c7d9","#8a6d1f","#0a304d"];
 const MONTH_NAMES = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const state = {
   claims: [], batches: [], hospital: "مستشفى شرم الشيخ الدولي", month: "2026-01",
@@ -779,7 +785,7 @@ function monthShort(ym){ return String(ym||"").slice(2); }
 function normalizeAr(s){ return String(s||"").replace(/[ً-ٰٟـ]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[_-]+/g," ").replace(/\s+/g," ").trim().toLowerCase(); }
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast._timer); toast._timer=setTimeout(()=>{t.hidden=true;},5200); }
 function showAlert(msg,type){ const a=$("globalAlert"); a.textContent=msg; a.className="alert "+(type||""); a.hidden=!msg; }
-function setStatus(text,kind){ $("statusText").textContent=text; $("statusDot").className="dot "+(kind||""); }
+function setStatus(text,kind){ const t=$("statusText"),d=$("statusDot"); if(t)t.textContent=text; if(d)d.className="dot "+(kind||""); }
 function aggregate(rows,keyFn){ const m=new Map(); rows.forEach(r=>{ const k=keyFn(r); const cur=m.get(k)||{count:0,value:0,contribution:0,rows:0}; cur.count+=r.count; cur.value+=r.value; cur.contribution+=r.contribution; cur.rows++; m.set(k,cur); }); return m; }
 function totalsOf(rows){ return rows.reduce((a,r)=>({count:a.count+r.count,value:a.value+r.value,contribution:a.contribution+r.contribution,rows:a.rows+1}),{count:0,value:0,contribution:0,rows:0}); }
 function uniqueSorted(values){ return [...new Set(values.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),"ar")); }
@@ -922,7 +928,7 @@ async function refreshData(options){
     renderAll();
     $("loadingBox").hidden=true; $("app").hidden=false; showAlert("");
     setStatus("متصل بالمصدر المركزي المشترك","ok");
-    $("lastRefresh").textContent="آخر تحديث: "+formatDateTime(data.server_time||new Date().toISOString());
+    if($("lastRefresh"))$("lastRefresh").textContent="آخر تحديث: "+formatDateTime(data.server_time||new Date().toISOString());
     if(options.message) toast(options.message);
     return data;
   }catch(err){
@@ -948,7 +954,7 @@ function trendData(){
   const byMonth=aggregate(state.claims.filter(r=>r.hospital===state.hospital),r=>r.claim_month);
   return months.map(m=>({month:m,label:monthShort(m),count:(byMonth.get(m)||{}).count||0,value:(byMonth.get(m)||{}).value||0}));
 }
-function renderAll(){ renderDatasetSummary(); renderFilters(); renderSelection(); renderPayerPanel(); renderDept(); renderTrend(); renderFacilities(); renderSourceRows(); renderBatches(); renderPayerBatches(); renderInitiatives(); renderRevenue(); updateDownloadButtons(); }
+function renderAll(){ renderFilters(); renderSelection(); renderPayerPanel(); renderDept(); renderTrend(); renderFacilities(); renderSourceRows(); renderBatches(); renderPayerBatches(); renderInitiatives(); renderRevenue(); updateDownloadButtons(); }
 function renderDatasetSummary(){
   const hospitals=new Set(state.claims.map(r=>r.hospital)); const months=[...new Set(state.claims.map(r=>r.claim_month))].sort();
   const t=totalsOf(state.claims);
@@ -998,10 +1004,17 @@ function renderDept(){
   $("metricCount").setAttribute("aria-pressed",String(state.metric==="count"));
   if(!rows.length){ $("deptChart").innerHTML='<p class="muted">لا توجد تقسيمة قسم لهذا الاختيار.</p>'; $("deptTable").innerHTML=""; return; }
   const metricTotal=state.metric==="value"?t.value:t.count;
-  $("deptChart").innerHTML=rows.map(d=>{
-    const share=metricTotal?d[state.metric]/metricTotal*100:0;
-    return '<div class="dept-row"><div class="dept-top"><span class="dept-name">'+esc(d.department)+'</span><span class="dept-num">'+fmtInt(d.count)+" · "+fmtMoney(d.value)+" EGP · "+fmtPct(d.value,t.value)+'</span></div><div class="bar" role="img" aria-label="'+esc(d.department)+": "+fmtPct(d[state.metric],metricTotal)+'"><span style="width:'+Math.max(share,d[state.metric]>0?1.5:0)+'%"></span></div></div>';
+  let angle=-90; const cx=200,cy=200,r=178;
+  const slices=rows.map((d,i)=>{
+    const share=metricTotal?d[state.metric]/metricTotal:0, sweep=share*360, a0=angle, a1=angle+sweep; angle=a1;
+    const color=CHART_COLORS[i%CHART_COLORS.length];
+    if(share<=0)return "";
+    if(share>=0.9999)return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+color+'"><title>'+esc(d.department)+": "+fmtPct(d[state.metric],metricTotal)+'</title></circle>';
+    const x0=cx+r*Math.cos(a0*Math.PI/180),y0=cy+r*Math.sin(a0*Math.PI/180),x1=cx+r*Math.cos(a1*Math.PI/180),y1=cy+r*Math.sin(a1*Math.PI/180);
+    return '<path d="M '+cx+' '+cy+' L '+x0.toFixed(2)+' '+y0.toFixed(2)+' A '+r+' '+r+' 0 '+(sweep>180?1:0)+' 1 '+x1.toFixed(2)+' '+y1.toFixed(2)+' Z" fill="'+color+'" stroke="var(--surface)" stroke-width="3"><title>'+esc(d.department)+": "+fmtPct(d[state.metric],metricTotal)+'</title></path>';
   }).join("");
+  const legend=rows.map((d,i)=>'<div class="pie-item"><span class="pie-name"><span class="pie-dot" style="background:'+CHART_COLORS[i%CHART_COLORS.length]+'"></span>'+esc(d.department)+'</span><span class="dept-num">'+fmtInt(d.count)+" · "+fmtMoney(d.value)+" EGP · "+fmtPct(d[state.metric],metricTotal)+'</span></div>').join("");
+  $("deptChart").innerHTML='<div class="pie-wrap"><svg class="pie-svg" viewBox="0 0 400 400" role="img" aria-label="Pie chart تقسيمة القسم / نوع المطالبة">'+slices+'</svg><div class="pie-legend">'+legend+'</div></div>';
   $("deptTable").innerHTML='<table><thead><tr><th>القسم / نوع المطالبة</th><th class="num">العدد</th><th class="num">القيمة المحصلة</th><th class="num">نسبة القيمة</th><th class="num">نسبة العدد</th></tr></thead><tbody>'+
     rows.map(d=>"<tr><td>"+esc(d.department)+'</td><td class="num">'+fmtInt(d.count)+'</td><td class="num">'+fmtMoney(d.value)+'</td><td class="num">'+fmtPct(d.value,t.value)+'</td><td class="num">'+fmtPct(d.count,t.count)+"</td></tr>").join("")+
     '<tr><td><b>الإجمالي</b></td><td class="num"><b>'+fmtInt(t.count)+'</b></td><td class="num"><b>'+fmtMoney(t.value)+'</b></td><td class="num"><b>'+fmtPct(t.value,t.value)+'</b></td><td class="num"><b>'+fmtPct(t.count,t.count)+"</b></td></tr></tbody></table>";
@@ -1647,7 +1660,7 @@ function buildTextSummary(){
   ];
   return {filename:exportBase()+"-ملخص.txt",blob:new Blob(["﻿"+lines.join("\r\n")],{type:"text/plain;charset=utf-8"})};
 }
-const CHART={accent:"#0b5563",accent2:"#2e9db4",amber:"#b97a14",ink:"#10222b",dim:"#5b7180",grid:"#d7e2e5",
+const CHART={accent:"#064e73",accent2:"#0fb6c9",amber:"#c9a227",ink:"#06263f",dim:"#4d6b82",grid:"#c7dcea",
   font:'"IBM Plex Sans Arabic",system-ui,sans-serif',mono:'"IBM Plex Mono",ui-monospace,monospace'};
 function makeCanvas(width,height){
   const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
@@ -1687,7 +1700,7 @@ async function drawDeptChart(){
     ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="600 36px "+CHART.font;ctx.fillText(d.department,barRight,y);
     ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 32px "+CHART.mono;
     ctx.fillText(fmtInt(d.count)+"  ·  "+fmtMoney(d.value)+" EGP  ·  "+fmtPct(d.value,t.value),barLeft,y);
-    ctx.fillStyle="#e0eef0";roundRect(ctx,barLeft,y+18,barWidth,30,15);ctx.fill();
+    ctx.fillStyle="#d9eef5";roundRect(ctx,barLeft,y+18,barWidth,30,15);ctx.fill();
     const fillW=Math.max(share*barWidth,d[state.metric]>0?18:0);
     if(fillW>0){ctx.fillStyle=CHART.accent;roundRect(ctx,barRight-fillW,y+18,fillW,30,15);ctx.fill();}
     y+=rowH;
@@ -1735,13 +1748,13 @@ async function drawSummaryPage(){
     ["متوسط قيمة المطالبة",fmtMoney(t.count?t.value/t.count:0),"جنيه للمطالبة"],["نسبة المنشأة من قيمة الشهر",fmtPct(t.value,mt.value),"من كل المنشآت"]];
   const gap=28,boxW=(width-144-gap*3)/4,boxY=top+36,boxH=210;
   kpis.forEach((k,i)=>{const x=width-72-boxW-i*(boxW+gap),primary=i<2;
-    ctx.fillStyle=primary?CHART.accent:"#f4f8f8";roundRect(ctx,x,boxY,boxW,boxH,24);ctx.fill();
+    ctx.fillStyle=primary?CHART.accent:"#eef6fa";roundRect(ctx,x,boxY,boxW,boxH,24);ctx.fill();
     if(!primary){ctx.strokeStyle=CHART.grid;ctx.lineWidth=2;roundRect(ctx,x,boxY,boxW,boxH,24);ctx.stroke();}
     ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=primary?"#fff":CHART.dim;ctx.font="600 30px "+CHART.font;
     ctx.fillText(k[0],x+boxW-28,boxY+58);
     ctx.direction="ltr";ctx.fillStyle=primary?"#fff":CHART.ink;ctx.font="700 "+(k[1].length>12?44:56)+"px "+CHART.mono;
     ctx.fillText(k[1],x+boxW-28,boxY+138);
-    ctx.direction="rtl";ctx.fillStyle=primary?"#d7ecef":CHART.dim;ctx.font="400 28px "+CHART.font;
+    ctx.direction="rtl";ctx.fillStyle=primary?"#d9eef5":CHART.dim;ctx.font="400 28px "+CHART.font;
     ctx.fillText(k[2],x+boxW-28,boxY+182);
   });
   ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="700 40px "+CHART.font;
@@ -1751,7 +1764,7 @@ async function drawSummaryPage(){
     ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="600 34px "+CHART.font;ctx.fillText(d.department,barRight,y);
     ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 30px "+CHART.mono;
     ctx.fillText(fmtInt(d.count)+"  ·  "+fmtMoney(d.value)+" EGP  ·  "+fmtPct(d.value,t.value),barLeft,y);
-    ctx.fillStyle="#e0eef0";roundRect(ctx,barLeft,y+16,barWidth,26,13);ctx.fill();
+    ctx.fillStyle="#d9eef5";roundRect(ctx,barLeft,y+16,barWidth,26,13);ctx.fill();
     const fillW=Math.max(share*barWidth,d.value>0?16:0);
     if(fillW>0){ctx.fillStyle=CHART.accent;roundRect(ctx,barRight-fillW,y+16,fillW,26,13);ctx.fill();}
     y+=rowH;
@@ -2229,7 +2242,7 @@ async function drawPayerChart(){
     ctx.fillText(fitText(ctx,d.payer,barWidth*.55),barRight,y);
     ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 32px "+CHART.mono;
     ctx.fillText(fmtInt(d.count)+"  ·  "+fmtMoney(d.value)+" EGP  ·  "+fmtPct(d.value,grand.value),barLeft,y);
-    ctx.fillStyle="#e0eef0";roundRect(ctx,barLeft,y+18,barWidth,30,15);ctx.fill();
+    ctx.fillStyle="#d9eef5";roundRect(ctx,barLeft,y+18,barWidth,30,15);ctx.fill();
     const fillW=Math.min(barWidth,Math.max(share*barWidth,d[metric]>0?18:0));
     if(fillW>0){ctx.fillStyle=PAYER_WAITING_LABELS.includes(d.payer)?CHART.amber:CHART.accent;roundRect(ctx,barRight-fillW,y+18,fillW,30,15);ctx.fill();}
     y+=rowH;
@@ -2803,7 +2816,7 @@ async function drawInitBreakdownChart(){
     ctx.fillText(fitText(ctx,d.service,barWidth*.58),barRight,y);
     ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 30px "+CHART.mono;
     ctx.fillText(fmtInt(d.count)+"  ·  "+fmtMoney(d.price)+" x  ·  "+fmtMoney(d.value)+" EGP  ·  "+fmtPct(d.value,t.value),barLeft,y);
-    ctx.fillStyle="#e0eef0";roundRect(ctx,barLeft,y+18,barWidth,30,15);ctx.fill();
+    ctx.fillStyle="#d9eef5";roundRect(ctx,barLeft,y+18,barWidth,30,15);ctx.fill();
     const fillW=Math.max(share*barWidth,d[state.init.metric]>0?18:0);
     if(fillW>0){ctx.fillStyle=d.service===state.init.service?CHART.amber:CHART.accent;roundRect(ctx,barRight-fillW,y+18,fillW,30,15);ctx.fill();}
     y+=rowH;
@@ -2854,13 +2867,13 @@ async function drawInitSummaryPage(){
     ["إجمالي عدد الشهر",fmtInt(monthTotal.count),monthLabel(state.init.month)],["إجمالي قيمة الشهر",fmtMoney(monthTotal.value),"جنيه"]];
   const gap=28,boxW=(width-144-gap*3)/4,boxY=top+36,boxH=210;
   kpis.forEach((k,i)=>{const x=width-72-boxW-i*(boxW+gap),primary=i<2;
-    ctx.fillStyle=primary?CHART.accent:"#f4f8f8";roundRect(ctx,x,boxY,boxW,boxH,24);ctx.fill();
+    ctx.fillStyle=primary?CHART.accent:"#eef6fa";roundRect(ctx,x,boxY,boxW,boxH,24);ctx.fill();
     if(!primary){ctx.strokeStyle=CHART.grid;ctx.lineWidth=2;roundRect(ctx,x,boxY,boxW,boxH,24);ctx.stroke();}
     ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=primary?"#fff":CHART.dim;ctx.font="600 30px "+CHART.font;
     ctx.fillText(k[0],x+boxW-28,boxY+58);
     ctx.direction="ltr";ctx.fillStyle=primary?"#fff":CHART.ink;ctx.font="700 "+(k[1].length>12?44:56)+"px "+CHART.mono;
     ctx.fillText(k[1],x+boxW-28,boxY+138);
-    ctx.direction="rtl";ctx.fillStyle=primary?"#d7ecef":CHART.dim;ctx.font="400 28px "+CHART.font;
+    ctx.direction="rtl";ctx.fillStyle=primary?"#d9eef5":CHART.dim;ctx.font="400 28px "+CHART.font;
     ctx.fillText(k[2],x+boxW-28,boxY+182);
   });
   ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="700 40px "+CHART.font;
@@ -2871,7 +2884,7 @@ async function drawInitSummaryPage(){
     ctx.fillText(fitText(ctx,d.service,barWidth*.58),barRight,y);
     ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 29px "+CHART.mono;
     ctx.fillText(fmtInt(d.count)+"  ·  "+fmtMoney(d.price)+" x  ·  "+fmtMoney(d.value)+" EGP  ·  "+fmtPct(d.value,monthTotal.value),barLeft,y);
-    ctx.fillStyle="#e0eef0";roundRect(ctx,barLeft,y+16,barWidth,26,13);ctx.fill();
+    ctx.fillStyle="#d9eef5";roundRect(ctx,barLeft,y+16,barWidth,26,13);ctx.fill();
     const fillW=Math.max(share*barWidth,d.value>0?16:0);
     if(fillW>0){ctx.fillStyle=d.service===state.init.service?CHART.amber:CHART.accent;roundRect(ctx,barRight-fillW,y+16,fillW,26,13);ctx.fill();}
     y+=rowH;
@@ -2905,19 +2918,19 @@ async function handleInitDownload(kind){
 
 /* ---------------- Monthly financial revenue (الإيرادات المالية الشهرية - الفعلي) ---------------- */
 const REV_DEFS=[
-  {group:"التأمين الصحي الشامل",color:"#0b5563",categories:[
+  {group:"التأمين الصحي الشامل",color:"#064e73",categories:[
     "مطالبات تأمين صحي شامل - ورقية","مطالبات تأمين صحي شامل - الكترونية",
     "مطالبات Capitation ( ملفات المشتركين )","ايرادات المساهمات"]},
-  {group:"ايرادات خدمات طبية أخرى",color:"#2e9db4",categories:[
+  {group:"ايرادات خدمات طبية أخرى",color:"#0fb6c9",categories:[
     "مطالبات نفقة الدولة","مطالبات التأمين الصحي الحالي",
     "مطالبات قوائم الانتظار ( نفقة - وتامين )","مطالبات الخدمات الوقائية"]},
-  {group:"التعاقدات & النقدي",color:"#b97a14",categories:[
+  {group:"التعاقدات & النقدي",color:"#c9a227",categories:[
     "ايرادات اللجان الطبية","مطالبت تعاقدات الشركات","ايرادات العلاج النقدى"]},
-  {group:"السياحة العلاجية",color:"#7a4fa3",categories:["مطالبات وايرادات السياحة العلاجية"]},
-  {group:"الايرادات الغير طبية",color:"#3f7d4e",categories:[
+  {group:"السياحة العلاجية",color:"#1677a8",categories:["مطالبات وايرادات السياحة العلاجية"]},
+  {group:"الايرادات الغير طبية",color:"#0a9b8e",categories:[
     "ايرادات زيارات المرضى","ايرادات مرافقين المرضى","ايرادات انتظار السيارات","ايرادات مدرسة التمريض"]},
-  {group:"التدريب & التبرعات",color:"#a34a5e",categories:["ايرادات التدريب"]},
-  {group:"إجمالي الإيرادات",color:"#10222b",categories:["اجمالي الإيرادات"],grand:true}
+  {group:"التدريب & التبرعات",color:"#d9a92c",categories:["ايرادات التدريب"]},
+  {group:"إجمالي الإيرادات",color:"#06263f",categories:["اجمالي الإيرادات"],grand:true}
 ];
 const REV_FOOTER="الإيرادات المالية الشهرية (الفعلي) — جنوب سيناء · إجمالي الشهر على مستوى المحافظة بتقسيمة يوليو 2026 الموحدة · الإجمالي مجموع كل أعمدة الإيرادات شامل التدريب";
 function revCategoryKey(s){ return normalizeAr(s).replace(/[()&\-–—]/g," ").replace(/\s+/g," ").trim(); }
@@ -2933,7 +2946,7 @@ function ensureRevenueSelection(){
   if(!months.includes(state.rev.month))state.rev.month=months[months.length-1]||"";
 }
 function revMonthData(month){
-  const rows=state.revenue.filter(r=>r.month===month);
+  const rows=state.revenue.filter(r=>r.month===month&&r.group_order<=7);
   const byCat=new Map(); let grand=null;
   rows.forEach(r=>{
     const def=REV_CATEGORY_LOOKUP.get(revCategoryKey(r.category));
@@ -2965,7 +2978,7 @@ function renderRevenue(){
     alertBox.hidden=false;
     alertBox.innerHTML="<b>لا توجد بيانات إيرادات مالية في المصدر المركزي بعد.</b> أضف أول شيت إيرادات من قسم الإضافة بالأسفل.";
   }else alertBox.hidden=true;
-  renderRevFilters(); renderRevSelection(); renderRevMerged(); renderRevGroupChart(); renderRevTrend(); renderRevMonthsTable(); renderRevBatches();
+  renderRevFilters(); renderRevSelection(); renderRevMerged(); renderRevGroupChart(); renderRevTarget(); renderRevTrend(); renderRevMonthsTable(); renderRevBatches();
   if(state.rev.preview)updateRevConfirmState();
 }
 function renderRevFilters(){
@@ -3013,7 +3026,7 @@ function renderRevMerged(){
     head1+='<th colspan="'+g.categories.length+'" class="rev-group-head" style="background:'+g.color+'">'+esc(g.group)+
       '<span class="rev-group-total">'+fmtMoney(g.value)+' جنيه · '+fmtPct(g.value,d.total)+'</span></th>';
   });
-  head1+='<th class="rev-group-head rev-grand-head" style="background:#10222b">إجمالي الإيرادات<span class="rev-group-total">'+fmtMoney(d.total)+' جنيه · 100%</span></th></tr>';
+  head1+='<th class="rev-group-head rev-grand-head" style="background:#06263f">إجمالي الإيرادات<span class="rev-group-total">'+fmtMoney(d.total)+' جنيه · 100%</span></th></tr>';
   let head2="<tr>";
   d.groups.forEach(g=>g.categories.forEach(c=>{ head2+='<th class="rev-cat-head">'+esc(c.category)+"</th>"; }));
   head2+='<th class="rev-cat-head">اجمالي الإيرادات</th></tr>';
@@ -3042,6 +3055,49 @@ function renderRevGroupChart(){
     const share=g.value/max*100;
     return '<div class="dept-row"><div class="dept-top"><span class="dept-name">'+esc(g.group)+'</span><span class="dept-num">'+fmtMoney(g.value)+" EGP · "+fmtPct(g.value,d.total)+'</span></div><div class="bar" role="img" aria-label="'+esc(g.group)+": "+fmtPct(g.value,d.total)+'"><span style="width:'+Math.max(share,g.value>0?1.5:0)+'%;background:'+g.color+'"></span></div></div>';
   }).join("");
+}
+
+function revTargetData(month){
+  const targets=state.revenue.filter(r=>r.month===month&&r.group_order===8);
+  const actuals=new Map(state.revenue.filter(r=>r.month===month&&r.group_order===9).map(r=>[r.category,r.value]));
+  return targets.sort((a,b)=>a.category_order-b.category_order).map(r=>({group:r.category,target:r.value,actual:actuals.get(r.category)||0}));
+}
+function renderRevTarget(){
+  const month=state.rev.month, data=month?revTargetData(month):[];
+  if($("revTargetSubtitle"))$("revTargetSubtitle").textContent=month?(monthLabel(month)+" ("+month+") · مقارنة مستهدف كل مجموعة بما تحقق فعلياً ونسبة التحقيق"):"";
+  if(!data.length){ if($("revTargetChart"))$("revTargetChart").innerHTML='<p class="muted">لا توجد بيانات مستهدف لهذا الشهر في المصدر المركزي بعد.</p>'; if($("revTargetTable"))$("revTargetTable").innerHTML=""; return; }
+  const w=1100,h=560,left=120,right=40,top=46,bottom=120,pw=w-left-right,ph=h-top-bottom;
+  const maxV=Math.max(1,...data.flatMap(d=>[d.target,d.actual])), slot=pw/data.length, barW=Math.min(54,slot*.32);
+  let svg='<svg class="trend-svg" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="المستهدف مقابل الفعلي لكل مجموعة إيرادات">';
+  for(let i=0;i<=4;i++){const y=top+ph-(ph*i/4);svg+='<line x1="'+left+'" y1="'+y+'" x2="'+(w-right)+'" y2="'+y+'" stroke="var(--border)"/><text x="'+(left-10)+'" y="'+(y+5)+'" text-anchor="end" fill="var(--dim)" font-size="18" font-family="IBM Plex Mono">'+compact(maxV*i/4)+'</text>';}
+  data.forEach((d,i)=>{
+    const cx=left+slot*i+slot/2, th=d.target/maxV*ph, ah=d.actual/maxV*ph;
+    svg+='<rect x="'+(cx-barW-3)+'" y="'+(top+ph-th)+'" width="'+barW+'" height="'+th+'" rx="6" fill="#c9a227"><title>'+esc(d.group)+' — المستهدف: '+fmtMoney(d.target)+' جنيه</title></rect>';
+    svg+='<rect x="'+(cx+3)+'" y="'+(top+ph-ah)+'" width="'+barW+'" height="'+ah+'" rx="6" fill="#0fb6c9"><title>'+esc(d.group)+' — الفعلي: '+fmtMoney(d.actual)+' جنيه</title></rect>';
+    const pct=d.target?d.actual/d.target*100:0;
+    svg+='<text x="'+cx+'" y="'+(top+ph-Math.max(th,ah)-12)+'" text-anchor="middle" fill="var(--ink)" font-size="19" font-weight="700" font-family="IBM Plex Mono">'+pct.toFixed(1)+'%</text>';
+    svg+='<text x="'+cx+'" y="'+(h-72)+'" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="700">'+esc(d.group)+'</text>';
+  });
+  svg+='</svg>';
+  $("revTargetChart").innerHTML=svg;
+  $("revTargetTable").innerHTML='<div class="rev-scroll" tabindex="0"><table class="rev-detail"><thead><tr><th>المجموعة</th><th class="num">المستهدف (جنيه)</th><th class="num">الفعلي (جنيه)</th><th class="num">نسبة التحقيق</th><th class="num">الفرق عن المستهدف</th></tr></thead><tbody>'+
+    data.map(d=>'<tr><td>'+esc(d.group)+'</td><td class="num">'+fmtMoney(d.target)+'</td><td class="num">'+fmtMoney(d.actual)+'</td><td class="num">'+(d.target?(d.actual/d.target*100).toFixed(2)+'%':'—')+'</td><td class="num">'+fmtMoney(d.actual-d.target)+'</td></tr>').join("")+'</tbody></table></div>';
+}
+async function drawRevTargetChart(month){
+  await document.fonts.ready;
+  const data=revTargetData(month), width=1800,height=1050,made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
+  const top=chartHeader(ctx,width,"المستهدف مقابل الفعلي لكل مجموعة — "+monthLabel(month),"جنوب سيناء · "+month+" · نسبة التحقيق فوق كل مجموعة");
+  const left=150,right=70,chartTop=top+90,chartBottom=height-150,pw=width-left-right,ph=chartBottom-chartTop;
+  const maxV=Math.max(1,...data.flatMap(d=>[d.target,d.actual])),slot=pw/Math.max(1,data.length),barW=Math.min(90,slot*.3);
+  ctx.font="700 28px "+CHART.font;ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle="#8a6d1f";ctx.fillText("المستهدف",width-90,top+48);ctx.fillStyle="#078da0";ctx.fillText("الفعلي",width-300,top+48);
+  for(let i=0;i<=4;i++){const y=chartBottom-ph*i/4;ctx.strokeStyle=CHART.grid;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();ctx.direction="ltr";ctx.textAlign="right";ctx.fillStyle=CHART.dim;ctx.font="500 24px "+CHART.mono;ctx.fillText(compact(maxV*i/4),left-12,y+8);}
+  data.forEach((d,i)=>{const cx=left+slot*i+slot/2,th=d.target/maxV*ph,ah=d.actual/maxV*ph;
+    ctx.fillStyle="#c9a227";roundRect(ctx,cx-barW-4,chartBottom-th,barW,th,8);ctx.fill();
+    ctx.fillStyle="#0fb6c9";roundRect(ctx,cx+4,chartBottom-ah,barW,ah,8);ctx.fill();
+    ctx.direction="ltr";ctx.textAlign="center";ctx.fillStyle=CHART.ink;ctx.font="700 28px "+CHART.mono;ctx.fillText((d.target?d.actual/d.target*100:0).toFixed(1)+"%",cx,chartBottom-Math.max(th,ah)-16);
+    ctx.direction="rtl";ctx.fillStyle=CHART.ink;ctx.font="700 25px "+CHART.font;ctx.fillText(fitText(ctx,d.group,slot-18),cx,height-82);
+  });
+  chartFooter(ctx,width,height,REV_FOOTER);return canvas;
 }
 function renderRevTrend(){
   const months=revMonthsList();
@@ -3154,7 +3210,15 @@ function analyzeRevenueSheets(sheets,fileName,fallbackMonth){
           value:value===null?0:value,source_file:fileName,source_sheet:sheetName});
       });
     });
-    const total=monthRows.reduce((a,r)=>a+r.value,0);
+    const targetNames={"التأمين الصحي الشامل & خدمات طبية جهات أخرى":1,"التعاقدات & النقدي":2,"السياحة العلاجية":3,"الايرادات الغير طبية":4,"التدريب":5};
+    rows.forEach(row=>{
+      const name=cellText((row||[])[2]).replace(/\s+/g," ").trim();
+      if(targetNames[name]&&parseNumber((row||[])[3])!==null&&parseNumber((row||[])[4])!==null){
+        monthRows.push({month,group_order:8,group:"المستهدف",category_order:targetNames[name],category:name,value:parseNumber(row[3]),source_file:fileName,source_sheet:sheetName});
+        monthRows.push({month,group_order:9,group:"الفعلي مقابل المستهدف",category_order:targetNames[name],category:name,value:parseNumber(row[4]),source_file:fileName,source_sheet:sheetName});
+      }
+    });
+    const total=monthRows.filter(r=>r.group_order<=6).reduce((a,r)=>a+r.value,0);
     monthRows.push({month,group_order:7,group:"إجمالي الإيرادات",category_order:1,category:"اجمالي الإيرادات",
       value:total,source_file:fileName,source_sheet:sheetName});
     if(total===0){ skipped.push({sheet:sheetName,reason:"شهر "+monthLabel(month)+" إجماليه صفر — تم تجاهله"}); return; }
@@ -3359,7 +3423,7 @@ async function drawRevGroupChart(month){
     ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="600 38px "+CHART.font;ctx.fillText(g.group,barRight,y);
     ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 33px "+CHART.mono;
     ctx.fillText(fmtMoney(g.value)+" EGP  ·  "+fmtPct(g.value,d.total),barLeft,y);
-    ctx.fillStyle="#e0eef0";roundRect(ctx,barLeft,y+20,barWidth,32,16);ctx.fill();
+    ctx.fillStyle="#d9eef5";roundRect(ctx,barLeft,y+20,barWidth,32,16);ctx.fill();
     const fillW=Math.max(g.value/max*barWidth,g.value>0?18:0);
     if(fillW>0){ctx.fillStyle=g.color;roundRect(ctx,barRight-fillW,y+20,fillW,32,16);ctx.fill();}
     y+=rowH;
@@ -3432,7 +3496,7 @@ async function drawRevSlideCanvas(month,withHeader){
     ctx.fillText(fitText(ctx,g.group,chartWidth),chartRight,y);
     ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 25px "+CHART.mono;
     ctx.fillText(fmtMoney(g.value)+" · "+fmtPct(g.value,d.total),chartRight-chartWidth,y);
-    ctx.fillStyle="#e0eef0";roundRect(ctx,chartRight-chartWidth,y+14,chartWidth,26,13);ctx.fill();
+    ctx.fillStyle="#d9eef5";roundRect(ctx,chartRight-chartWidth,y+14,chartWidth,26,13);ctx.fill();
     const fillW=Math.max(g.value/max*chartWidth,g.value>0?14:0);
     if(fillW>0){ctx.fillStyle=g.color;roundRect(ctx,chartRight-fillW,y+14,fillW,26,13);ctx.fill();}
     y+=104;
@@ -3443,7 +3507,7 @@ async function drawRevSlideCanvas(month,withHeader){
   drawRevTableBlock(ctx,d.groups.slice(0,half),d.total,chartRight-chartWidth-70,bodyTop+62,560);
   drawRevTableBlock(ctx,d.groups.slice(half),d.total,chartRight-chartWidth-70-590,bodyTop+62,560);
   const grandY=height-92;
-  ctx.fillStyle="#10222b";roundRect(ctx,64,grandY,width-128,56,12);ctx.fill();
+  ctx.fillStyle="#06263f";roundRect(ctx,64,grandY,width-128,56,12);ctx.fill();
   ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle="#fff";ctx.font="700 30px "+CHART.font;
   ctx.fillText("اجمالي الإيرادات — "+monthLabel(month),width-92,grandY+38);
   ctx.direction="ltr";ctx.textAlign="left";ctx.font="700 30px "+CHART.mono;
@@ -3466,13 +3530,13 @@ async function drawRevSummaryPage(month){
     ["عدد مجموعات الإيرادات",fmtInt(d.groups.length),"مجموعة · 17 عمود إيراد"]];
   const gap=28,boxW=(width-144-gap*3)/4,boxY=top+36,boxH=210;
   kpis.forEach((k,i)=>{const x=width-72-boxW-i*(boxW+gap),primary=i<2;
-    ctx.fillStyle=primary?CHART.accent:"#f4f8f8";roundRect(ctx,x,boxY,boxW,boxH,24);ctx.fill();
+    ctx.fillStyle=primary?CHART.accent:"#eef6fa";roundRect(ctx,x,boxY,boxW,boxH,24);ctx.fill();
     if(!primary){ctx.strokeStyle=CHART.grid;ctx.lineWidth=2;roundRect(ctx,x,boxY,boxW,boxH,24);ctx.stroke();}
     ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=primary?"#fff":CHART.dim;ctx.font="600 30px "+CHART.font;
     ctx.fillText(k[0],x+boxW-28,boxY+58);
     ctx.direction="ltr";ctx.fillStyle=primary?"#fff":CHART.ink;ctx.font="700 "+(k[1].length>14?36:48)+"px "+CHART.mono;
     ctx.fillText(k[1],x+boxW-28,boxY+138);
-    ctx.direction="rtl";ctx.fillStyle=primary?"#d7ecef":CHART.dim;ctx.font="400 27px "+CHART.font;
+    ctx.direction="rtl";ctx.fillStyle=primary?"#d9eef5":CHART.dim;ctx.font="400 27px "+CHART.font;
     ctx.fillText(fitText(ctx,k[2],boxW-56),x+boxW-28,boxY+182);
   });
   ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="700 40px "+CHART.font;
@@ -3483,7 +3547,7 @@ async function drawRevSummaryPage(month){
     ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="600 34px "+CHART.font;ctx.fillText(g.group,barRight,y);
     ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 30px "+CHART.mono;
     ctx.fillText(fmtMoney(g.value)+" EGP  ·  "+fmtPct(g.value,d.total),barLeft,y);
-    ctx.fillStyle="#e0eef0";roundRect(ctx,barLeft,y+16,barWidth,26,13);ctx.fill();
+    ctx.fillStyle="#d9eef5";roundRect(ctx,barLeft,y+16,barWidth,26,13);ctx.fill();
     const fillW=Math.max(g.value/max*barWidth,g.value>0?16:0);
     if(fillW>0){ctx.fillStyle=g.color;roundRect(ctx,barRight-fillW,y+16,fillW,26,13);ctx.fill();}
     y+=rowH;
@@ -3623,7 +3687,7 @@ async function revTrendSlide(){
 async function handleRevDownload(kind){
   if(state.busy)return;
   const month=state.rev.month;
-  const labels={xlsx:"Excel الشهر",csv:"CSV الشهر",pdf:"ملخص PDF",groupPng:"صورة Chart المجموعات",trendPng:"صورة Chart الاتجاه الشهري",slidePng:"صورة سلايد الشهر",pptx:"PowerPoint الشهر",pptxAll:"PowerPoint كل الشهور",allXlsx:"Excel كل الشهور"};
+  const labels={xlsx:"Excel الشهر",csv:"CSV الشهر",pdf:"ملخص PDF",groupPng:"صورة Chart المجموعات",trendPng:"صورة Chart الاتجاه الشهري",targetPng:"صورة Chart المستهدف مقابل الفعلي",slidePng:"صورة سلايد الشهر",pptx:"PowerPoint الشهر",pptxAll:"PowerPoint كل الشهور",allXlsx:"Excel كل الشهور"};
   $("revDownloadStatus").textContent="جاري تجهيز "+(labels[kind]||"الملف")+"…";
   try{
     let file;
@@ -3750,6 +3814,6 @@ $("payerConfirmAddBtn").addEventListener("click",confirmPayerAdd);
 $("payerClearPreviewBtn").addEventListener("click",clearPayerPreview);
 refreshData();
 </script>
-<script id="hero-background-logo">(function(){var img=document.querySelector('.hero-logo');var hero=document.querySelector('.hero');if(img&&hero){hero.style.backgroundImage='linear-gradient(rgba(3,35,48,.62),rgba(3,35,48,.72)),url("'+img.src+'")';}})();</script>
+<script id="hero-background-logo">(function(){var img=document.querySelector('.hero-logo');var hero=document.querySelector('.hero');if(img&&hero){hero.style.backgroundImage='linear-gradient(rgba(4,31,56,.08) 0%,rgba(4,31,56,.18) 42%,rgba(4,31,56,.82) 100%),url("'+img.src+'")';}})();</script>
 </body>
 </html>
