@@ -128,26 +128,34 @@ tr.selected{background:var(--accent-soft)}
 .init-table td.num,.init-table th.num{white-space:normal}
 .service-btn{border:0;background:none;padding:4px 0;font-weight:700;text-align:right;min-height:36px;color:var(--ink)}
 .service-btn:hover{color:var(--accent);text-decoration:underline}
+.payer-kpis{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.payer-kpis .kpi{padding:20px}
+.payer-table td.num,.payer-table th.num{white-space:normal}
+tr.subtotal-row{background:var(--surface2);font-weight:700}
+tr.grand-row{background:var(--accent-soft);font-weight:700}
+.payer-unavailable{border:1.5px dashed var(--border);border-radius:16px;padding:22px;text-align:center;background:var(--surface2)}
+.payer-unavailable b{font-size:1.08rem}
 @media(max-width:900px){
   .filters,.init-filters{grid-template-columns:1fr 1fr}.two,.add-grid{grid-template-columns:1fr}
   .source-grid{grid-template-columns:1fr}.preview-stats{grid-template-columns:1fr 1fr}
 }
 @media(max-width:620px){
   .wrap{width:calc(100% - 20px);padding-top:12px}.hero{padding:22px 18px;border-radius:20px}
-  .filters,.init-filters,.kpis,.notes{grid-template-columns:1fr}.card{padding:16px;border-radius:18px}
+  .filters,.init-filters,.kpis,.notes,.payer-kpis{grid-template-columns:1fr}.card{padding:16px;border-radius:18px}
+  .payer-table th,.payer-table td{font-size:.86rem;padding:8px 3px}
   .tabs{flex-direction:column}.init-table th,.init-table td{font-size:.86rem;padding:8px 3px}
   th,td{padding:9px 4px;font-size:.92rem}.dept-top{align-items:flex-start;flex-direction:column;gap:2px}
   .dept-num{white-space:normal}.meta{grid-template-columns:1fr}.batch{flex-direction:column}
   .hero-actions .btn{flex:1}.downloads .btn{flex:1 1 46%}
 }
-@media print{.hero-actions,.downloads,.tabs,#add-section,#add-init-section,.toast{display:none!important}body{background:#fff}.card,.hero{box-shadow:none}}
+@media print{.hero-actions,.downloads,.tabs,#add-section,#add-init-section,#add-payer-section,.toast{display:none!important}body{background:#fff}.card,.hero{box-shadow:none}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <section class="hero">
     <h1>مطالبات محافظة جنوب سيناء</h1>
-    <p>داشبورد مشترك مرتبط بمصدر بيانات مركزي واحد، بقسمين مستقلين: مطالبات المنشآت (التجميع بشهر المطالبة فقط، والقيمة المعروضة هي القيمة المحصلة وليست المساهمة)، والمبادرات وتنظيم الأسرة (مخرج شهري حسب نوع المبادرة/الخدمة). أي إضافة تظهر عند كل من يفتح اللينك، وكل مستخدم يقدر يفلتر وينزّل نتيجته والـcharts على جهازه.</p>
+    <p>داشبورد مشترك مرتبط بمصدر بيانات مركزي واحد، بقسمين مستقلين: مطالبات المنشآت (التجميع بشهر المطالبة فقط، والقيمة المعروضة هي القيمة المحصلة وليست المساهمة)، والمبادرات وتنظيم الأسرة (مخرج شهري حسب نوع المبادرة/الخدمة). وداخل مطالبات المنشآت، لما تختار مستشفى زي شرم الشيخ الدولي، هتظهر مع بياناتها تقسيمة المطالبات حسب جهة التحمل لنفس الشهر (حسب شهر الخدمة). أي إضافة تظهر عند كل من يفتح اللينك، وكل مستخدم يقدر يفلتر وينزّل نتيجته والـcharts على جهازه.</p>
     <div class="hero-actions">
       <a class="btn primary" href="#add-section" id="heroAddClaims">إضافة شيت مطابقة</a>
       <button class="btn ghost" id="heroInitBtn" type="button">المبادرات وتنظيم الأسرة</button>
@@ -161,7 +169,7 @@ tr.selected{background:var(--accent-soft)}
     <span class="muted" id="datasetSummary"></span>
     <span class="muted" id="lastRefresh"></span>
   </div>
-  <div class="alert warn"><b>تنبيه مشاركة:</b> أي شخص معاه اللينك يقدر يضيف شيت مطابقة أو شيت مبادرات أو يحذف دفعة مضافة، والإضافة أو الحذف هيظهر عند الكل. البيانات الأساسية لا يمكن حذفها.</div>
+  <div class="alert warn"><b>تنبيه مشاركة:</b> أي شخص معاه اللينك يقدر يضيف شيت مطابقة أو شيت مبادرات أو شيت Total Claims (جهة التحمل) أو يحذف دفعة مضافة، والإضافة أو الحذف هيظهر عند الكل. البيانات الأساسية لا يمكن حذفها.</div>
   <div id="globalAlert" class="alert" hidden></div>
 
   <section id="loadingBox" class="card section loading">
@@ -207,6 +215,29 @@ tr.selected{background:var(--accent-soft)}
         <div class="value" id="totalValue">—</div>
         <div class="unit">جنيه — وليست قيمة المساهمة</div>
       </article>
+    </section>
+
+    <section class="card section" id="payerPanel" aria-label="تقسيمة المطالبات حسب جهة التحمل">
+      <div class="card-head">
+        <div>
+          <h2>تقسيمة المطالبات حسب جهة التحمل</h2>
+          <p id="payerSubtitle"></p>
+        </div>
+        <div class="toggle" aria-label="مقياس رسم تقسيمة جهة التحمل">
+          <button id="payerMetricValue" type="button" aria-pressed="true">القيمة</button>
+          <button id="payerMetricCount" type="button" aria-pressed="false">العدد</button>
+        </div>
+      </div>
+      <div id="payerApiAlert" class="alert warn" hidden></div>
+      <div id="payerBody"></div>
+      <div class="downloads" style="margin-top:16px">
+        <button class="btn primary" data-payer-download="xlsx" type="button">تقسيمة جهة التحمل Excel</button>
+        <button class="btn" data-payer-download="csv" type="button">تقسيمة جهة التحمل CSV</button>
+        <button class="btn" data-payer-download="png" type="button">Chart التقسيمة PNG</button>
+        <button class="btn" data-payer-download="trendPng" type="button">Chart الاتجاه الشهري PNG</button>
+        <a class="btn" href="#add-payer-section">إضافة شيت Total Claims</a>
+      </div>
+      <p class="muted small" id="payerDownloadStatus" aria-live="polite"></p>
     </section>
 
     <section class="card section" id="downloads">
@@ -322,6 +353,61 @@ tr.selected{background:var(--accent-soft)}
         <button class="btn small" id="refreshBtn2" type="button">تحديث</button>
       </div>
       <div id="batchesList"></div>
+    </section>
+
+    <section class="card section" id="add-payer-section">
+      <div class="card-head">
+        <div>
+          <h2>إضافة شيت Total Claims (جهة التحمل) للبيانات المشتركة</h2>
+          <p>ارفع ملف Total Claims Submission بنفس الشكل (.xlsx) أو CSV، أو الصق جدول Sheet1. هتتقرأ Sheet1 بس، وتتحول الأعمدة العريضة لصفوف جهة تحمل، مع تجاهل صفوف الإجمالي والشهور الفاضية/الصفرية، ومعاينة وفحص مكرر قبل الإرسال. بعد التأكيد الإضافة هتسمع عند الكل وتظهر في Panel جهة التحمل مع اختيار المستشفى.</p>
+        </div>
+      </div>
+
+      <div class="grid add-grid">
+        <div class="file-box">
+          <label for="payerFileInput">رفع ملف Total Claims</label>
+          <input id="payerFileInput" type="file" accept=".xlsx,.csv,.tsv,.txt">
+          <p class="muted small">الشكل المتوقع: Sheet1 فيها المستشفى، الشهر (شهر الخدمة)، وبعده كل جهة تحمل في عمودين عدد/قيمة: تأمين شامل داخل/خارج المحافظة، خارجي إلكتروني، التأمين القديم، قوائم الانتظار، نفقة الدولة، التعاقدات الخاصة، منظمة الصحة العالمية، السياحة العلاجية، برايفت كاش، أخرى، والإجماليات. شيتات زي MedTourism_Calc هتتتجاهل. ملفات ‎.xls القديمة حوّلها إلى ‎.xlsx أو CSV أولاً.</p>
+        </div>
+        <div>
+          <label for="payerPasteInput">أو الصق جدول Sheet1 هنا</label>
+          <textarea id="payerPasteInput" placeholder="المستشفى&#9;الشهر&#9;تأمين شامل داخل المحافظة&#9;&#9;تأمين شامل خارج المحافظة"></textarea>
+          <button class="btn" id="payerAnalyzePasteBtn" type="button">معاينة البيانات الملصقة</button>
+        </div>
+      </div>
+
+      <div class="grid add-grid" style="margin-top:16px">
+        <div>
+          <label for="payerAddedBy">اسم اللي بيضيف (اختياري)</label>
+          <input id="payerAddedBy" type="text" maxlength="80" placeholder="مثال: أحمد — إدارة المطالبات">
+        </div>
+        <div>
+          <p class="muted small" id="payerDetectedHint">جهات التحمل المتاحة حالياً لسبع جهات: شرم الشيخ الدولي، رأس سدر، طابا، مجمع الفيروز، سانت كاترين، نويبع، والرعاية الأولية — من يناير حتى نوفمبر 2026 حسب شهر الخدمة.</p>
+        </div>
+      </div>
+
+      <div id="payerPreviewBox" hidden>
+        <div class="preview-stats">
+          <div class="stat"><span>صفوف جهة تحمل صالحة</span><b id="ppvValid">0</b></div>
+          <div class="stat"><span>مكررة ستُستبعد</span><b id="ppvDup">0</b></div>
+          <div class="stat"><span>مرفوضة</span><b id="ppvRejected">0</b></div>
+          <div class="stat"><span>صفوف إجمالي/فاضية تخطيناها</span><b id="ppvSkipped">0</b></div>
+        </div>
+        <div id="payerPreviewDetails"></div>
+        <div class="downloads" style="margin-top:16px">
+          <button class="btn primary" id="payerConfirmAddBtn" type="button">تأكيد الإضافة للكل</button>
+          <button class="btn" id="payerClearPreviewBtn" type="button">إلغاء المعاينة</button>
+        </div>
+        <p class="muted small" id="payerAddStatus" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="card section">
+      <div class="card-head">
+        <div><h2>سجل دفعات جهة التحمل</h2><p>كل دفعة Total Claims مضافة من اللينك تظهر هنا. حذف دفعة غير أساسية ينعكس عند الكل.</p></div>
+        <button class="btn small" id="refreshBtn4" type="button">تحديث</button>
+      </div>
+      <div id="payerBatchesList"></div>
     </section>
 
     <section class="section">
@@ -507,7 +593,9 @@ const state = {
   upload: null, preview: null, previewSource: null, pendingDelete: null,
   tab: "claims",
   initiatives: [], initiativeBatches: [], initiativesLoaded: false,
-  init: { month: "", service: "ALL", search: "", metric: "value", upload: null, preview: null, previewSource: null }
+  init: { month: "", service: "ALL", search: "", metric: "value", upload: null, preview: null, previewSource: null },
+  payerClaims: [], payerBatches: [], payerLoaded: false, payerMetric: "value",
+  payer: { upload: null, preview: null, previewSource: null }
 };
 const $ = (id) => document.getElementById(id);
 const intFmt = new Intl.NumberFormat("en-US",{maximumFractionDigits:0});
@@ -579,6 +667,17 @@ function normalizeInitiative(r){
     record_id:String(r.record_id||"")
   };
 }
+function normalizePayer(r){
+  return {
+    facility_key:String(r.facility_key||"").trim(), facility:String(r.facility||"").replace(/\s+/g," ").trim(),
+    service_month:normalizeClaimMonthValue(r.service_month), payer:String(r.payer||"").replace(/\s+/g," ").trim(),
+    payer_type:String(r.payer_type||"detail").trim().toLowerCase(),
+    count:Number(r.count)||0, value:Number(r.value)||0,
+    source_file:String(r.source_file||""), source_sheet:String(r.source_sheet||""),
+    batch_id:String(r.batch_id||""), added_by:String(r.added_by||""), added_at:r.added_at||"",
+    record_id:String(r.record_id||"")
+  };
+}
 function loadJsonp(action,timeoutMs){
   return new Promise((resolve,reject)=>{
     const cb="dashCb"+Date.now()+Math.floor(Math.random()*100000);
@@ -611,6 +710,17 @@ async function refreshData(options){
     }else{
       state.initiatives=[]; state.initiativeBatches=[]; state.initiativesLoaded=false;
     }
+    let payerData=data;
+    if(!Array.isArray(payerData.payer_claims)){
+      try{ const extra=await loadJsonp("payer",15000); if(Array.isArray(extra.payer_claims))payerData=extra; }catch(e){ /* payer API v3 may not be published yet */ }
+    }
+    if(Array.isArray(payerData.payer_claims)){
+      state.payerClaims=payerData.payer_claims.map(normalizePayer).filter(r=>/^\d{4}-\d{2}$/.test(r.service_month)&&r.facility_key&&r.payer);
+      state.payerBatches=Array.isArray(payerData.payer_batches)?payerData.payer_batches:[];
+      state.payerLoaded=true;
+    }else{
+      state.payerClaims=[]; state.payerBatches=[]; state.payerLoaded=false;
+    }
     state.loaded=true;
     ensureSelection(); ensureInitSelection();
     renderAll();
@@ -642,7 +752,7 @@ function trendData(){
   const byMonth=aggregate(state.claims.filter(r=>r.hospital===state.hospital),r=>r.claim_month);
   return months.map(m=>({month:m,label:monthShort(m),count:(byMonth.get(m)||{}).count||0,value:(byMonth.get(m)||{}).value||0}));
 }
-function renderAll(){ renderDatasetSummary(); renderFilters(); renderSelection(); renderDept(); renderTrend(); renderFacilities(); renderSourceRows(); renderBatches(); renderInitiatives(); updateDownloadButtons(); }
+function renderAll(){ renderDatasetSummary(); renderFilters(); renderSelection(); renderPayerPanel(); renderDept(); renderTrend(); renderFacilities(); renderSourceRows(); renderBatches(); renderPayerBatches(); renderInitiatives(); updateDownloadButtons(); }
 function renderDatasetSummary(){
   const hospitals=new Set(state.claims.map(r=>r.hospital)); const months=[...new Set(state.claims.map(r=>r.claim_month))].sort();
   const t=totalsOf(state.claims);
@@ -652,6 +762,12 @@ function renderDatasetSummary(){
     const it=state.initiatives.reduce((a,r)=>({count:a.count+r.count,value:a.value+r.value}),{count:0,value:0});
     text+=" · المبادرات: "+fmtInt(state.initiatives.length)+" صف · "+fmtInt(im.length)+" شهراً ("+(im[0]||"—")+" إلى "+(im[im.length-1]||"—")+") · "+fmtInt(it.count)+" / "+fmtMoney(it.value)+" جنيه";
   }else text+=" · المبادرات: لم تصل من المصدر المركزي بعد";
+  if(state.payerLoaded){
+    const pm=[...new Set(state.payerClaims.map(r=>r.service_month))].sort();
+    const pf=new Set(state.payerClaims.map(r=>r.facility_key));
+    const pg=state.payerClaims.filter(r=>r.payer_type==="grand").reduce((a,r)=>({count:a.count+r.count,value:a.value+r.value}),{count:0,value:0});
+    text+=" · جهة التحمل: "+fmtInt(state.payerClaims.length)+" صف · "+fmtInt(pf.size)+" جهات · شهور خدمة "+(pm[0]||"—")+" إلى "+(pm[pm.length-1]||"—")+" · "+fmtInt(pg.count)+" / "+fmtMoney(pg.value)+" جنيه";
+  }else text+=" · جهة التحمل: لم تصل من المصدر المركزي بعد";
   $("datasetSummary").textContent=text;
 }
 function renderFilters(){
@@ -756,6 +872,8 @@ function updateDownloadButtons(){
     const kind=btn.getAttribute("data-download");
     btn.disabled=state.busy||((kind==="xlsx"||kind==="csv"||kind==="pdf"||kind==="txt"||kind==="deptPng")&&!hasSelection);
   });
+  const hasPayer=typeof payerSelection==="function"&&!!payerSelection().grand;
+  document.querySelectorAll("[data-payer-download]").forEach(btn=>{ btn.disabled=state.busy||!state.payerLoaded||!hasPayer; });
   const hasInitMonth=typeof initMonthRows==="function"&&initMonthRows().length>0;
   document.querySelectorAll("[data-init-download]").forEach(btn=>{
     const kind=btn.getAttribute("data-init-download");
@@ -1211,12 +1329,12 @@ async function confirmAdd(){
 }
 function openDeleteModal(batchId,kind){
   kind=kind||"claims";
-  const list=kind==="initiatives"?state.initiativeBatches:state.batches;
+  const list=kind==="initiatives"?state.initiativeBatches:kind==="payer"?state.payerBatches:state.batches;
   const batch=list.find(b=>String(b.batch_id)===String(batchId));
-  if(!batch||batchId==="BASE")return;
+  if(!batch||batchId==="BASE"||String(batchId).startsWith("BASE"))return;
   state.pendingDelete={kind,batchId:String(batchId)};
-  const monthsText=displayClaimMonths(batch.months||batch.claim_months||batch.month);
-  $("modalText").textContent="هتحذف دفعة "+(kind==="initiatives"?"المبادرات ":"")+"«"+(batch.file_name||batchId)+"» ("+fmtInt(batch.rows)+" صف، "+(kind==="initiatives"?"شهر/شهور":"شهر/شهور مطالبة")+" "+monthsText+") من المصدر المركزي، والحذف هيظهر عند الكل. البيانات الأساسية مش هتتأثر.";
+  const monthsText=displayClaimMonths(batch.months||batch.service_months||batch.claim_months||batch.month);
+  $("modalText").textContent="هتحذف دفعة "+(kind==="initiatives"?"المبادرات ":kind==="payer"?"جهة التحمل ":"")+"«"+(batch.file_name||batchId)+"» ("+fmtInt(batch.rows)+" صف، "+(kind==="initiatives"?"شهر/شهور":kind==="payer"?"شهر/شهور خدمة":"شهر/شهور مطالبة")+" "+monthsText+") من المصدر المركزي، والحذف هيظهر عند الكل. البيانات الأساسية مش هتتأثر.";
   $("modalBackdrop").hidden=false;$("modalConfirm").focus();
 }
 function closeDeleteModal(){ state.pendingDelete=null;$("modalBackdrop").hidden=true; }
@@ -1226,8 +1344,12 @@ async function confirmDelete(){
   closeDeleteModal();state.busy=true;updateDownloadButtons();
   setStatus("جاري حذف الدفعة من المصدر المركزي…","");
   try{
-    await postToCentral({action:kind==="initiatives"?"deleteInitiativeBatch":"deleteBatch",batch_id:batchId});
+    await postToCentral({action:kind==="initiatives"?"deleteInitiativeBatch":kind==="payer"?"deletePayerBatch":"deleteBatch",batch_id:batchId});
     const verified=await pollVerify(()=>{
+      if(kind==="payer"){
+        const batch=state.payerBatches.find(b=>String(b.batch_id)===String(batchId));
+        return !state.payerClaims.some(r=>r.batch_id===String(batchId))&&(!batch||String(batch.status||"")==="deleted");
+      }
       if(kind==="initiatives"){
         const batch=state.initiativeBatches.find(b=>String(b.batch_id)===String(batchId));
         return !state.initiatives.some(r=>r.batch_id===String(batchId))&&(!batch||String(batch.status||"")==="deleted");
@@ -1475,6 +1597,480 @@ async function handleDownload(kind){
   }
 }
 
+/* ---------------- Payer breakdown (جهة التحمل) ---------------- */
+const PAYER_FACILITY_LABELS={
+  sharm:"مستشفى شرم الشيخ الدولي", ras_sadr:"مستشفى رأس سدر", taba:"مستشفى طابا",
+  fayrouz:"مجمع الفيروز الطبي", saint_catherine:"مستشفى سانت كاترين", nuweiba:"مستشفى نويبع",
+  primary_care:"الرعاية الأولية"
+};
+const PAYER_DETAIL_DEFS=[
+  ["تأمين شامل داخل المحافظة"],["تأمين شامل خارج المحافظة"],["خارجي إلكتروني","خارجي الكتروني"],
+  ["التأمين القديم"],["قوائم انتظار تأمين","قوائم انتظار التأمين"],["نفقة الدولة"],
+  ["قوائم انتظار نفقة","قوائم انتظار نفقة الدولة"],["التعاقدات الخاصة"],["منظمة الصحة العالمية"],
+  ["سياحة علاجية بالمصري"],["سياحة علاجية بالدولار"],["برايفت كاش"],["أخرى","اخرى"]
+];
+const PAYER_SUBTOTAL_DEFS=[["إجمالي مطالبات الشامل"],["إجمالي المطالبات الأخرى","إجمالي المطالبات الأخري"]];
+const PAYER_GRAND_ALIASES=["الإجمالي العام","الاجمالي","الإجمالي","اجمالي","الاجمالى","total","grand total"];
+const PAYER_WAITING_LABELS=["قوائم انتظار تأمين","قوائم انتظار نفقة"];
+function payerCanonicalLabel(raw,type){
+  const key=normalizeAr(raw);
+  if(type==="grand")return "الإجمالي العام";
+  const defs=type==="subtotal"?PAYER_SUBTOTAL_DEFS:PAYER_DETAIL_DEFS;
+  for(const def of defs)if(def.some(a=>normalizeAr(a)===key))return def[0];
+  if(type!=="subtotal")for(const def of PAYER_SUBTOTAL_DEFS)if(def.some(a=>normalizeAr(a)===key))return def[0];
+  return String(raw||"").replace(/\s+/g," ").trim();
+}
+function payerKeyForName(name){
+  const n=normalizeAr(name);
+  if(!n)return null;
+  if((n.includes("رعايه")&&n.includes("اوليه"))||n.startsWith("مركز")||n.startsWith("وحده")||n.includes("طب اسره"))return "primary_care";
+  if(n.includes("شرم الشيخ"))return "sharm";
+  if(n.includes("الفيروز"))return "fayrouz";
+  if(n.includes("سانت كاترين")||n.includes("سانت كترين"))return "saint_catherine";
+  if(n.includes("نويبع")||n.includes("نوبيع"))return "nuweiba";
+  if(n.includes("راس سدر")&&(n.includes("مستشفي")||n==="راس سدر"))return "ras_sadr";
+  if(n.includes("طابا")&&(n.includes("مستشفي")||n==="طابا"))return "taba";
+  return null;
+}
+function payerMatchForHospital(){
+  const key=payerKeyForName(state.hospital);
+  if(!key)return null;
+  return {key,primary:key==="primary_care"&&!(normalizeAr(state.hospital).includes("رعايه")&&normalizeAr(state.hospital).includes("اوليه")),
+    facilityLabel:PAYER_FACILITY_LABELS[key]||state.hospital};
+}
+function payerSelection(){
+  const match=payerMatchForHospital();
+  const empty={match,rows:[],details:[],subtotals:[],grand:null,availableMonths:[]};
+  if(!match||!state.payerLoaded)return empty;
+  const facilityRows=state.payerClaims.filter(r=>r.facility_key===match.key);
+  const availableMonths=[...new Set(facilityRows.filter(r=>r.payer_type==="grand").map(r=>r.service_month))].sort();
+  const rows=facilityRows.filter(r=>r.service_month===state.month);
+  if(!rows.length)return {...empty,availableMonths};
+  const sumByLabel=(list)=>{
+    const map=new Map();
+    list.forEach(r=>{
+      const label=payerCanonicalLabel(r.payer,r.payer_type);
+      const cur=map.get(label)||{payer:label,payer_type:r.payer_type,count:0,value:0};
+      cur.count+=r.count;cur.value+=r.value;map.set(label,cur);
+    });
+    return map;
+  };
+  const detailMap=sumByLabel(rows.filter(r=>r.payer_type==="detail"));
+  const details=PAYER_DETAIL_DEFS.map(def=>detailMap.get(def[0])||{payer:def[0],payer_type:"detail",count:0,value:0});
+  detailMap.forEach((v,label)=>{ if(!PAYER_DETAIL_DEFS.some(d=>d[0]===label))details.push(v); });
+  const subMap=sumByLabel(rows.filter(r=>r.payer_type==="subtotal"));
+  const subtotals=PAYER_SUBTOTAL_DEFS.map(def=>subMap.get(def[0])||null);
+  const grandRows=rows.filter(r=>r.payer_type==="grand");
+  const grand=grandRows.length?{payer:"الإجمالي العام",payer_type:"grand",
+    count:grandRows.reduce((s,r)=>s+r.count,0),value:grandRows.reduce((s,r)=>s+r.value,0)}:null;
+  return {match,rows,details,subtotals,grand,availableMonths};
+}
+function payerTrendData(key){
+  const byMonth=new Map();
+  state.payerClaims.filter(r=>r.facility_key===key&&r.payer_type==="grand").forEach(r=>{
+    const cur=byMonth.get(r.service_month)||{month:r.service_month,label:monthShort(r.service_month),count:0,value:0};
+    cur.count+=r.count;cur.value+=r.value;byMonth.set(r.service_month,cur);
+  });
+  return [...byMonth.values()].sort((a,b)=>a.month.localeCompare(b.month));
+}
+function payerTrendSvg(data){
+  const w=1000,h=430,left=92,right=92,top=34,bottom=82,pw=w-left-right,ph=h-top-bottom;
+  const maxV=Math.max(1,...data.map(d=>d.value)),maxC=Math.max(1,...data.map(d=>d.count));
+  const slot=pw/Math.max(1,data.length),barW=Math.min(44,slot*.62);
+  let svg='<svg class="trend-svg" viewBox="0 0 '+w+" "+h+'" role="img" aria-label="الاتجاه الشهري لإجمالي جهة التحمل">';
+  for(let i=0;i<=4;i++){const y=top+ph-(ph*i/4);
+    svg+='<line x1="'+left+'" y1="'+y+'" x2="'+(w-right)+'" y2="'+y+'" stroke="var(--border)"/>';
+    svg+='<text x="'+(left-10)+'" y="'+(y+5)+'" text-anchor="end" fill="var(--accent)" font-size="19" font-family="IBM Plex Mono">'+compact(maxV*i/4)+'</text>';
+    svg+='<text x="'+(w-right+10)+'" y="'+(y+5)+'" fill="var(--amber)" font-size="19" font-family="IBM Plex Mono">'+compact(maxC*i/4)+'</text>';
+  }
+  data.forEach((d,i)=>{const cx=left+slot*i+slot/2,bh=d.value/maxV*ph,y=top+ph-bh;
+    if(bh>0)svg+='<rect x="'+(cx-barW/2)+'" y="'+y+'" width="'+barW+'" height="'+bh+'" rx="5" fill="'+(d.month===state.month?"var(--accent)":"var(--accent2)")+'"><title>'+esc(monthLabel(d.month))+": العدد "+fmtInt(d.count)+"، القيمة "+fmtMoney(d.value)+'</title></rect>';
+    svg+='<text x="'+cx+'" y="'+(h-38)+'" transform="rotate(-38 '+cx+" "+(h-38)+')" text-anchor="end" fill="var(--dim)" font-size="18" font-family="IBM Plex Mono">'+d.label+'</text>';
+  });
+  const pts=data.map((d,i)=>(left+slot*i+slot/2)+","+(top+ph-d.count/maxC*ph)).join(" ");
+  svg+='<polyline points="'+pts+'" fill="none" stroke="var(--amber)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
+  data.forEach((d,i)=>{const cx=left+slot*i+slot/2,cy=top+ph-d.count/maxC*ph;
+    svg+='<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="var(--amber)"><title>'+esc(monthLabel(d.month))+": العدد "+fmtInt(d.count)+'</title></circle>';});
+  return svg+"</svg>";
+}
+function renderPayerPanel(){
+  if(!$("payerPanel"))return;
+  $("payerMetricValue").setAttribute("aria-pressed",String(state.payerMetric==="value"));
+  $("payerMetricCount").setAttribute("aria-pressed",String(state.payerMetric==="count"));
+  const sel=payerSelection(), match=sel.match;
+  $("payerSubtitle").textContent=state.hospital+" · شهر خدمة "+monthLabel(state.month)+" ("+state.month+") — تقسيمة جهة التحمل حسب شهر الخدمة، بينما بيانات المنشآت أعلاه حسب شهر المطالبة، ولا تُجمع أرقامها على إجمالي مطالبات المنشآت الحالي.";
+  const alertBox=$("payerApiAlert");
+  if(!state.payerLoaded){
+    alertBox.hidden=false;
+    alertBox.innerHTML="<b>بيانات جهة التحمل لم تصل من المصدر المركزي بعد.</b> تحديث Apps Script الخاص بجهة التحمل (v3) لم يكن منشوراً وقت آخر تحميل، لذلك لا تُعرض أي أرقام بديلة ثابتة هنا. اضغط «تحديث البيانات» بعد نشر التحديث وستظهر التقسيمة تلقائياً مع اختيار المستشفى. يمكنك معاينة شيت Total Claims جديد، لكن تأكيد الإضافة متوقف حتى يصل المصدر المركزي.";
+  }else alertBox.hidden=true;
+  const unavailable=(reason)=>{
+    $("payerBody").innerHTML='<div class="payer-unavailable"><b>تقسيمة جهة التحمل غير متاحة لهذا الاختيار</b><p class="muted">'+esc(reason)+"</p></div>";
+  };
+  if(!state.payerLoaded){unavailable("في انتظار وصول بيانات جهة التحمل من المصدر المركزي.");return;}
+  if(!match){unavailable("جهة التحمل متاحة حالياً لسبع جهات فقط: شرم الشيخ الدولي، رأس سدر، طابا، مجمع الفيروز، سانت كاترين، نويبع، والرعاية الأولية (يناير–نوفمبر 2026 حسب شهر الخدمة).");return;}
+  if(!sel.grand){
+    const monthsText=sel.availableMonths.length?sel.availableMonths.map(m=>monthLabel(m)+" ("+m+")").join("، "):"لا توجد شهور بعد";
+    unavailable("لا توجد بيانات جهة تحمل لـ"+match.facilityLabel+" في شهر خدمة "+monthLabel(state.month)+" ("+state.month+"). الشهور المتاحة لهذه الجهة: "+monthsText+".");
+    return;
+  }
+  const grand=sel.grand, metric=state.payerMetric, metricTotal=metric==="value"?grand.value:grand.count;
+  const chartRows=sel.details.filter(d=>d.count!==0||d.value!==0);
+  let html="";
+  if(match.primary)html+='<div class="alert warn"><b>تنبيه الرعاية الأولية:</b> المعروض هنا هو إجمالي الرعاية الأولية كلها في جنوب سيناء، وليس «'+esc(state.hospital)+'» وحده، لأن ملف جهة التحمل يجمع مراكز ووحدات الرعاية الأولية في جهة واحدة.</div>';
+  html+='<div class="payer-kpis">'+
+    '<article class="kpi"><div class="label">إجمالي العدد — جهة التحمل</div><div class="value">'+fmtInt(grand.count)+'</div><div class="unit">مطالبة في شهر خدمة '+esc(monthLabel(state.month))+" — "+esc(match.facilityLabel)+"</div></article>"+
+    '<article class="kpi alt"><div class="label">إجمالي القيمة — جهة التحمل</div><div class="value">'+fmtMoney(grand.value)+'</div><div class="unit">جنيه في شهر خدمة '+esc(monthLabel(state.month))+"</div></article></div>";
+  html+='<div class="alert warn"><b>ملحوظة قوائم الانتظار:</b> إجمالي الملف لا يشمل قوائم انتظار التأمين وقوائم انتظار نفقة الدولة في الإجمالي العام، رغم عرضها في التقسيمة بالأسفل (مميزة باللون الكهرماني)، كما في المصدر. لذلك مجموع بنود التقسيمة قد يزيد عن الإجمالي العام.</div>';
+  html+='<div class="grid two section" style="margin-top:16px"><div><h3>رسم التقسيمة حسب '+(metric==="value"?"القيمة":"العدد")+"</h3>"+
+    (chartRows.length?chartRows.map(d=>{
+      const share=metricTotal?d[metric]/metricTotal*100:0;
+      const waiting=PAYER_WAITING_LABELS.includes(d.payer);
+      return '<div class="dept-row"><div class="dept-top"><span class="dept-name">'+esc(d.payer)+(waiting?' <span class="badge">لا تدخل في الإجمالي العام</span>':"")+'</span><span class="dept-num">'+fmtInt(d.count)+" · "+fmtMoney(d.value)+" EGP · "+fmtPct(d.value,grand.value)+'</span></div><div class="bar" role="img" aria-label="'+esc(d.payer)+": "+fmtPct(d[metric],metricTotal)+'"><span style="width:'+Math.min(100,Math.max(share,d[metric]>0?1.5:0))+"%"+(waiting?";background:var(--amber)":"")+'"></span></div></div>';
+    }).join(""):'<p class="muted">كل بنود التقسيمة صفرية في هذا الشهر.</p>')+"</div>";
+  const pctCells=(d)=>'<td class="num">'+fmtPct(d.value,grand.value)+'</td><td class="num">'+fmtPct(d.count,grand.count)+"</td>";
+  html+='<div><h3>جدول جهة التحمل</h3><table class="payer-table"><thead><tr><th>جهة التحمل</th><th class="num">العدد</th><th class="num">القيمة</th><th class="num">نسبة القيمة</th><th class="num">نسبة العدد</th></tr></thead><tbody>'+
+    sel.details.map(d=>"<tr><td>"+esc(d.payer)+'</td><td class="num">'+fmtInt(d.count)+'</td><td class="num">'+fmtMoney(d.value)+"</td>"+pctCells(d)+"</tr>").join("")+
+    sel.subtotals.map((s,i)=>s?'<tr class="subtotal-row"><td>'+esc(s.payer)+'</td><td class="num">'+fmtInt(s.count)+'</td><td class="num">'+fmtMoney(s.value)+"</td>"+pctCells(s)+"</tr>"
+      :'<tr class="subtotal-row"><td>'+esc(PAYER_SUBTOTAL_DEFS[i][0])+'</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>').join("")+
+    '<tr class="grand-row"><td>الإجمالي العام</td><td class="num">'+fmtInt(grand.count)+'</td><td class="num">'+fmtMoney(grand.value)+'</td><td class="num">'+fmtPct(grand.value,grand.value)+'</td><td class="num">'+fmtPct(grand.count,grand.count)+"</td></tr>"+
+    "</tbody></table><p class=\"muted small\">النسب محسوبة من الإجمالي العام للملف، وقوائم الانتظار معروضة رغم عدم دخولها فيه.</p></div></div>";
+  const trend=payerTrendData(match.key);
+  const trendTotal=trend.reduce((a,d)=>({count:a.count+d.count,value:a.value+d.value}),{count:0,value:0});
+  html+='<div class="section"><h3>الاتجاه الشهري لإجمالي جهة التحمل — '+esc(match.facilityLabel)+"</h3>"+
+    '<p class="muted">الأعمدة للقيمة، والخط للعدد، عبر شهور الخدمة الموجودة في المصدر. العمود الداكن هو الشهر المختار.</p>'+
+    '<div class="legend"><span><span class="swatch"></span>إجمالي القيمة</span><span><span class="line-swatch"></span>العدد</span></div>'+
+    payerTrendSvg(trend)+
+    '<p class="muted small">إجمالي الفترة المعروضة: '+fmtInt(trendTotal.count)+" / "+fmtMoney(trendTotal.value)+" جنيه عبر "+fmtInt(trend.length)+" شهر خدمة.</p>"+
+    '<table class="payer-table"><thead><tr><th>شهر الخدمة</th><th class="num">العدد</th><th class="num">إجمالي القيمة</th><th class="num">نسبة قيمة الفترة</th><th class="num">نسبة عدد الفترة</th></tr></thead><tbody>'+
+    trend.map(d=>'<tr'+(d.month===state.month?' class="selected"':"")+'><td>'+esc(monthLabel(d.month))+' <span class="mono">('+esc(d.month)+')</span></td><td class="num">'+fmtInt(d.count)+'</td><td class="num">'+fmtMoney(d.value)+'</td><td class="num">'+fmtPct(d.value,trendTotal.value)+'</td><td class="num">'+fmtPct(d.count,trendTotal.count)+"</td></tr>").join("")+
+    '<tr class="grand-row"><td>إجمالي الفترة</td><td class="num">'+fmtInt(trendTotal.count)+'</td><td class="num">'+fmtMoney(trendTotal.value)+'</td><td class="num">'+fmtPct(trendTotal.value,trendTotal.value)+'</td><td class="num">'+fmtPct(trendTotal.count,trendTotal.count)+"</td></tr></tbody></table></div>";
+  $("payerBody").innerHTML=html;
+  if(state.payer.preview)updatePayerConfirmState();
+}
+function renderPayerBatches(){
+  if(!$("payerBatchesList"))return;
+  if(!state.payerLoaded){$("payerBatchesList").innerHTML='<p class="muted">سجل دفعات جهة التحمل سيظهر بعد وصول بيانات جهة التحمل من المصدر المركزي.</p>';return;}
+  const batches=[...state.payerBatches].filter(b=>String(b.status||"active")!=="deleted")
+    .sort((a,b)=>String(b.added_at||"").localeCompare(String(a.added_at||"")));
+  if(!batches.length){$("payerBatchesList").innerHTML='<p class="muted">لا يوجد سجل دفعات جهة تحمل نشطة بعد.</p>';return;}
+  $("payerBatchesList").innerHTML=batches.map(b=>{
+    const id=String(b.batch_id||""),status=String(b.status||"active");
+    const isBase=id==="BASE"||id.startsWith("BASE");
+    const canDelete=id&&!isBase&&status!=="deleted";
+    return '<div class="batch"><div><b>'+esc(b.file_name||"شيت Total Claims")+'</b> <span class="badge'+(status==="deleted"?" deleted":"")+'">'+(status==="deleted"?"محذوفة":isBase?"بيانات أساسية":"نشطة")+"</span>"+
+      '<div class="muted small">الدفعة: <span class="mono">'+esc(id)+'</span> · أضافها: '+esc(b.added_by||"—")+" · الوقت: "+esc(formatDateTime(b.added_at))+"</div>"+
+      '<div class="muted small">شهر/شهور الخدمة: '+esc(displayClaimMonths(b.months||b.service_months||b.claim_months||b.month))+" · الصفوف: "+fmtInt(b.rows)+" · العدد: "+fmtInt(b.count_total)+" · القيمة: "+fmtMoney(b.value_total)+" جنيه</div></div>"+
+      (canDelete?'<button type="button" class="btn danger" data-delete-payer-batch="'+esc(id)+'">حذف الدفعة</button>':"")+"</div>";
+  }).join("");
+  document.querySelectorAll("[data-delete-payer-batch]").forEach(btn=>btn.addEventListener("click",()=>openDeleteModal(btn.getAttribute("data-delete-payer-batch"),"payer")));
+}
+
+/* ---------------- Total Claims sheet parsing ---------------- */
+function payerRowKey(r){return [r.facility_key,r.service_month,r.payer_type,normalizeAr(r.payer)].join("|");}
+function findPayerHeader(rows){
+  for(let i=0;i<Math.min(rows.length,12);i++){
+    const cells=(rows[i]||[]).map(c=>normalizeAr(cellText(c)));
+    const categories=[];
+    cells.forEach((key,idx)=>{
+      if(!key)return;
+      for(const def of PAYER_DETAIL_DEFS)if(def.some(a=>normalizeAr(a)===key)){categories.push({col:idx,payer:def[0],payer_type:"detail"});return;}
+      for(const def of PAYER_SUBTOTAL_DEFS)if(def.some(a=>normalizeAr(a)===key)){categories.push({col:idx,payer:def[0],payer_type:"subtotal"});return;}
+      if(PAYER_GRAND_ALIASES.some(a=>normalizeAr(a)===key))categories.push({col:idx,payer:"الإجمالي العام",payer_type:"grand"});
+    });
+    if(categories.length>=8&&categories.some(c=>c.payer_type==="grand")){
+      const firstCat=Math.min(...categories.map(c=>c.col));
+      let facilityCol=-1,monthCol=-1;
+      for(let idx=0;idx<firstCat;idx++){
+        const key=cells[idx];
+        if(key==="المستشفي"||key==="المستشفى"||key==="المنشاه"||key==="facility")facilityCol=idx;
+        if(key==="الشهر"||key==="شهر"||key==="month")monthCol=idx;
+      }
+      if(facilityCol<0)facilityCol=Math.max(0,firstCat-2);
+      if(monthCol<0)monthCol=Math.max(0,firstCat-1);
+      let dataStart=i+1;
+      const sub=(rows[dataStart]||[]).map(c=>normalizeAr(cellText(c))).join(" ");
+      if(sub.includes("عدد")||sub.includes("قيمه")||sub.includes("شهر الخدمه"))dataStart++;
+      return {index:i,dataStart,facilityCol,monthCol,categories};
+    }
+  }
+  return null;
+}
+function analyzePayerSheets(sheets,fileName){
+  const result={headerFound:false,valid:[],duplicates:[],rejected:[],skippedSheets:[],skippedTotals:0,skippedZeroMonths:0,months:[],facilities:[],totalCount:0,totalValue:0};
+  const list=sheets||[];
+  let sheet=list.find(s=>normalizeAr(s.name)==="sheet1")||list.find(s=>findPayerHeader(s.rows||[]));
+  list.forEach(s=>{if(s!==sheet)result.skippedSheets.push({sheet:s.name||"",reason:"ليست Sheet1 الخاصة بجهة التحمل — تُقرأ Sheet1 فقط حتى لا تختلط حسابات أخرى مثل MedTourism_Calc"});});
+  if(!sheet){result.skippedSheets.push({sheet:"—",reason:"لم نجد Sheet1 في الملف"});return result;}
+  const rows=sheet.rows||[],header=findPayerHeader(rows);
+  if(!header){result.skippedSheets.push({sheet:sheet.name||"",reason:"لم نتعرف على عناوين جهات التحمل والإجمالي العام"});return result;}
+  result.headerFound=true;result.sheetName=sheet.name||"Sheet1";
+  const seen=new Set(state.payerClaims.map(payerRowKey));
+  let currentFacility="";
+  for(let i=header.dataStart;i<rows.length;i++){
+    const row=rows[i]||[];
+    if(row.every(c=>cellText(c)===""))continue;
+    const facilityRaw=cellText(row[header.facilityCol]);
+    const fNorm=normalizeAr(facilityRaw);
+    if(fNorm.startsWith("اجمالي")||fNorm.startsWith("الاجمالي")||fNorm==="المجموع"){result.skippedTotals++;currentFacility="";continue;}
+    if(facilityRaw)currentFacility=facilityRaw;
+    const pairs=header.categories.map(cat=>({cat,count:parseNumber(row[cat.col])||0,value:parseNumber(row[cat.col+1])||0}));
+    if(pairs.every(p=>p.count===0&&p.value===0)){result.skippedZeroMonths++;continue;}
+    const monthCell=row[header.monthCol];
+    const month=typeof monthCell==="number"?(excelSerialToYearMonth(monthCell)||parseClaimMonth(monthCell)):parseClaimMonth(monthCell);
+    const preview=[currentFacility,cellText(monthCell)].filter(Boolean).join(" · ");
+    if(!currentFacility){result.rejected.push({rowNumber:i+1,reason:"اسم المستشفى/الجهة ناقص",preview});continue;}
+    if(!month){result.rejected.push({rowNumber:i+1,reason:"شهر الخدمة مش معروف",preview});continue;}
+    const facilityKey=payerKeyForName(currentFacility);
+    if(!facilityKey){result.rejected.push({rowNumber:i+1,reason:"جهة غير معروفة لجهة التحمل: "+currentFacility,preview});continue;}
+    const grandPair=pairs.find(p=>p.cat.payer_type==="grand");
+    if(!grandPair||(grandPair.count===0&&grandPair.value===0)){
+      result.rejected.push({rowNumber:i+1,reason:"الإجمالي العام ناقص أو صفري رغم وجود بنود",preview});continue;
+    }
+    pairs.forEach(p=>{
+      if(p.count===0&&p.value===0)return;
+      if(p.count<0||p.value<0){result.rejected.push({rowNumber:i+1,reason:"قيمة سالبة في "+p.cat.payer,preview});return;}
+      const parsed={facility_key:facilityKey,facility:PAYER_FACILITY_LABELS[facilityKey]||currentFacility,
+        service_month:month,payer:p.cat.payer,payer_type:p.cat.payer_type,
+        count:Math.round(p.count*100)/100,value:Math.round(p.value*100)/100,
+        source_file:fileName||"",source_sheet:result.sheetName};
+      const key=payerRowKey(parsed);
+      if(seen.has(key)){result.duplicates.push(parsed);return;}
+      seen.add(key);result.valid.push(parsed);
+    });
+  }
+  result.months=[...new Set(result.valid.map(r=>r.service_month))].sort();
+  result.facilities=uniqueSorted(result.valid.map(r=>r.facility));
+  const grands=result.valid.filter(r=>r.payer_type==="grand");
+  result.totalCount=grands.reduce((s,r)=>s+r.count,0);
+  result.totalValue=grands.reduce((s,r)=>s+r.value,0);
+  return result;
+}
+function updatePayerConfirmState(){
+  const analysis=state.payer.preview;
+  $("payerConfirmAddBtn").disabled=!analysis||!analysis.valid.length||state.busy||!state.payerLoaded;
+}
+function showPayerPreview(analysis,source){
+  state.payer.preview=analysis;state.payer.previewSource=source;
+  $("payerPreviewBox").hidden=false;
+  $("ppvValid").textContent=fmtInt(analysis.valid.length);
+  $("ppvDup").textContent=fmtInt(analysis.duplicates.length);
+  $("ppvRejected").textContent=fmtInt(analysis.rejected.length);
+  $("ppvSkipped").textContent=fmtInt(analysis.skippedTotals+analysis.skippedZeroMonths+analysis.skippedSheets.length);
+  let html='<p><b>المصدر:</b> '+esc(source.fileName)+(analysis.sheetName?" · شيت: "+esc(analysis.sheetName):"")+"</p>";
+  if(!analysis.headerFound)html+='<div class="alert error">لم نتعرف على Sheet1 الخاصة بملف Total Claims. لازم الشيت يحتوي المستشفى، الشهر (شهر الخدمة)، وأعمدة جهات التحمل عدد/قيمة والإجمالي العام بنفس شكل الملف الأصلي.</div>';
+  html+="<p><b>شهور الخدمة الصالحة:</b> "+(analysis.months.length?analysis.months.map(m=>esc(monthLabel(m))+" ("+m+")").join("، "):"—")+
+    " · <b>الجهات:</b> "+(analysis.facilities.length?analysis.facilities.map(esc).join("، "):"—")+
+    ' · <b>إجمالي العدد (من الإجمالي العام):</b> <span class="mono">'+fmtInt(analysis.totalCount)+'</span> · <b>إجمالي القيمة:</b> <span class="mono">'+fmtMoney(analysis.totalValue)+"</span> جنيه</p>";
+  if(analysis.valid.length){
+    html+='<h3>أول الصفوف الصالحة</h3><table class="payer-table"><thead><tr><th>الجهة</th><th>شهر الخدمة</th><th>جهة التحمل</th><th>النوع</th><th class="num">العدد</th><th class="num">القيمة</th></tr></thead><tbody>'+
+      analysis.valid.slice(0,20).map(r=>"<tr><td>"+esc(r.facility)+'</td><td class="mono">'+esc(r.service_month)+"</td><td>"+esc(r.payer)+"</td><td>"+esc(r.payer_type==="grand"?"إجمالي عام":r.payer_type==="subtotal"?"إجمالي فرعي":"تفصيلي")+'</td><td class="num">'+fmtInt(r.count)+'</td><td class="num">'+fmtMoney(r.value)+"</td></tr>").join("")+"</tbody></table>";
+    if(analysis.valid.length>20)html+='<p class="muted small">ومعاهم '+fmtInt(analysis.valid.length-20)+" صفاً صالحاً آخر.</p>";
+  }
+  if(analysis.duplicates.length){
+    html+='<h3>صفوف مكررة لن تُضاف (نفس الجهة وشهر الخدمة وجهة التحمل موجودة بالفعل)</h3><ul class="list">'+
+      analysis.duplicates.slice(0,15).map(r=>"<li>"+esc(r.facility)+" · "+esc(monthLabel(r.service_month))+" · "+esc(r.payer)+" · "+fmtInt(r.count)+" / "+fmtMoney(r.value)+"</li>").join("")+"</ul>";
+  }
+  if(analysis.rejected.length){
+    html+='<h3>صفوف مرفوضة</h3><ul class="list">'+analysis.rejected.slice(0,20).map(r=>"<li>صف "+fmtInt(r.rowNumber)+": "+esc(r.reason)+(r.preview?" — "+esc(r.preview):"")+"</li>").join("")+"</ul>";
+  }
+  if(analysis.skippedSheets.length){
+    html+='<h3>شيتات تم تجاهلها</h3><ul class="list">'+analysis.skippedSheets.map(s=>"<li><b>"+esc(s.sheet)+"</b>: "+esc(s.reason)+"</li>").join("")+"</ul>";
+  }
+  if(analysis.skippedTotals||analysis.skippedZeroMonths)
+    html+='<p class="muted small">تم تخطي '+fmtInt(analysis.skippedTotals)+" صف إجمالي جهة و"+fmtInt(analysis.skippedZeroMonths)+" شهر فاضي/صفري (زي ديسمبر الفاضي) حتى لا يتكرر الحساب أو تضاف أصفار مضللة.</p>";
+  $("payerPreviewDetails").innerHTML=html;
+  updatePayerConfirmState();
+  $("payerAddStatus").textContent=!state.payerLoaded?
+    "المعاينة جاهزة، لكن تأكيد الإضافة متوقف لأن بيانات جهة التحمل لم تصل من المصدر المركزي بعد (تحديث Apps Script v3 لم يُنشر وقت آخر تحميل). اضغط تحديث البيانات بعد النشر ثم أعد المعاينة.":
+    analysis.valid.length?"راجع المعاينة، وبعد التأكيد هتتبعت للمصدر المركزي وتظهر عند الكل.":"لا توجد صفوف صالحة للإضافة في هذه المعاينة.";
+  $("payerPreviewBox").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function clearPayerPreview(){
+  state.payer.preview=null;state.payer.previewSource=null;$("payerPreviewBox").hidden=true;$("payerAddStatus").textContent="";
+}
+async function handlePayerFile(file){
+  if(!file)return;
+  clearPayerPreview();
+  const lower=file.name.toLowerCase();
+  try{
+    setStatus("جاري قراءة ملف Total Claims…","");
+    let sheets;
+    if(lower.endsWith(".xlsx"))sheets=await readXlsx(await file.arrayBuffer());
+    else if(lower.endsWith(".csv")||lower.endsWith(".tsv")||lower.endsWith(".txt"))sheets=[{name:"Sheet1",rows:parseDelimited(await file.text())}];
+    else if(lower.endsWith(".xls"))throw new Error("ملفات .xls القديمة غير مدعومة في القارئ الآمن؛ احفظ الملف بصيغة .xlsx أو CSV وارفعه تاني.");
+    else throw new Error("صيغة الملف غير مدعومة. ارفع .xlsx أو .csv.");
+    state.payer.upload={fileName:file.name,sheets};
+    showPayerPreview(analyzePayerSheets(sheets,file.name),{fileName:file.name});
+    setStatus("متصل بالمصدر المركزي المشترك","ok");
+  }catch(err){
+    state.payer.upload=null;
+    showAlert(err.message||String(err),"error");setStatus("تعذر قراءة ملف Total Claims","err");
+  }
+}
+function analyzePayerPaste(){
+  const text=$("payerPasteInput").value.trim();
+  if(!text){toast("الصق جدول Sheet1 أولاً.");return;}
+  state.payer.upload={fileName:"بيانات ملصقة",sheets:[{name:"Sheet1",rows:parseDelimited(text)}]};
+  showPayerPreview(analyzePayerSheets(state.payer.upload.sheets,"بيانات ملصقة"),{fileName:"بيانات ملصقة"});
+}
+async function confirmPayerAdd(){
+  if(!state.payer.preview||!state.payer.preview.valid.length||state.busy||!state.payerLoaded)return;
+  const rows=state.payer.preview.valid.map(r=>({...r}));
+  const fileName=state.payer.previewSource?state.payer.previewSource.fileName:"شيت Total Claims";
+  const addedBy=$("payerAddedBy").value.trim()||"زائر اللينك";
+  const expectedKeys=new Set(rows.map(payerRowKey));
+  state.busy=true;updateDownloadButtons();updatePayerConfirmState();
+  $("payerAddStatus").textContent="جاري إرسال دفعة جهة التحمل للمصدر المركزي والتحقق من ظهورها عند الكل…";
+  setStatus("جاري إضافة دفعة جهة التحمل للمصدر المركزي…","");
+  try{
+    await postToCentral({action:"addPayerBatch",added_by:addedBy,file_name:fileName,rows});
+    let foundBatch=null;
+    const verified=await pollVerify(()=>{
+      const present=new Set(state.payerClaims.map(payerRowKey));
+      const allPresent=[...expectedKeys].every(k=>present.has(k));
+      if(allPresent){
+        const matched=state.payerClaims.find(r=>expectedKeys.has(payerRowKey(r)));
+        if(matched)foundBatch=state.payerBatches.find(b=>String(b.batch_id)===matched.batch_id)||{batch_id:matched.batch_id};
+        return true;
+      }
+      return false;
+    },7);
+    if(!verified)throw new Error("لم يظهر تأكيد إضافة جهة التحمل من المصدر المركزي بعد. اضغط تحديث البيانات وتحقق من سجل دفعات جهة التحمل قبل إعادة الإرسال؛ فحص المكرر سيمنع التكرار لو كانت وصلت.");
+    const claimMonths=[...new Set(state.claims.map(r=>r.claim_month))];
+    if(claimMonths.includes(rows[0].service_month))state.month=rows[0].service_month;
+    ensureSelection();renderAll();
+    const msg="تمت إضافة دفعة جهة التحمل وتأكد ظهورها في المصدر المركزي"+(foundBatch&&foundBatch.batch_id?" (دفعة "+foundBatch.batch_id+")":"")+". دلوقتي ظاهرة عند الكل مع اختيار المستشفى.";
+    clearPayerPreview();$("payerFileInput").value="";$("payerPasteInput").value="";state.payer.upload=null;
+    showAlert(msg,"success");toast(msg);setStatus("متصل بالمصدر المركزي المشترك","ok");
+    $("payerPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(err){
+    $("payerAddStatus").textContent=err.message||String(err);
+    showAlert(err.message||String(err),"error");setStatus("لم يتم تأكيد إضافة جهة التحمل","err");
+  }finally{
+    state.busy=false;updateDownloadButtons();updatePayerConfirmState();
+  }
+}
+
+/* ---------------- Payer downloads ---------------- */
+const PAYER_CHART_FOOTER="تقسيمة جهة التحمل حسب شهر الخدمة — جنوب سيناء · قوائم الانتظار لا تدخل في الإجمالي العام كما في المصدر";
+function payerExportBase(){
+  const sel=payerSelection();
+  return "جهة-التحمل-"+safeFilename(sel.match?sel.match.facilityLabel:state.hospital)+"-"+state.month;
+}
+function payerExportRows(){
+  const sel=payerSelection(),grand=sel.grand;
+  const typeLabel=(t)=>t==="grand"?"إجمالي عام":t==="subtotal"?"إجمالي فرعي":"تفصيلي";
+  const all=[...sel.details,...sel.subtotals.filter(Boolean),...(grand?[grand]:[])];
+  return all.map(d=>[sel.match.facilityLabel,state.month,monthLabel(state.month),d.payer,typeLabel(d.payer_type),d.count,d.value,
+    grand&&grand.value?d.value/grand.value:0,grand&&grand.count?d.count/grand.count:0,
+    PAYER_WAITING_LABELS.includes(d.payer)?"لا تدخل في الإجمالي العام كما في المصدر":""]);
+}
+const PAYER_EXPORT_HEADERS=["المستشفى / الجهة","شهر الخدمة","شهر الخدمة بالعربي","جهة التحمل","النوع","العدد","القيمة","نسبة القيمة من الإجمالي العام","نسبة العدد من الإجمالي العام","ملحوظة"];
+function buildPayerCsv(){
+  const lines=[PAYER_EXPORT_HEADERS.map(csvEscape).join(",")];
+  payerExportRows().forEach(r=>lines.push(r.map(csvEscape).join(",")));
+  return {filename:payerExportBase()+".csv",blob:new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"})};
+}
+function buildPayerXlsx(){
+  const sel=payerSelection(),grand=sel.grand,trend=payerTrendData(sel.match.key);
+  const trendTotal=trend.reduce((a,d)=>({count:a.count+d.count,value:a.value+d.value}),{count:0,value:0});
+  return {filename:payerExportBase()+".xlsx",blob:writeXlsx([
+    {name:"ملخص",rows:[
+      ["تقسيمة المطالبات حسب جهة التحمل — جنوب سيناء"],
+      ["المستشفى / الجهة المختارة",state.hospital],
+      ["جهة التحمل المعروضة",sel.match.facilityLabel],
+      ["شهر الخدمة",state.month],["شهر الخدمة بالعربي",monthLabel(state.month)],
+      ["إجمالي العدد",grand.count],["إجمالي القيمة (جنيه)",grand.value],
+      ["إجمالي مطالبات الشامل — العدد",sel.subtotals[0]?sel.subtotals[0].count:""],
+      ["إجمالي مطالبات الشامل — القيمة",sel.subtotals[0]?sel.subtotals[0].value:""],
+      ["إجمالي المطالبات الأخرى — العدد",sel.subtotals[1]?sel.subtotals[1].count:""],
+      ["إجمالي المطالبات الأخرى — القيمة",sel.subtotals[1]?sel.subtotals[1].value:""],
+      ["ملحوظة","تقسيمة جهة التحمل حسب شهر الخدمة، بينما مطالبات المنشآت حسب شهر المطالبة، ولا تُجمع أرقامها على إجمالي مطالبات المنشآت. إجمالي الملف لا يشمل قوائم الانتظار في الإجمالي العام رغم عرضها في التقسيمة، كما في المصدر."],
+      ...(sel.match.primary?[["تنبيه","المعروض إجمالي الرعاية الأولية كلها، وليس المنشأة المختارة وحدها."]]:[])
+    ]},
+    {name:"تقسيمة جهة التحمل",rows:[PAYER_EXPORT_HEADERS,...payerExportRows()]},
+    {name:"الاتجاه الشهري",rows:[["شهر الخدمة","الشهر بالعربي","العدد","إجمالي القيمة","نسبة قيمة الفترة"],
+      ...trend.map(d=>[d.month,monthLabel(d.month),d.count,d.value,trendTotal.value?d.value/trendTotal.value:0]),
+      ["إجمالي الفترة","",trendTotal.count,trendTotal.value,1]]}
+  ])};
+}
+async function drawPayerChart(){
+  await document.fonts.ready;
+  const sel=payerSelection(),grand=sel.grand;
+  const rows=sel.details.filter(d=>d.count!==0||d.value!==0);
+  const width=1800,rowH=118,height=Math.max(900,300+rows.length*rowH+110);
+  const made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
+  const top=chartHeader(ctx,width,"تقسيمة المطالبات حسب جهة التحمل — "+sel.match.facilityLabel,
+    "شهر خدمة "+monthLabel(state.month)+" ("+state.month+") · إجمالي العدد "+fmtInt(grand.count)+" · إجمالي القيمة "+fmtMoney(grand.value)+" جنيه");
+  const metric=state.payerMetric,metricTotal=metric==="value"?grand.value:grand.count;
+  const barRight=width-72,barLeft=72,barWidth=barRight-barLeft;
+  let y=top+56;
+  rows.forEach(d=>{
+    const share=metricTotal?d[metric]/metricTotal:0;
+    ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="600 36px "+CHART.font;
+    ctx.fillText(fitText(ctx,d.payer,barWidth*.55),barRight,y);
+    ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 32px "+CHART.mono;
+    ctx.fillText(fmtInt(d.count)+"  ·  "+fmtMoney(d.value)+" EGP  ·  "+fmtPct(d.value,grand.value),barLeft,y);
+    ctx.fillStyle="#e0eef0";roundRect(ctx,barLeft,y+18,barWidth,30,15);ctx.fill();
+    const fillW=Math.min(barWidth,Math.max(share*barWidth,d[metric]>0?18:0));
+    if(fillW>0){ctx.fillStyle=PAYER_WAITING_LABELS.includes(d.payer)?CHART.amber:CHART.accent;roundRect(ctx,barRight-fillW,y+18,fillW,30,15);ctx.fill();}
+    y+=rowH;
+  });
+  chartFooter(ctx,width,height,PAYER_CHART_FOOTER);return canvas;
+}
+async function drawPayerTrendChart(){
+  await document.fonts.ready;
+  const sel=payerSelection(),data=payerTrendData(sel.match.key),width=1800,height=1050;
+  const made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
+  const top=chartHeader(ctx,width,"الاتجاه الشهري لإجمالي جهة التحمل — "+sel.match.facilityLabel,
+    "حسب شهر الخدمة: الأعمدة لإجمالي القيمة (جنيه)، والخط للعدد");
+  const plotLeft=150,plotRight=width-150,plotTop=top+70,plotBottom=height-190,plotW=plotRight-plotLeft,plotH=plotBottom-plotTop;
+  const maxV=Math.max(1,...data.map(d=>d.value)),maxC=Math.max(1,...data.map(d=>d.count));
+  ctx.font="500 28px "+CHART.mono;
+  for(let i=0;i<=4;i++){const gy=plotBottom-plotH*i/4;
+    ctx.strokeStyle=CHART.grid;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(plotLeft,gy);ctx.lineTo(plotRight,gy);ctx.stroke();
+    ctx.direction="ltr";ctx.fillStyle=CHART.accent;ctx.textAlign="right";ctx.fillText(compact(maxV*i/4),plotLeft-16,gy+10);
+    ctx.fillStyle=CHART.amber;ctx.textAlign="left";ctx.fillText(compact(maxC*i/4),plotRight+16,gy+10);
+  }
+  const slot=plotW/Math.max(1,data.length),barW=Math.min(44,slot*.62);
+  data.forEach((d,i)=>{const cx=plotLeft+slot*i+slot/2,bh=d.value/maxV*plotH;
+    if(bh>0){ctx.fillStyle=d.month===state.month?CHART.accent:CHART.accent2;roundRect(ctx,cx-barW/2,plotBottom-bh,barW,bh,6);ctx.fill();}
+    ctx.save();ctx.translate(cx,plotBottom+26);ctx.rotate(-Math.PI/5);ctx.direction="ltr";ctx.textAlign="right";
+    ctx.fillStyle=CHART.dim;ctx.font="500 26px "+CHART.mono;ctx.fillText(d.label,0,0);ctx.restore();
+  });
+  ctx.strokeStyle=CHART.amber;ctx.lineWidth=4;ctx.beginPath();
+  data.forEach((d,i)=>{const cx=plotLeft+slot*i+slot/2,cy=plotBottom-d.count/maxC*plotH;if(i===0)ctx.moveTo(cx,cy);else ctx.lineTo(cx,cy);});
+  ctx.stroke();ctx.fillStyle=CHART.amber;
+  data.forEach((d,i)=>{const cx=plotLeft+slot*i+slot/2,cy=plotBottom-d.count/maxC*plotH;ctx.beginPath();ctx.arc(cx,cy,6,0,Math.PI*2);ctx.fill();});
+  const legendY=plotTop-34;ctx.direction="rtl";ctx.textAlign="right";ctx.font="600 30px "+CHART.font;
+  ctx.fillStyle=CHART.accent2;ctx.fillRect(width-106,legendY-26,34,22);ctx.fillStyle=CHART.ink;
+  ctx.fillText("إجمالي القيمة",width-120,legendY);
+  const countX=width-120-ctx.measureText("إجمالي القيمة").width-70;
+  ctx.strokeStyle=CHART.amber;ctx.beginPath();ctx.moveTo(countX,legendY-15);ctx.lineTo(countX-44,legendY-15);ctx.stroke();
+  ctx.fillText("العدد",countX-58,legendY);
+  chartFooter(ctx,width,height,PAYER_CHART_FOOTER);return canvas;
+}
+async function handlePayerDownload(kind){
+  if(state.busy)return;
+  const labels={xlsx:"Excel تقسيمة جهة التحمل",csv:"CSV تقسيمة جهة التحمل",png:"صورة Chart تقسيمة جهة التحمل",trendPng:"صورة Chart الاتجاه الشهري لجهة التحمل"};
+  $("payerDownloadStatus").textContent="جاري تجهيز "+(labels[kind]||"الملف")+"…";
+  try{
+    let file;
+    if(kind==="xlsx")file=buildPayerXlsx();
+    else if(kind==="csv")file=buildPayerCsv();
+    else if(kind==="png")file={filename:payerExportBase()+"-التقسيمة.png",blob:await canvasToBlob(await drawPayerChart(),"image/png")};
+    else if(kind==="trendPng")file={filename:payerExportBase()+"-الاتجاه-الشهري.png",blob:await canvasToBlob(await drawPayerTrendChart(),"image/png")};
+    else return;
+    downloadBlob(file.filename,file.blob);
+    $("payerDownloadStatus").textContent="تم تنزيل "+file.filename+" على جهازك.";
+    toast("تم تنزيل "+file.filename);
+  }catch(err){
+    $("payerDownloadStatus").textContent="تعذر تجهيز التنزيل: "+(err.message||err);
+    showAlert("تعذر تجهيز التنزيل: "+(err.message||err),"error");
+  }
+}
+
 /* ---------------- Initiatives & family planning ---------------- */
 function switchTab(tab){
   state.tab=tab;
@@ -1640,8 +2236,9 @@ function renderInitBatches(){
   if(!batches.length){ $("initBatchesList").innerHTML='<p class="muted">لا يوجد سجل دفعات مبادرات نشطة بعد.</p>';return; }
   $("initBatchesList").innerHTML=batches.map(b=>{
     const id=String(b.batch_id||""); const status=String(b.status||"active");
-    const canDelete=id&&id!=="BASE"&&status!=="deleted";
-    return '<div class="batch"><div><b>'+esc(b.file_name||"شيت مبادرات")+'</b> <span class="badge'+(status==="deleted"?" deleted":"")+'">'+(status==="deleted"?"محذوفة":id==="BASE"?"بيانات أساسية":"نشطة")+'</span>'+
+    const isBase=id==="BASE"||id.startsWith("BASE");
+    const canDelete=id&&!isBase&&status!=="deleted";
+    return '<div class="batch"><div><b>'+esc(b.file_name||"شيت مبادرات")+'</b> <span class="badge'+(status==="deleted"?" deleted":"")+'">'+(status==="deleted"?"محذوفة":isBase?"بيانات أساسية":"نشطة")+'</span>'+
       '<div class="muted small">الدفعة: <span class="mono">'+esc(id)+'</span> · أضافها: '+esc(b.added_by||"—")+' · الوقت: '+esc(formatDateTime(b.added_at))+'</div>'+
       '<div class="muted small">شهر/شهور: '+esc(displayClaimMonths(b.months||b.claim_months||b.month))+' · الصفوف: '+fmtInt(b.rows)+' · العدد: '+fmtInt(b.count_total)+' · إجمالي القيمة: '+fmtMoney(b.value_total)+' جنيه</div></div>'+
       (canDelete?'<button type="button" class="btn danger" data-delete-init-batch="'+esc(id)+'">حذف الدفعة</button>':"")+'</div>';
@@ -2149,6 +2746,14 @@ $("initFallbackMonth").addEventListener("change",()=>{
 });
 $("initConfirmAddBtn").addEventListener("click",confirmInitAdd);
 $("initClearPreviewBtn").addEventListener("click",clearInitPreview);
+$("refreshBtn4").addEventListener("click",()=>refreshData({message:"تم تحديث البيانات من المصدر المركزي."}));
+$("payerMetricValue").addEventListener("click",()=>{state.payerMetric="value";renderPayerPanel();});
+$("payerMetricCount").addEventListener("click",()=>{state.payerMetric="count";renderPayerPanel();});
+document.querySelectorAll("[data-payer-download]").forEach(btn=>btn.addEventListener("click",()=>handlePayerDownload(btn.getAttribute("data-payer-download"))));
+$("payerFileInput").addEventListener("change",(e)=>handlePayerFile(e.target.files&&e.target.files[0]));
+$("payerAnalyzePasteBtn").addEventListener("click",analyzePayerPaste);
+$("payerConfirmAddBtn").addEventListener("click",confirmPayerAdd);
+$("payerClearPreviewBtn").addEventListener("click",clearPayerPreview);
 refreshData();
 </script>
 </body>
