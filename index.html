@@ -491,7 +491,7 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
 
       <section class="card section">
         <div class="card-head">
-          <div><h2 id="initCompareTitle">مقارنة نفس الشهر بين السنين</h2><p id="initCompareSubtitle"></p></div>
+          <div><h2 id="initCompareTitle">مقارنة الشهر بالأشهر المناظرة في الأعوام الأخرى</h2><p id="initCompareSubtitle"></p></div>
         </div>
         <div id="initCompareTable"></div>
       </section>
@@ -2232,14 +2232,14 @@ function renderInitCompare(){
   const box=$("initCompareTable"); if(!box)return;
   if(!state.initiativesLoaded||!state.init.month){box.innerHTML='<p class="muted">لا توجد مقارنة للعرض بعد.</p>';$("initCompareSubtitle").textContent="";return;}
   const y=Number(state.init.month.slice(0,4)), mm=state.init.month.slice(5,7);
-  const periods=[{label:"نفس الشهر السنة اللي قبلها",month:(y-1)+"-"+mm},{label:"الشهر المختار",month:state.init.month},{label:"نفس الشهر السنة اللي بعدها",month:(y+1)+"-"+mm}];
+  const periods=[{label:"الشهر المناظر في العام السابق",month:(y-1)+"-"+mm},{label:"الشهر محل المقارنة",month:state.init.month},{label:"الشهر المناظر في العام التالي",month:(y+1)+"-"+mm}];
   periods.forEach(p=>p.total=initMonthTotalFor(p.month));
   const cur=periods[1].total;
   const diff=(a,b,money)=>{ if(!a||!b)return "—"; const d=a-b; const pct=b?(" ("+(d>=0?"+":"")+ (d/Math.abs(b)*100).toFixed(1)+"%)"):""; return (d>=0?"+":"−")+(money?fmtMoney(Math.abs(d)):fmtInt(Math.abs(d)))+pct; };
-  $("initCompareTitle").textContent="مقارنة "+monthLabel(state.init.month)+" بين السنين";
-  $("initCompareSubtitle").textContent=(state.init.service==="ALL"?"كل المبادرات":state.init.service)+" · نفس الشهر في "+(y-1)+" و"+y+" و"+(y+1);
-  box.innerHTML='<table class="init-table"><thead><tr><th>الفترة</th><th>الشهر</th><th class="num">العدد</th><th class="num">إجمالي القيمة</th><th class="num">فرق العدد عن الشهر المختار</th><th class="num">فرق القيمة عن الشهر المختار</th></tr></thead><tbody>'+
-    periods.map((p,i)=>'<tr'+(i===1?' class="selected"':"")+'><td><b>'+p.label+'</b></td><td>'+esc(monthLabel(p.month))+' <span class="mono">('+esc(p.month)+')</span></td>'+(p.total?'<td class="num">'+fmtInt(p.total.count)+'</td><td class="num">'+fmtMoney(p.total.value)+'</td><td class="num">'+(i===1?"—":diff(p.total.count,cur?cur.count:0,false))+'</td><td class="num">'+(i===1?"—":diff(p.total.value,cur?cur.value:0,true))+'</td>':'<td class="num" colspan="4">لا توجد بيانات لهذا الشهر</td>')+'</tr>').join("")+
+  $("initCompareTitle").textContent="مقارنة شهر "+monthLabel(state.init.month)+" بالأشهر المناظرة في الأعوام الأخرى";
+  $("initCompareSubtitle").textContent=(state.init.service==="ALL"?"كل المبادرات":state.init.service)+" · الشهر المناظر في أعوام "+(y-1)+" و"+y+" و"+(y+1);
+  box.innerHTML='<table class="init-table"><thead><tr><th>بيان المقارنة</th><th>الشهر</th><th class="num">العدد</th><th class="num">إجمالي القيمة</th><th class="num">الفرق في العدد مقارنةً بالشهر محل المقارنة</th><th class="num">الفرق في القيمة مقارنةً بالشهر محل المقارنة</th></tr></thead><tbody>'+
+    periods.map((p,i)=>'<tr'+(i===1?' class="selected"':"")+'><td><b>'+p.label+'</b></td><td>'+esc(monthLabel(p.month))+' <span class="mono">('+esc(p.month)+')</span></td>'+(p.total?'<td class="num">'+fmtInt(p.total.count)+'</td><td class="num">'+fmtMoney(p.total.value)+'</td><td class="num">'+(i===1?"—":diff(p.total.count,cur?cur.count:0,false))+'</td><td class="num">'+(i===1?"—":diff(p.total.value,cur?cur.value:0,true))+'</td>':'<td class="num" colspan="4">لا تتوفر بيانات لهذا الشهر</td>')+'</tr>').join("")+
     '</tbody></table>';
 }
 function renderInitiatives(){
