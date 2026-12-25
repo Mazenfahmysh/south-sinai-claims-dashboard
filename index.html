@@ -375,7 +375,7 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
       <div class="card-head">
         <div>
           <h2>إضافة شيت Total Claims (جهة التحمل) للبيانات المشتركة</h2>
-          <p>ارفع ملف Total Claims Submission بنفس الشكل (.xlsx) أو CSV، أو الصق جدول Sheet1. هتتقرأ Sheet1 بس، وتتحول الأعمدة العريضة لصفوف جهة تحمل، مع تجاهل صفوف الإجمالي والشهور الفاضية/الصفرية، ومعاينة وفحص مكرر قبل الإرسال. بعد التأكيد الإضافة هتسمع عند الكل وتظهر في Panel جهة التحمل مع اختيار المستشفى.</p>
+          <p>ارفع ملف Total Claims Submission بنفس الشكل (.xlsx) أو CSV. هتتقرأ Sheet1 بس، وتتحول الأعمدة العريضة لصفوف جهة تحمل، مع تجاهل صفوف الإجمالي والشهور الفاضية/الصفرية، ومعاينة وفحص مكرر قبل الإرسال. بعد التأكيد الإضافة هتسمع عند الكل وتظهر في Panel جهة التحمل مع اختيار المستشفى.</p>
         </div>
       </div>
 
@@ -384,21 +384,6 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
           <label for="payerFileInput">رفع ملف Total Claims</label>
           <input id="payerFileInput" type="file" accept=".xlsx,.csv,.tsv,.txt">
           <p class="muted small">الشكل المتوقع: Sheet1 فيها المستشفى، الشهر (شهر الخدمة)، وبعده كل جهة تحمل في عمودين عدد/قيمة: تأمين شامل داخل/خارج المحافظة، خارجي إلكتروني، التأمين القديم، قوائم الانتظار، نفقة الدولة، التعاقدات الخاصة، منظمة الصحة العالمية، السياحة العلاجية، برايفت كاش، أخرى، والإجماليات. شيتات زي MedTourism_Calc هتتتجاهل. ملفات ‎.xls القديمة حوّلها إلى ‎.xlsx أو CSV أولاً.</p>
-        </div>
-        <div>
-          <label for="payerPasteInput">أو الصق جدول Sheet1 هنا</label>
-          <textarea id="payerPasteInput" placeholder="المستشفى&#9;الشهر&#9;تأمين شامل داخل المحافظة&#9;&#9;تأمين شامل خارج المحافظة"></textarea>
-          <button class="btn" id="payerAnalyzePasteBtn" type="button">معاينة البيانات الملصقة</button>
-        </div>
-      </div>
-
-      <div class="grid add-grid" style="margin-top:16px">
-        <div>
-          <label for="payerAddedBy">اسم اللي بيضيف (اختياري)</label>
-          <input id="payerAddedBy" type="text" maxlength="80" placeholder="مثال: أحمد — إدارة المطالبات">
-        </div>
-        <div>
-          <p class="muted small" id="payerDetectedHint">جهات التحمل المتاحة حالياً لسبع جهات: شرم الشيخ الدولي، رأس سدر، طابا، مجمع الفيروز، سانت كاترين، نويبع، والرعاية الأولية — من يناير حتى نوفمبر 2026 حسب شهر الخدمة.</p>
         </div>
       </div>
 
@@ -416,14 +401,6 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
         </div>
         <p class="muted small" id="payerAddStatus" aria-live="polite"></p>
       </div>
-    </section>
-
-    <section class="card section">
-      <div class="card-head">
-        <div><h2>سجل دفعات جهة التحمل</h2><p>كل دفعة Total Claims مضافة من اللينك تظهر هنا. حذف دفعة غير أساسية ينعكس عند الكل.</p></div>
-        <button class="btn small" id="refreshBtn4" type="button">تحديث</button>
-      </div>
-      <div id="payerBatchesList"></div>
     </section>
 
     <section class="section">
@@ -903,7 +880,7 @@ function trendData(){
   const byMonth=aggregate(state.claims.filter(r=>r.hospital===state.hospital),r=>r.claim_month);
   return months.map(m=>({month:m,label:monthShort(m),count:(byMonth.get(m)||{}).count||0,value:(byMonth.get(m)||{}).value||0}));
 }
-function renderAll(){ renderFilters(); renderSelection(); renderPayerPanel(); renderDept(); renderTrend(); renderFacilities(); renderSourceRows(); renderPayerBatches(); renderInitiatives(); renderRevenue(); updateDownloadButtons(); }
+function renderAll(){ renderFilters(); renderSelection(); renderPayerPanel(); renderDept(); renderTrend(); renderFacilities(); renderSourceRows(); renderInitiatives(); renderRevenue(); updateDownloadButtons(); }
 function renderFilters(){
   const hospitals=uniqueSorted(state.claims.map(r=>r.hospital));
   const q=normalizeAr(state.search);
@@ -1915,54 +1892,6 @@ function renderPayerPanel(){
   $("payerBody").innerHTML=html;
   if(state.payer.preview)updatePayerConfirmState();
 }
-function renderPayerBatches(){
-  if(!$("payerBatchesList"))return;
-  if(!state.payerLoaded){$("payerBatchesList").innerHTML='<p class="muted">سجل دفعات جهة التحمل سيظهر بعد وصول بيانات جهة التحمل من المصدر المركزي.</p>';return;}
-  const batches=[...state.payerBatches].filter(b=>String(b.status||"active")!=="deleted")
-    .sort((a,b)=>String(b.added_at||"").localeCompare(String(a.added_at||"")));
-  if(!batches.length){$("payerBatchesList").innerHTML='<p class="muted">لا يوجد سجل دفعات جهة تحمل نشطة بعد.</p>';return;}
-  $("payerBatchesList").innerHTML=batches.map(b=>{
-    const id=String(b.batch_id||""),status=String(b.status||"active");
-    const isBase=id==="BASE"||id.startsWith("BASE");
-    const canDelete=id&&!isBase&&status!=="deleted";
-    return '<div class="batch"><div><b>'+esc(b.file_name||"شيت Total Claims")+'</b> <span class="badge'+(status==="deleted"?" deleted":"")+'">'+(status==="deleted"?"محذوفة":isBase?"بيانات أساسية":"نشطة")+"</span>"+
-      '<div class="muted small">الدفعة: <span class="mono">'+esc(id)+'</span> · أضافها: '+esc(b.added_by||"—")+" · الوقت: "+esc(formatDateTime(b.added_at))+"</div>"+
-      '<div class="muted small">شهر/شهور الخدمة: '+esc(displayClaimMonths(b.months||b.service_months||b.claim_months||b.month))+" · الصفوف: "+fmtInt(b.rows)+" · العدد: "+fmtInt(b.count_total)+" · القيمة: "+fmtMoney(b.value_total)+" جنيه</div></div>"+
-      (canDelete?'<button type="button" class="btn danger" data-delete-payer-batch="'+esc(id)+'">حذف الدفعة</button>':"")+"</div>";
-  }).join("");
-  document.querySelectorAll("[data-delete-payer-batch]").forEach(btn=>btn.addEventListener("click",()=>openDeleteModal(btn.getAttribute("data-delete-payer-batch"),"payer")));
-}
-
-/* ---------------- Total Claims sheet parsing ---------------- */
-function payerRowKey(r){return [r.facility_key,r.service_month,r.payer_type,normalizeAr(r.payer)].join("|");}
-function findPayerHeader(rows){
-  for(let i=0;i<Math.min(rows.length,12);i++){
-    const cells=(rows[i]||[]).map(c=>normalizeAr(cellText(c)));
-    const categories=[];
-    cells.forEach((key,idx)=>{
-      if(!key)return;
-      for(const def of PAYER_DETAIL_DEFS)if(def.some(a=>normalizeAr(a)===key)){categories.push({col:idx,payer:def[0],payer_type:"detail"});return;}
-      for(const def of PAYER_SUBTOTAL_DEFS)if(def.some(a=>normalizeAr(a)===key)){categories.push({col:idx,payer:def[0],payer_type:"subtotal"});return;}
-      if(PAYER_GRAND_ALIASES.some(a=>normalizeAr(a)===key))categories.push({col:idx,payer:"الإجمالي العام",payer_type:"grand"});
-    });
-    if(categories.length>=8&&categories.some(c=>c.payer_type==="grand")){
-      const firstCat=Math.min(...categories.map(c=>c.col));
-      let facilityCol=-1,monthCol=-1;
-      for(let idx=0;idx<firstCat;idx++){
-        const key=cells[idx];
-        if(key==="المستشفي"||key==="المستشفى"||key==="المنشاه"||key==="facility")facilityCol=idx;
-        if(key==="الشهر"||key==="شهر"||key==="month")monthCol=idx;
-      }
-      if(facilityCol<0)facilityCol=Math.max(0,firstCat-2);
-      if(monthCol<0)monthCol=Math.max(0,firstCat-1);
-      let dataStart=i+1;
-      const sub=(rows[dataStart]||[]).map(c=>normalizeAr(cellText(c))).join(" ");
-      if(sub.includes("عدد")||sub.includes("قيمه")||sub.includes("شهر الخدمه"))dataStart++;
-      return {index:i,dataStart,facilityCol,monthCol,categories};
-    }
-  }
-  return null;
-}
 function analyzePayerSheets(sheets,fileName){
   const result={headerFound:false,valid:[],duplicates:[],rejected:[],skippedSheets:[],skippedTotals:0,skippedZeroMonths:0,months:[],facilities:[],totalCount:0,totalValue:0};
   const list=sheets||[];
@@ -2075,17 +2004,11 @@ async function handlePayerFile(file){
     showAlert(err.message||String(err),"error");setStatus("تعذر قراءة ملف Total Claims","err");
   }
 }
-function analyzePayerPaste(){
-  const text=$("payerPasteInput").value.trim();
-  if(!text){toast("الصق جدول Sheet1 أولاً.");return;}
-  state.payer.upload={fileName:"بيانات ملصقة",sheets:[{name:"Sheet1",rows:parseDelimited(text)}]};
-  showPayerPreview(analyzePayerSheets(state.payer.upload.sheets,"بيانات ملصقة"),{fileName:"بيانات ملصقة"});
-}
 async function confirmPayerAdd(){
   if(!state.payer.preview||!state.payer.preview.valid.length||state.busy||!state.payerLoaded)return;
   const rows=state.payer.preview.valid.map(r=>({...r}));
   const fileName=state.payer.previewSource?state.payer.previewSource.fileName:"شيت Total Claims";
-  const addedBy=$("payerAddedBy").value.trim()||"زائر اللينك";
+  const addedBy="زائر اللينك";
   const expectedKeys=new Set(rows.map(payerRowKey));
   state.busy=true;updateDownloadButtons();updatePayerConfirmState();
   $("payerAddStatus").textContent="جاري إرسال دفعة جهة التحمل للمصدر المركزي والتحقق من ظهورها عند الكل…";
@@ -2108,7 +2031,7 @@ async function confirmPayerAdd(){
     if(claimMonths.includes(rows[0].service_month))state.month=rows[0].service_month;
     ensureSelection();renderAll();
     const msg="تمت إضافة دفعة جهة التحمل وتأكد ظهورها في المصدر المركزي"+(foundBatch&&foundBatch.batch_id?" (دفعة "+foundBatch.batch_id+")":"")+". دلوقتي ظاهرة عند الكل مع اختيار المستشفى.";
-    clearPayerPreview();$("payerFileInput").value="";$("payerPasteInput").value="";state.payer.upload=null;
+    clearPayerPreview();$("payerFileInput").value="";state.payer.upload=null;
     showAlert(msg,"success");toast(msg);setStatus("متصل بالمصدر المركزي المشترك","ok");
     $("payerPanel").scrollIntoView({behavior:"smooth",block:"start"});
   }catch(err){
@@ -3803,12 +3726,10 @@ $("initMetricCount").addEventListener("click",()=>{state.init.metric="count";ren
 $("initFileInput").addEventListener("change",(e)=>handleInitFile(e.target.files&&e.target.files[0]));
 $("initConfirmAddBtn").addEventListener("click",confirmInitAdd);
 $("initClearPreviewBtn").addEventListener("click",clearInitPreview);
-$("refreshBtn4").addEventListener("click",()=>refreshData({message:"تم تحديث البيانات من المصدر المركزي."}));
 $("payerMetricValue").addEventListener("click",()=>{state.payerMetric="value";renderPayerPanel();});
 $("payerMetricCount").addEventListener("click",()=>{state.payerMetric="count";renderPayerPanel();});
 document.querySelectorAll("[data-payer-download]").forEach(btn=>btn.addEventListener("click",()=>handlePayerDownload(btn.getAttribute("data-payer-download"))));
 $("payerFileInput").addEventListener("change",(e)=>handlePayerFile(e.target.files&&e.target.files[0]));
-$("payerAnalyzePasteBtn").addEventListener("click",analyzePayerPaste);
 $("payerConfirmAddBtn").addEventListener("click",confirmPayerAdd);
 $("payerClearPreviewBtn").addEventListener("click",clearPayerPreview);
 refreshData();
