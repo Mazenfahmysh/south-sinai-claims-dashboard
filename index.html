@@ -3076,7 +3076,7 @@ function renderRevTarget(){
   const w=1100,h=640,left=240,right=60,top=90,bottom=170,pw=w-left-right,ph=h-top-bottom;
   const maxV=Math.max(1,...data.flatMap(d=>[d.target,d.actual])), slot=pw/data.length, barW=Math.min(54,slot*.32);
   let svg='<svg class="trend-svg" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="المستهدف مقابل الفعلي لكل مجموعة إيرادات">';
-  for(let i=0;i<=4;i++){const y=top+ph-(ph*i/4);svg+='<line x1="'+left+'" y1="'+y+'" x2="'+(w-right)+'" y2="'+y+'" stroke="var(--border)"/><text x="'+(left-18)+'" y="'+(y+6)+'" text-anchor="end" direction="ltr" unicode-bidi="plaintext" fill="var(--dim)" font-size="20" font-family="IBM Plex Mono">'+compact(maxV*i/4)+'</text>';}
+  for(let i=0;i<=4;i++){const y=top+ph-(ph*i/4);svg+='<line x1="'+left+'" y1="'+y+'" x2="'+(w-right)+'" y2="'+y+'" stroke="var(--border)"/>';}
   data.forEach((d,i)=>{
     const cx=left+slot*i+slot/2, th=d.target/maxV*ph, ah=d.actual/maxV*ph;
     svg+='<rect x="'+(cx-barW-3)+'" y="'+(top+ph-th)+'" width="'+barW+'" height="'+th+'" rx="6" fill="#c9a227"><title>'+esc(d.group)+' — المستهدف: '+fmtMoney(d.target)+' جنيه</title></rect>';
@@ -3086,6 +3086,7 @@ function renderRevTarget(){
     const shortName={"التأمين الصحي الشامل & خدمات طبية جهات أخرى":["التأمين الشامل","وخدمات أخرى"],"التعاقدات & النقدي":["التعاقدات","والنقدي"],"السياحة العلاجية":["السياحة","العلاجية"],"الايرادات الغير طبية":["الإيرادات","غير الطبية"],"التدريب":["التدريب"]}[d.group]||[d.group];
     shortName.forEach((line,li)=>{svg+='<text x="'+cx+'" y="'+(h-104+li*32)+'" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="var(--ink)" font-size="21" font-weight="700">'+esc(line)+'</text>';});
   });
+  for(let i=0;i<=4;i++){const y=top+ph-(ph*i/4);svg+='<text x="'+(left-18)+'" y="'+(y+6)+'" text-anchor="end" direction="ltr" unicode-bidi="plaintext" fill="var(--ink)" font-size="20" font-weight="700" font-family="IBM Plex Mono" style="paint-order:stroke;stroke:var(--surface);stroke-width:7px">'+compact(maxV*i/4)+'</text>';}
   svg+='</svg>';
   $("revTargetChart").innerHTML=svg;
   $("revTargetTable").innerHTML='<div class="rev-scroll" tabindex="0"><table class="rev-detail"><thead><tr><th>المجموعة</th><th class="num">المستهدف (جنيه)</th><th class="num">الفعلي (جنيه)</th><th class="num">نسبة التحقيق</th><th class="num">الفرق عن المستهدف</th></tr></thead><tbody>'+
