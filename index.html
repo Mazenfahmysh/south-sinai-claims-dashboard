@@ -338,382 +338,7 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
           <button class="btn" id="analyzePasteBtn" type="button">معاينة البيانات الملصقة</button>
         </div>
       </div>
-
-      <div class="grid add-grid" style="margin-top:16px">
-        <div>
-          <label for="fallbackMonth">شهر المطالبة إذا لم يوجد عمود شهر في الشيت</label>
-          <input id="fallbackMonth" type="month">
-          <p class="muted small" id="detectedMonthHint"></p>
-        </div>
-        <div>
-          <label for="addedBy">اسم اللي بيضيف (اختياري)</label>
-          <input id="addedBy" type="text" maxlength="80" placeholder="مثال: أحمد — إدارة المطالبات">
-        </div>
-      </div>
-
-      <div id="previewBox" hidden>
-        <div class="preview-stats">
-          <div class="stat"><span>صفوف صالحة للإضافة</span><b id="pvValid">0</b></div>
-          <div class="stat"><span>مكررة ستُستبعد</span><b id="pvDup">0</b></div>
-          <div class="stat"><span>مرفوضة</span><b id="pvRejected">0</b></div>
-          <div class="stat"><span>صفوف إجمالي/توقيع تخطيناها</span><b id="pvSkipped">0</b></div>
-        </div>
-        <div id="previewDetails"></div>
-        <div class="downloads" style="margin-top:16px">
-          <button class="btn primary" id="confirmAddBtn" type="button">تأكيد الإضافة للكل</button>
-          <button class="btn" id="clearPreviewBtn" type="button">إلغاء المعاينة</button>
-        </div>
-        <p class="muted small" id="addStatus" aria-live="polite"></p>
-      </div>
-    </section>
-
-    <section class="card section">
-      <div class="card-head">
-        <div><h2>سجل الدفعات</h2><p>كل دفعة مضافة من اللينك تظهر هنا. حذف دفعة غير أساسية ينعكس عند الكل.</p></div>
-        <button class="btn small" id="refreshBtn2" type="button">تحديث</button>
-      </div>
-      <div id="batchesList"></div>
-    </section>
-
-    <section class="card section" id="add-payer-section">
-      <div class="card-head">
-        <div>
-          <h2>إضافة شيت Total Claims (جهة التحمل) للبيانات المشتركة</h2>
-          <p>ارفع ملف Total Claims Submission بنفس الشكل (.xlsx) أو CSV، أو الصق جدول Sheet1. هتتقرأ Sheet1 بس، وتتحول الأعمدة العريضة لصفوف جهة تحمل، مع تجاهل صفوف الإجمالي والشهور الفاضية/الصفرية، ومعاينة وفحص مكرر قبل الإرسال. بعد التأكيد الإضافة هتسمع عند الكل وتظهر في Panel جهة التحمل مع اختيار المستشفى.</p>
-        </div>
-      </div>
-
-      <div class="grid add-grid">
-        <div class="file-box">
-          <label for="payerFileInput">رفع ملف Total Claims</label>
-          <input id="payerFileInput" type="file" accept=".xlsx,.csv,.tsv,.txt">
-          <p class="muted small">الشكل المتوقع: Sheet1 فيها المستشفى، الشهر (شهر الخدمة)، وبعده كل جهة تحمل في عمودين عدد/قيمة: تأمين شامل داخل/خارج المحافظة، خارجي إلكتروني، التأمين القديم، قوائم الانتظار، نفقة الدولة، التعاقدات الخاصة، منظمة الصحة العالمية، السياحة العلاجية، برايفت كاش، أخرى، والإجماليات. شيتات زي MedTourism_Calc هتتتجاهل. ملفات ‎.xls القديمة حوّلها إلى ‎.xlsx أو CSV أولاً.</p>
-        </div>
-        <div>
-          <label for="payerPasteInput">أو الصق جدول Sheet1 هنا</label>
-          <textarea id="payerPasteInput" placeholder="المستشفى&#9;الشهر&#9;تأمين شامل داخل المحافظة&#9;&#9;تأمين شامل خارج المحافظة"></textarea>
-          <button class="btn" id="payerAnalyzePasteBtn" type="button">معاينة البيانات الملصقة</button>
-        </div>
-      </div>
-
-      <div class="grid add-grid" style="margin-top:16px">
-        <div>
-          <label for="payerAddedBy">اسم اللي بيضيف (اختياري)</label>
-          <input id="payerAddedBy" type="text" maxlength="80" placeholder="مثال: أحمد — إدارة المطالبات">
-        </div>
-        <div>
-          <p class="muted small" id="payerDetectedHint">جهات التحمل المتاحة حالياً لسبع جهات: شرم الشيخ الدولي، رأس سدر، طابا، مجمع الفيروز، سانت كاترين، نويبع، والرعاية الأولية — من يناير حتى نوفمبر 2026 حسب شهر الخدمة.</p>
-        </div>
-      </div>
-
-      <div id="payerPreviewBox" hidden>
-        <div class="preview-stats">
-          <div class="stat"><span>صفوف جهة تحمل صالحة</span><b id="ppvValid">0</b></div>
-          <div class="stat"><span>مكررة ستُستبعد</span><b id="ppvDup">0</b></div>
-          <div class="stat"><span>مرفوضة</span><b id="ppvRejected">0</b></div>
-          <div class="stat"><span>صفوف إجمالي/فاضية تخطيناها</span><b id="ppvSkipped">0</b></div>
-        </div>
-        <div id="payerPreviewDetails"></div>
-        <div class="downloads" style="margin-top:16px">
-          <button class="btn primary" id="payerConfirmAddBtn" type="button">تأكيد الإضافة للكل</button>
-          <button class="btn" id="payerClearPreviewBtn" type="button">إلغاء المعاينة</button>
-        </div>
-        <p class="muted small" id="payerAddStatus" aria-live="polite"></p>
-      </div>
-    </section>
-
-    <section class="card section">
-      <div class="card-head">
-        <div><h2>سجل دفعات جهة التحمل</h2><p>كل دفعة Total Claims مضافة من اللينك تظهر هنا. حذف دفعة غير أساسية ينعكس عند الكل.</p></div>
-        <button class="btn small" id="refreshBtn4" type="button">تحديث</button>
-      </div>
-      <div id="payerBatchesList"></div>
-    </section>
-
-    <section class="section">
-      <div class="notes">
-        <div class="note"><b>سبتمبر 2026:</b> لا توجد بيانات شهر مطالبة سبتمبر 2026 في المصدر الحالي.</div>
-        <div class="note"><b>أغسطس 2026:</b> توجد 28 صفاً صفرياً ضمن بيانات الشهر، وهي محسوبة كما وردت ولا تضيف عدداً أو قيمة.</div>
-      </div>
-    </section>
-    </div>
-
-    <div id="initiativesPanel" role="tabpanel" aria-labelledby="tabInitiatives" hidden>
-      <div id="initApiAlert" class="alert warn" hidden></div>
-
-      <section class="grid init-filters" aria-label="فلاتر المبادرات وتنظيم الأسرة">
-        <div class="card">
-          <label for="initSearchInput">بحث عن مبادرة / خدمة</label>
-          <input id="initSearchInput" type="search" placeholder="اكتب جزءاً من الاسم…" autocomplete="off">
-          <div class="muted small" id="initSearchHint"></div>
-        </div>
-        <div class="card">
-          <label for="initServiceSelect">نوع المبادرة / الخدمة</label>
-          <select id="initServiceSelect"></select>
-        </div>
-        <div class="card">
-          <label for="initYearSelect">السنة</label>
-          <select id="initYearSelect"></select>
-        </div>
-        <div class="card">
-          <label for="initMonthSelect">الشهر</label>
-          <select id="initMonthSelect"></select>
-        </div>
-      </section>
-
-      <p class="selection-line" id="initSelectionLine"></p>
-      <section class="grid kpis" aria-label="إجمالي الشهر المختار للمبادرات">
-        <article class="kpi">
-          <div class="label" id="initCountLabel">إجمالي العدد في الشهر</div>
-          <div class="value" id="initTotalCount">—</div>
-          <div class="unit" id="initCountUnit">خدمة / مستفيد في الشهر المختار</div>
-        </article>
-        <article class="kpi alt">
-          <div class="label" id="initValueLabel">إجمالي القيمة في الشهر</div>
-          <div class="value" id="initTotalValue">—</div>
-          <div class="unit" id="initValueUnit">جنيه — إجمالي القيمة (العدد × السعر)</div>
-        </article>
-      </section>
-
-      <section class="card section" id="init-downloads">
-        <div class="card-head">
-          <div><h2>استخراج وتنزيل المبادرات حسب فلترك</h2><p>التنزيل يتم مباشرة على جهازك ولا يغيّر البيانات المشتركة.</p></div>
-        </div>
-        <div class="downloads">
-          <button class="btn primary" data-init-download="xlsx" type="button">نتيجة الفلتر Excel</button>
-          <button class="btn" data-init-download="csv" type="button">نتيجة الفلتر CSV</button>
-          <button class="btn" data-init-download="pdf" type="button">ملخص PDF</button>
-          <button class="btn" data-init-download="txt" type="button">ملخص نصي</button>
-          <button class="btn" data-init-download="breakdownPng" type="button">Chart التقسيمة PNG</button>
-          <button class="btn" data-init-download="trendPng" type="button">Chart الاتجاه الشهري PNG</button>
-          <button class="btn" data-init-download="allXlsx" type="button">كل بيانات المبادرات Excel</button>
-          <button class="btn" data-init-download="template" type="button">نموذج شيت مبادرات فارغ</button>
-        </div>
-        <p class="muted small" id="initDownloadStatus" aria-live="polite"></p>
-      </section>
-
-      <section class="grid two section">
-        <article class="card">
-          <div class="card-head">
-            <div><h2>تقسيمة الشهر حسب نوع المبادرة / الخدمة</h2><p id="initBreakdownSubtitle"></p></div>
-            <div class="toggle" aria-label="مقياس رسم تقسيمة المبادرات">
-              <button id="initMetricValue" type="button" aria-pressed="true">القيمة</button>
-              <button id="initMetricCount" type="button" aria-pressed="false">العدد</button>
-            </div>
-          </div>
-          <div id="initBreakdownChart"></div>
-          <div id="initBreakdownTable"></div>
-        </article>
-
-        <article class="card">
-          <div class="card-head">
-            <div><h2 id="initTrendTitle">الاتجاه الشهري</h2><p>الأعمدة لإجمالي القيمة، والخط للعدد، عبر الشهور الموجودة في المصدر.</p></div>
-            <button class="btn small" data-init-download="trendPng" type="button">تنزيل PNG</button>
-          </div>
-          <div class="legend"><span><span class="swatch"></span>إجمالي القيمة</span><span><span class="line-swatch"></span>العدد</span></div>
-          <div id="initTrendChart"></div>
-          <p class="muted small" id="initTrendNote"></p>
-        </article>
-      </section>
-
-      <section class="card section">
-        <div class="card-head">
-          <div><h2 id="initMonthsTitle">كل الشهور</h2><p id="initMonthsSubtitle"></p></div>
-        </div>
-        <div id="initMonthsTable"></div>
-      </section>
-
-      <section class="card section" id="add-init-section">
-        <div class="card-head">
-          <div>
-            <h2>إضافة شيت مبادرات وتنظيم أسرة للبيانات المشتركة</h2>
-            <p>ارفع Excel ‏(.xlsx) أو CSV، أو الصق جدولاً. لو الملف فيه شيتات شهرية متعددة هتتقرأ كلها، مع تجاهل شيتات الإجمالي والشيتات الفاضية/الصفرية، ومعاينة وفحص مكرر قبل الإرسال. بعد التأكيد الإضافة هتسمع عند الكل.</p>
-          </div>
-          <button class="btn" data-init-download="template" type="button">تنزيل النموذج الفارغ</button>
-        </div>
-
-        <div class="grid add-grid">
-          <div class="file-box">
-            <label for="initFileInput">رفع ملف مبادرات</label>
-            <input id="initFileInput" type="file" accept=".xlsx,.csv,.tsv,.txt">
-            <p class="muted small">الشكل المتوقع زي ملف المطالبة المالية لخدمات تنظيم الأسرة والمبادرات: اسم الخدمة، عدد، سعر، إجمالي، وشهر/سنة الشيت من اسم الشيت أو عنوانه. ملفات ‎.xls القديمة حوّلها إلى ‎.xlsx أو CSV أولاً.</p>
-          </div>
-          <div>
-            <label for="initPasteInput">أو الصق بيانات الجدول هنا</label>
-            <textarea id="initPasteInput" placeholder="اسم الخدمة&#9;عدد&#9;سعر&#9;إجمالي"></textarea>
-            <button class="btn" id="initAnalyzePasteBtn" type="button">معاينة البيانات الملصقة</button>
-          </div>
-        </div>
-
-        <div class="grid add-grid" style="margin-top:16px">
-          <div>
-            <label for="initFallbackMonth">الشهر إذا لم يُعرف من اسم الشيت أو العنوان</label>
-            <input id="initFallbackMonth" type="month">
-            <p class="muted small" id="initDetectedMonthHint"></p>
-          </div>
-          <div>
-            <label for="initAddedBy">اسم اللي بيضيف (اختياري)</label>
-            <input id="initAddedBy" type="text" maxlength="80" placeholder="مثال: أحمد — إدارة المطالبات">
-          </div>
-        </div>
-
-        <div id="initPreviewBox" hidden>
-          <div class="preview-stats">
-            <div class="stat"><span>صفوف صالحة للإضافة</span><b id="ipvValid">0</b></div>
-            <div class="stat"><span>مكررة ستُستبعد</span><b id="ipvDup">0</b></div>
-            <div class="stat"><span>مرفوضة</span><b id="ipvRejected">0</b></div>
-            <div class="stat"><span>شيتات/صفوف تخطيناها</span><b id="ipvSkipped">0</b></div>
-          </div>
-          <div id="initPreviewDetails"></div>
-          <div class="downloads" style="margin-top:16px">
-            <button class="btn primary" id="initConfirmAddBtn" type="button">تأكيد الإضافة للكل</button>
-            <button class="btn" id="initClearPreviewBtn" type="button">إلغاء المعاينة</button>
-          </div>
-          <p class="muted small" id="initAddStatus" aria-live="polite"></p>
-        </div>
-      </section>
-
-      <section class="card section">
-        <div class="card-head">
-          <div><h2>سجل دفعات المبادرات</h2><p>كل دفعة مبادرات مضافة من اللينك تظهر هنا. حذف دفعة غير أساسية ينعكس عند الكل.</p></div>
-          <button class="btn small" id="refreshBtn3" type="button">تحديث</button>
-        </div>
-        <div id="initBatchesList"></div>
-      </section>
-
-      <section class="section">
-        <div class="notes">
-          <div class="note"><b>إجمالي القيمة:</b> هو عمود «إجمالي» في شيت المبادرات (العدد × السعر)، ومعروض هنا باسم إجمالي القيمة وليس القيمة المحصلة.</div>
-          <div class="note"><b>استقلالية القسم:</b> أرقام المبادرات وتنظيم الأسرة لا تدخل في إجماليات مطالبات المنشآت، والعكس صحيح.</div>
-        </div>
-      </section>
-    </div>
-
-    <div id="revenuePanel" role="tabpanel" aria-labelledby="tabRevenue" hidden>
-      <div id="revApiAlert" class="alert warn" hidden></div>
-
-      <section class="grid rev-filters" aria-label="فلاتر الإيرادات المالية الشهرية">
-        <div class="card">
-          <label for="revYearSelect">السنة</label>
-          <select id="revYearSelect"></select>
-        </div>
-        <div class="card">
-          <label for="revMonthSelect">الشهر</label>
-          <select id="revMonthSelect"></select>
-        </div>
-      </section>
-
-      <p class="selection-line" id="revSelectionLine"></p>
-      <section class="grid rev-kpis" aria-label="إجمالي إيرادات الشهر المختار">
-        <article class="kpi">
-          <div class="label">إجمالي الإيرادات المالية (الفعلي)</div>
-          <div class="value" id="revTotalValue">—</div>
-          <div class="unit">جنيه — مجموع كل أعمدة الإيرادات شامل التدريب</div>
-        </article>
-        <article class="kpi alt">
-          <div class="label">مقارنة بالشهر السابق</div>
-          <div class="value" id="revPrevDelta" style="font-size:clamp(1.5rem,4vw,2.4rem)">—</div>
-          <div class="unit" id="revPrevNote">—</div>
-        </article>
-        <article class="kpi alt">
-          <div class="label">أكبر مجموعة إيرادات</div>
-          <div class="value" id="revTopGroup" style="font-family:inherit;direction:rtl;text-align:right;font-size:clamp(1.3rem,3.4vw,2rem)">—</div>
-          <div class="unit" id="revTopGroupNote">—</div>
-        </article>
-      </section>
-
-      <section class="card section" id="rev-downloads">
-        <div class="card-head">
-          <div><h2>استخراج الشهر جاهز للعرض التقديمي</h2><p>Excel وCSV وPNG وPDF وباوربوينت PPTX للشهر المختار، أو PPTX لكل الشهور. التنزيل على جهازك ولا يغيّر البيانات المشتركة.</p></div>
-        </div>
-        <div class="downloads">
-          <button class="btn primary" data-rev-download="pptx" type="button">PowerPoint الشهر PPTX</button>
-          <button class="btn primary" data-rev-download="pptxAll" type="button">PowerPoint كل الشهور PPTX</button>
-          <button class="btn" data-rev-download="xlsx" type="button">الشهر Excel</button>
-          <button class="btn" data-rev-download="csv" type="button">الشهر CSV</button>
-          <button class="btn" data-rev-download="pdf" type="button">ملخص الشهر PDF</button>
-          <button class="btn" data-rev-download="groupPng" type="button">Chart المجموعات PNG</button>
-          <button class="btn" data-rev-download="trendPng" type="button">Chart الاتجاه الشهري PNG</button>
-          <button class="btn" data-rev-download="slidePng" type="button">سلايد الشهر PNG</button>
-          <button class="btn" data-rev-download="allXlsx" type="button">كل الشهور Excel</button>
-        </div>
-        <p class="muted small" id="revDownloadStatus" aria-live="polite"></p>
-      </section>
-
-      <section class="card section">
-        <div class="card-head">
-          <div><h2>جدول الإيرادات بتقسيمة يوليو 2026 الموحدة</h2><p id="revMergedSubtitle">الهيدر المدمج فوق، وتحته أعمدة الإيرادات التابعة له، ثم القيمة ونسبة كل عمود من إجمالي الشهر.</p></div>
-        </div>
-        <div id="revMergedTable"></div>
-        <div id="revDetailTable" style="margin-top:18px"></div>
-      </section>
-
-      <section class="grid two section">
-        <article class="card">
-          <div class="card-head">
-            <div><h2>تقسيمة الشهر حسب مجموعة الإيرادات</h2><p id="revGroupSubtitle"></p></div>
-            <button class="btn small" data-rev-download="groupPng" type="button">تنزيل PNG</button>
-          </div>
-          <div id="revGroupChart"></div>
-        </article>
-        <article class="card">
-          <div class="card-head">
-            <div><h2>المستهدف مقابل الفعلي لكل مجموعة</h2><p id="revTargetSubtitle"></p></div>
-            <button class="btn small" data-rev-download="targetPng" type="button">تنزيل PNG</button>
-          </div>
-          <div class="target-legend"><span><span class="swatch" style="background:#c9a227"></span>المستهدف</span><span><span class="swatch" style="background:#0fb6c9"></span>الفعلي</span></div>
-          <div id="revTargetChart"></div>
-          <div id="revTargetTable" style="margin-top:18px"></div>
-        </article>
-      </section>
-
-      <section class="card section">
-        <div class="card-head">
-          <div><h2>الاتجاه الشهري للإجمالي والمجموعات</h2><p>أعمدة إجمالي الإيرادات لكل شهر موجود في المصدر.</p></div>
-          <button class="btn small" data-rev-download="trendPng" type="button">تنزيل PNG</button>
-        </div>
-        <div id="revTrendChart"></div>
-        <p class="muted small" id="revTrendNote"></p>
-      </section>
-
-      <section class="card section">
-        <div class="card-head">
-          <div><h2>كل الشهور حسب مجموعة الإيرادات</h2><p>قيمة كل مجموعة وإجمالي الشهر، بتقسيمة يوليو الموحدة.</p></div>
-        </div>
-        <div id="revMonthsTable"></div>
-      </section>
-
-      <section class="card section" id="add-revenue-section">
-        <div class="card-head">
-          <div>
-            <h2>إضافة شيت إيرادات مالية للبيانات المشتركة</h2>
-            <p>ارفع ملف الإيرادات بنفس الشكل (.xlsx) أو CSV، أو الصق جدول شهر واحد. هتتقرأ شيتات الشهور بس، ويتاخد صف «الإجمالي» فقط من كل شيت، وتتعاد ترتيب الأعمدة على تقسيمة يوليو 2026، مع تجاهل «القائمة الموحدة» وشيت الإجمالي العام، ومعاينة وفحص مكرر قبل الإرسال. بعد التأكيد الإضافة هتسمع عند الكل.</p>
-          </div>
-        </div>
-        <div class="grid add-grid">
-          <div class="file-box">
-            <label for="revFileInput">رفع ملف إيرادات مالية</label>
-            <input id="revFileInput" type="file" accept=".xlsx,.csv,.tsv,.txt">
-            <p class="muted small">الشكل المتوقع: شيت لكل شهر فيه صف هيدر مدمج وصف أعمدة الإيرادات وصف «الإجمالي» في الآخر. ملفات ‎.xls القديمة حوّلها إلى ‎.xlsx أو CSV أولاً.</p>
-          </div>
-          <div>
-            <label for="revPasteInput">أو الصق جدول شهر واحد هنا</label>
-            <textarea id="revPasteInput" placeholder="المنشآت&#9;مطالبات تأمين صحي شامل - ورقية&#9;مطالبات تأمين صحي شامل - الكترونية&#9;…"></textarea>
-            <button class="btn" id="revAnalyzePasteBtn" type="button">معاينة البيانات الملصقة</button>
-          </div>
-        </div>
-        <div class="grid add-grid" style="margin-top:16px">
-          <div>
-            <label for="revFallbackMonth">الشهر إذا لم يُعرف من اسم الشيت أو عنوانه</label>
-            <input id="revFallbackMonth" type="month">
-            <p class="muted small" id="revDetectedHint"></p>
-          </div>
-          <div>
-            <label for="revAddedBy">اسم اللي بيضيف (اختياري)</label>
-            <input id="revAddedBy" type="text" maxlength="80" placeholder="مثال: أحمد — الإدارة المالية">
-          </div>
-        </div>
-        <div id="revPreviewBox" hidden>
+<div id="revPreviewBox" hidden>
           <div class="preview-stats">
             <div class="stat"><span>صفوف إيرادات صالحة</span><b id="rpvValid">0</b></div>
             <div class="stat"><span>مكررة ستُستبعد</span><b id="rpvDup">0</b></div>
@@ -727,14 +352,6 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
           </div>
           <p class="muted small" id="revAddStatus" aria-live="polite"></p>
         </div>
-      </section>
-
-      <section class="card section">
-        <div class="card-head">
-          <div><h2>سجل دفعات الإيرادات</h2><p>كل دفعة إيرادات مضافة من اللينك تظهر هنا. حذف دفعة غير أساسية ينعكس عند الكل.</p></div>
-          <button class="btn small" id="refreshBtn5" type="button">تحديث</button>
-        </div>
-        <div id="revBatchesList"></div>
       </section>
     </div>
   </div>
@@ -2974,7 +2591,7 @@ function renderRevenue(){
     alertBox.hidden=false;
     alertBox.innerHTML="<b>لا توجد بيانات إيرادات مالية في المصدر المركزي بعد.</b> أضف أول شيت إيرادات من قسم الإضافة بالأسفل.";
   }else alertBox.hidden=true;
-  renderRevFilters(); renderRevSelection(); renderRevMerged(); renderRevGroupChart(); renderRevTarget(); renderRevTrend(); renderRevMonthsTable(); renderRevBatches();
+  renderRevFilters(); renderRevSelection(); renderRevMerged(); renderRevGroupChart(); renderRevTarget(); renderRevTrend(); renderRevMonthsTable();
   if(state.rev.preview)updateRevConfirmState();
 }
 function renderRevFilters(){
@@ -3145,21 +2762,6 @@ function renderRevMonthsTable(){
     $("revSelectionLine").scrollIntoView({behavior:"smooth",block:"center"});
   }));
 }
-function renderRevBatches(){
-  const batches=[...state.revenueBatches].filter(b=>String(b.status||"active")!=="deleted")
-    .sort((a,b)=>String(b.added_at||"").localeCompare(String(a.added_at||"")));
-  if(!batches.length){ $("revBatchesList").innerHTML='<p class="muted">'+(state.revenueLoaded?"لا يوجد سجل دفعات إيرادات نشطة بعد.":"في انتظار وصول سجل دفعات الإيرادات من المصدر المركزي.")+"</p>"; return; }
-  $("revBatchesList").innerHTML=batches.map(b=>{
-    const id=String(b.batch_id||""); const status=String(b.status||"active");
-    const canDelete=id&&id!=="BASE"&&!id.startsWith("BASE")&&status!=="deleted";
-    const monthsText=displayClaimMonths(b.months||b.month||b.revenue_months||"—");
-    return '<div class="batch"><div><b>'+esc(b.file_name||"شيت إيرادات مالية")+'</b> <span class="badge'+(status==="deleted"?" deleted":"")+'">'+(status==="deleted"?"محذوفة":(id==="BASE"||id.startsWith("BASE"))?"بيانات أساسية":"نشطة")+'</span>'+
-      '<div class="muted small">الدفعة: <span class="mono">'+esc(id)+'</span> · أضافها: '+esc(b.added_by||"—")+' · الوقت: '+esc(formatDateTime(b.added_at))+'</div>'+
-      '<div class="muted small">شهر/شهور الإيرادات: '+esc(monthsText)+' · الصفوف: '+fmtInt(b.rows)+(b.value_total!==undefined&&b.value_total!==""?' · الإجمالي: '+fmtMoney(toNumber(b.value_total))+' جنيه':"")+"</div></div>"+
-      (canDelete?'<button type="button" class="btn danger" data-delete-rev-batch="'+esc(id)+'">حذف الدفعة</button>':"")+"</div>";
-  }).join("");
-  document.querySelectorAll("[data-delete-rev-batch]").forEach(btn=>btn.addEventListener("click",()=>openDeleteModal(btn.getAttribute("data-delete-rev-batch"),"revenue")));
-}
 
 /* ---------------- Revenue upload parsing ---------------- */
 function revRowKey(r){ return [r.month,revCategoryKey(r.category)].join("|"); }
@@ -3281,7 +2883,7 @@ function showRevPreview(analysis,source){
   html+=detailList("شيتات تخطيناها",analysis.skipped,x=>"<li>"+esc(x.sheet)+": "+esc(x.reason)+"</li>");
   if(!analysis.valid.length&&!analysis.monthSummaries.length)html+='<p class="muted">لم يتم العثور على شيتات شهور إيرادات صالحة في هذا الملف.</p>';
   $("revPreviewDetails").innerHTML=html;
-  $("revDetectedHint").textContent=analysis.monthSummaries.length?("الشهور المكتشفة: "+analysis.monthSummaries.map(s=>monthLabel(s.month)+" ("+s.month+")").join("، ")):"";
+  if($("revDetectedHint"))$("revDetectedHint").textContent=analysis.monthSummaries.length?("الشهور المكتشفة: "+analysis.monthSummaries.map(s=>monthLabel(s.month)+" ("+s.month+")").join("، ")):"";
   updateRevConfirmState();
   $("revPreviewBox").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -3300,24 +2902,18 @@ async function handleRevFile(file){
     else if(lower.endsWith(".xls"))throw new Error("ملفات .xls القديمة غير مدعومة في القارئ الآمن؛ احفظ الملف بصيغة .xlsx أو CSV وارفعه تاني.");
     else throw new Error("صيغة الملف غير مدعومة. ارفع .xlsx أو .csv.");
     state.rev.upload={fileName:file.name,sheets};
-    showRevPreview(analyzeRevenueSheets(sheets,file.name,$("revFallbackMonth").value||null),{fileName:file.name});
+    showRevPreview(analyzeRevenueSheets(sheets,file.name,null),{fileName:file.name});
     setStatus("متصل بالمصدر المركزي المشترك","ok");
   }catch(err){
     state.rev.upload=null;
     showAlert(err.message||String(err),"error");setStatus("تعذر قراءة ملف الإيرادات","err");
   }
 }
-function analyzeRevPaste(){
-  const text=$("revPasteInput").value.trim();
-  if(!text){toast("الصق جدول شهر الإيرادات أولاً.");return;}
-  state.rev.upload={fileName:"بيانات ملصقة",sheets:[{name:"بيانات ملصقة",rows:parseDelimited(text)}]};
-  showRevPreview(analyzeRevenueSheets(state.rev.upload.sheets,"بيانات ملصقة",$("revFallbackMonth").value||null),{fileName:"بيانات ملصقة"});
-}
 async function confirmRevAdd(){
   if(!state.rev.preview||!state.rev.preview.valid.length||state.busy||!state.revenueLoaded)return;
   const rows=state.rev.preview.valid.map(r=>({...r}));
   const fileName=state.rev.previewSource?state.rev.previewSource.fileName:"شيت إيرادات مالية";
-  const addedBy=$("revAddedBy").value.trim()||"زائر اللينك";
+  const addedBy="زائر اللينك";
   const expectedKeys=new Set(rows.map(revRowKey));
   state.busy=true;updateDownloadButtons();updateRevConfirmState();
   $("revAddStatus").textContent="جاري إرسال دفعة الإيرادات للمصدر المركزي والتحقق من ظهورها عند الكل…";
@@ -3334,10 +2930,10 @@ async function confirmRevAdd(){
       }
       return false;
     },7);
-    if(!verified)throw new Error("لم يظهر تأكيد إضافة الإيرادات من المصدر المركزي بعد. اضغط تحديث البيانات وتحقق من سجل دفعات الإيرادات قبل إعادة الإرسال؛ فحص المكرر سيمنع التكرار لو كانت وصلت.");
+    if(!verified)throw new Error("لم يظهر تأكيد إضافة الإيرادات من المصدر المركزي بعد. اضغط تحديث البيانات قبل إعادة الإرسال؛ فحص المكرر سيمنع التكرار لو كانت وصلت.");
     state.rev.month=rows[0].month;ensureRevenueSelection();renderAll();
     const msg="تمت إضافة دفعة الإيرادات وتأكد ظهورها في المصدر المركزي"+(foundBatch&&foundBatch.batch_id?" (دفعة "+foundBatch.batch_id+")":"")+". دلوقتي ظاهرة عند الكل.";
-    clearRevPreview();$("revFileInput").value="";$("revPasteInput").value="";state.rev.upload=null;
+    clearRevPreview();$("revFileInput").value="";state.rev.upload=null;
     showAlert(msg,"success");toast(msg);setStatus("متصل بالمصدر المركزي المشترك","ok");
     $("revenuePanel").scrollIntoView({behavior:"smooth",block:"start"});
   }catch(err){
@@ -3756,7 +3352,6 @@ $("tabClaims").addEventListener("click",()=>switchTab("claims"));
 $("tabInitiatives").addEventListener("click",()=>switchTab("initiatives"));
 $("tabRevenue").addEventListener("click",()=>switchTab("revenue"));
 $("heroRevBtn").addEventListener("click",()=>{switchTab("revenue");$("revenuePanel").scrollIntoView({behavior:"smooth",block:"start"});});
-$("refreshBtn5").addEventListener("click",()=>refreshData({message:"تم تحديث البيانات من المصدر المركزي."}));
 $("revYearSelect").addEventListener("change",(e)=>{
   const months=revMonthsList().filter(m=>m.startsWith(e.target.value+"-"));
   const same=e.target.value+"-"+state.rev.month.slice(5,7);
@@ -3770,13 +3365,6 @@ $("revYearSelect").addEventListener("change",(e)=>{
 $("revMonthSelect").addEventListener("change",(e)=>{state.rev.month=e.target.value;renderRevenue();updateDownloadButtons();});
 document.querySelectorAll("[data-rev-download]").forEach(btn=>btn.addEventListener("click",()=>handleRevDownload(btn.getAttribute("data-rev-download"))));
 $("revFileInput").addEventListener("change",(e)=>handleRevFile(e.target.files&&e.target.files[0]));
-$("revAnalyzePasteBtn").addEventListener("click",analyzeRevPaste);
-$("revFallbackMonth").addEventListener("change",()=>{
-  if(state.rev.upload){
-    const analysis=analyzeRevenueSheets(state.rev.upload.sheets,state.rev.upload.fileName,$("revFallbackMonth").value||null);
-    showRevPreview(analysis,{fileName:state.rev.upload.fileName});
-  }
-});
 $("revConfirmAddBtn").addEventListener("click",confirmRevAdd);
 $("revClearPreviewBtn").addEventListener("click",clearRevPreview);
 $("heroInitBtn").addEventListener("click",()=>{switchTab("initiatives");$("initiativesPanel").scrollIntoView({behavior:"smooth",block:"start"});});
