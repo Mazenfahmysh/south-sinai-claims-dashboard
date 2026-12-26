@@ -1028,7 +1028,7 @@ function renderTrend(){
   data.forEach((d,i)=>{ const cx=left+slot*i+slot/2, cy=top+ph-d.count/maxC*ph; svg+='<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="var(--amber)"><title>'+esc(monthLabel(d.month))+": العدد "+fmtInt(d.count)+'</title></circle>'; });
   svg+="</svg>";
   $("trendChart").innerHTML=svg;
-  $("trendNote").textContent="الشهور المعروضة هي شهور المطالبة الموجودة في المصدر؛ سبتمبر 2026 غير موجود، لذلك لا يظهر كشهر صفري.";
+  $("trendNote").textContent="الشهور المعروضة هي شهور المطالبة الموجودة في المصدر.";
 }
 function compact(n){ if(Math.abs(n)>=1e6)return (n/1e6).toFixed(1)+"M"; if(Math.abs(n)>=1e3)return Math.round(n/1e3)+"K"; return String(Math.round(n)); }
 function renderFacilities(){
