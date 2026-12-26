@@ -246,19 +246,6 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
     </section>
 
     <p class="selection-line" id="selectionLine"></p>
-    <section class="grid kpis" aria-label="إجمالي الاختيار">
-      <article class="kpi">
-        <div class="label">إجمالي العدد</div>
-        <div class="value" id="totalCount">—</div>
-        <div class="unit">مطالبة في شهر المطالبة المختار</div>
-      </article>
-      <article class="kpi alt">
-        <div class="label">إجمالي القيمة المحصلة</div>
-        <div class="value" id="totalValue">—</div>
-        <div class="unit">جنيه — وليست قيمة المساهمة</div>
-      </article>
-    </section>
-
     <section class="card section" id="payerPanel" aria-label="تقسيمة المطالبات حسب جهة التحمل">
       <div class="card-head">
         <div>
@@ -943,8 +930,6 @@ function renderSelection(){
     (rows.length?"":" — لا توجد صفوف لهذه المنشأة في هذا الشهر.");
   $("monthTotalValue").textContent=fmtMoney(mt.value)+" جنيه";
   $("monthTotalHint").textContent="كل المنشآت · شهر مطالبة "+monthLabel(state.month)+" ("+state.month+")";
-  $("totalCount").textContent=fmtInt(t.count);
-  $("totalValue").textContent=fmtMoney(t.value);
   $("deptSubtitle").textContent=state.hospital+" · "+monthLabel(state.month)+" · نسبة المنشأة من قيمة كل المنشآت في الشهر: "+fmtPct(t.value,mt.value);
   $("facilitiesSubtitle").textContent=monthLabel(state.month)+" ("+state.month+") · إجمالي الشهر "+fmtInt(mt.count)+" مطالبة / "+fmtMoney(mt.value)+" جنيه";
 }
@@ -1012,7 +997,7 @@ function renderFacilities(){
     list.map(x=>'<tr'+(x.hospital===state.hospital?' class="selected"':"")+'><td><button type="button" class="facility-btn" data-hospital="'+esc(x.hospital)+'">'+esc(x.hospital)+'</button></td><td class="num">'+fmtInt(x.count)+'</td><td class="num">'+fmtMoney(x.value)+'</td><td class="num">'+fmtPct(x.value,mt.value)+"</td></tr>").join("")+"</tbody></table>";
   document.querySelectorAll("[data-hospital]").forEach(btn=>btn.addEventListener("click",()=>{
     state.hospital=btn.getAttribute("data-hospital"); renderAll();
-    document.querySelector(".kpis").scrollIntoView({behavior:"smooth",block:"center"});
+    document.querySelector("#payerPanel").scrollIntoView({behavior:"smooth",block:"center"});
   }));
 }
 function renderSourceRows(){
