@@ -2134,6 +2134,18 @@ function renderElectronicForm(){
   const months=[...new Set(state.payerClaims.filter(r=>r.payer_type==="grand").map(r=>r.service_month))].sort();
   m.innerHTML=months.map(x=>'<option value="'+x+'"'+(x===curM?" selected":"")+'>'+esc(monthLabel(x))+" ("+x+")</option>").join("");
   if(!curM&&months.length)m.value=months[months.length-1];
+  fillElecCurrent();
+}
+let elecFilledFor="";
+function fillElecCurrent(force){
+  const key=$("elecFacilitySelect").value,month=$("elecMonthSelect").value;
+  if(!key||!month)return;
+  const id=key+"|"+month;
+  if(!force&&elecFilledFor===id)return;
+  elecFilledFor=id;
+  const cur=elecCurrent(key,month).electronic;
+  $("elecCountInput").value=cur.count;
+  $("elecValueInput").value=cur.value;
 }
 function buildElecPreview(items,sourceName){
   const updates=[],errors=[];
@@ -3944,6 +3956,8 @@ document.querySelectorAll("[data-payer-download]").forEach(btn=>btn.addEventList
 $("payerFileInput").addEventListener("change",(e)=>handlePayerFile(e.target.files&&e.target.files[0]));
 $("payerConfirmAddBtn").addEventListener("click",confirmPayerAdd);
 $("payerClearPreviewBtn").addEventListener("click",clearPayerPreview);
+$("elecFacilitySelect").addEventListener("change",()=>fillElecCurrent(true));
+$("elecMonthSelect").addEventListener("change",()=>fillElecCurrent(true));
 $("elecPreviewBtn").addEventListener("click",()=>buildElecPreview([{key:$("elecFacilitySelect").value,month:$("elecMonthSelect").value,count:$("elecCountInput").value,value:$("elecValueInput").value}],"فورم تحديث خارجي إلكتروني"));
 $("elecFileInput").addEventListener("change",(e)=>handleElecFile(e.target.files&&e.target.files[0]));
 $("elecConfirmBtn").addEventListener("click",confirmElecUpdate);
