@@ -821,10 +821,22 @@ function canonicalFacilityName(raw){
   const cleaned=String(raw||"").replace(/\s+/g," ").trim();
   return FACILITY_CANONICAL[cleaned]||FACILITY_CANONICAL_NORM[normalizeAr(cleaned)]||cleaned;
 }
+const DEPT_CANONICAL={
+  "عيادات خارجية بإفادة":"عيادات خارجية","عيادات خارجيه بافاده":"عيادات خارجية","خارجي بإفادة":"عيادات خارجية","خارجي بافاده":"عيادات خارجية",
+  "خارجي ( عيادات )":"عيادات خارجية","خارجي (عيادات)":"عيادات خارجية","خارجي عيادات":"عيادات خارجية",
+  "موافقات مسبقة":"أدوية موافقات مسبقة","موافقات مسبقه":"أدوية موافقات مسبقة","أدوية موافقات":"أدوية موافقات مسبقة","ادويه موافقات":"أدوية موافقات مسبقة",
+  "ملخص خروج":"أدوية ملخص خروج","ملخص الخروج":"أدوية ملخص خروج","أدوية ملخص":"أدوية ملخص خروج","ادويه ملخص":"أدوية ملخص خروج"
+};
+const DEPT_CANONICAL_NORM={};
+Object.keys(DEPT_CANONICAL).forEach(k=>{DEPT_CANONICAL_NORM[normalizeAr(k)]=DEPT_CANONICAL[k];});
+function canonicalDepartmentName(raw){
+  const cleaned=String(raw||"").replace(/\s+/g," ").trim();
+  return DEPT_CANONICAL[cleaned]||DEPT_CANONICAL_NORM[normalizeAr(cleaned)]||cleaned;
+}
 function normalizeClaim(r){
   return {
     claim_month:normalizeClaimMonthValue(r.claim_month), hospital:canonicalFacilityName(r.hospital),
-    department:String(r.department||"").trim(), count:Number(r.count)||0, value:Number(r.value)||0,
+    department:canonicalDepartmentName(r.department), count:Number(r.count)||0, value:Number(r.value)||0,
     contribution:Number(r.contribution)||0, delivery_date:r.delivery_date||"",
     source_label:String(r.source_label||""), source_file:String(r.source_file||""),
     source_sheet:String(r.source_sheet||""), source_row:r.source_row ?? "",
@@ -1259,15 +1271,16 @@ function parseClaimMonth(cell){
   return detectMonthInText(s);
 }
 const DEPT_SYNONYMS={
-  "داخلي":"داخلي","عيادات خارجيه":"عيادات خارجية","خارجي":"خارجي","خارجي بافاده":"خارجي بإفادة",
-  "خارجي افاده":"خارجي بإفادة","عيادات خارجيه بافاده":"عيادات خارجية بإفادة","عيادات خارجيه افاده":"عيادات خارجية بإفادة",
+  "داخلي":"داخلي","عيادات خارجيه":"عيادات خارجية","خارجي":"خارجي","خارجي بافاده":"عيادات خارجية",
+  "خارجي افاده":"عيادات خارجية","عيادات خارجيه بافاده":"عيادات خارجية","عيادات خارجيه افاده":"عيادات خارجية",
   "طواري":"طوارئ","طواريء":"طوارئ","طوارئ":"طوارئ","غسيل كلي":"غسيل كلوي","غسيل كلوي":"غسيل كلوي",
-  "ادويه ملخص خروج":"أدوية ملخص خروج","ملخص خروج":"ملخص خروج","موافقات مسبقه":"موافقات مسبقة",
+  "ادويه ملخص خروج":"أدوية ملخص خروج","ملخص خروج":"أدوية ملخص خروج","موافقات مسبقه":"أدوية موافقات مسبقة","ادويه موافقات":"أدوية موافقات مسبقة","خارجي ( عيادات )":"عيادات خارجية",
   "ادويه موافقات مسبقه":"أدوية موافقات مسبقة","علاج طبيعي":"علاج طبيعي","اجهزه تعويضيه":"أجهزة تعويضية",
   "مطالبه مستلزمات":"مطالبة مستلزمات","مستلزمات":"مطالبة مستلزمات"
 };
 function canonicalDept(raw,existing){
   const cleaned=String(raw||"").replace(/\s+/g," ").trim(), key=normalizeAr(cleaned);
+  const canon=canonicalDepartmentName(cleaned); if(canon!==cleaned)return canon;
   const found=existing.find(d=>normalizeAr(d)===key); if(found)return found;
   if(DEPT_SYNONYMS[key])return DEPT_SYNONYMS[key];
   if(key.startsWith("خارجي ")){
