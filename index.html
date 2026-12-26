@@ -194,6 +194,7 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
 @media print{.hero-actions,.downloads,.tabs,#add-section,#add-init-section,#add-payer-section,#add-revenue-section,.toast{display:none!important}body{background:#fff}.card,.hero{box-shadow:none}.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact;min-height:300px}}
 .init-pies{display:grid;grid-template-columns:1fr 1fr;gap:16px}.init-pie h3{text-align:center;margin:4px 0 8px}@media(max-width:620px){.init-pies{grid-template-columns:1fr}}
 .filter-total{font-size:1.35rem;font-weight:800;color:var(--accent-strong,#0b5f6e);line-height:1.5;padding:6px 0}
+tfoot .total-row td{background:var(--surface-2,#eef6fb);border-top:2px solid var(--accent,#0aa6c2);font-weight:700}
 </style>
 </head>
 <body>
@@ -1032,7 +1033,7 @@ function renderFacilities(){
   list.sort((a,b)=>b.value-a.value||b.count-a.count);
   if(!list.length){ $("facilitiesTable").innerHTML='<p class="muted">لا توجد منشآت مطابقة في هذا الشهر.</p>'; return; }
   $("facilitiesTable").innerHTML='<table><thead><tr><th>المنشأة</th><th class="num">العدد</th><th class="num">القيمة المحصلة</th><th class="num">نسبة قيمة الشهر</th></tr></thead><tbody>'+
-    list.map(x=>'<tr'+(x.hospital===state.hospital?' class="selected"':"")+'><td><button type="button" class="facility-btn" data-hospital="'+esc(x.hospital)+'">'+esc(x.hospital)+'</button></td><td class="num">'+fmtInt(x.count)+'</td><td class="num">'+fmtMoney(x.value)+'</td><td class="num">'+fmtPct(x.value,mt.value)+"</td></tr>").join("")+"</tbody></table>";
+    list.map(x=>'<tr'+(x.hospital===state.hospital?' class="selected"':"")+'><td><button type="button" class="facility-btn" data-hospital="'+esc(x.hospital)+'">'+esc(x.hospital)+'</button></td><td class="num">'+fmtInt(x.count)+'</td><td class="num">'+fmtMoney(x.value)+'</td><td class="num">'+fmtPct(x.value,mt.value)+"</td></tr>").join("")+'</tbody><tfoot><tr class="total-row"><td><b>الإجمالي</b></td><td class="num"><b>'+fmtInt(mt.count)+'</b></td><td class="num"><b>'+fmtMoney(mt.value)+'</b></td><td class="num"><b>100%</b></td></tr></tfoot></table>';
   document.querySelectorAll("[data-hospital]").forEach(btn=>btn.addEventListener("click",()=>{
     state.hospital=btn.getAttribute("data-hospital"); renderAll();
     document.querySelector("#payerPanel").scrollIntoView({behavior:"smooth",block:"center"});
