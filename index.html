@@ -269,6 +269,79 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
       <p class="muted small" id="payerDownloadStatus" aria-live="polite"></p>
     </section>
 
+    <section class="card section" id="add-payer-section">
+      <div class="card-head">
+        <div>
+          <h2>إضافة شيت Total Claims (جهة التحمل) للبيانات المشتركة</h2>
+          <p>ارفع ملف Total Claims Submission بنفس الشكل (.xlsx) أو CSV. هتتقرأ Sheet1 بس، وتتحول الأعمدة العريضة لصفوف جهة تحمل، مع تجاهل صفوف الإجمالي والشهور الفاضية/الصفرية، ومعاينة وفحص مكرر قبل الإرسال. بعد التأكيد الإضافة هتسمع عند الكل وتظهر في Panel جهة التحمل مع اختيار المستشفى.</p>
+        </div>
+      </div>
+
+      <div class="grid add-grid">
+        <div class="file-box">
+          <label for="payerFileInput">رفع ملف Total Claims</label>
+          <input id="payerFileInput" type="file" accept=".xlsx,.csv,.tsv,.txt">
+          <p class="muted small">الشكل المتوقع: Sheet1 فيها المستشفى، الشهر (شهر الخدمة)، وبعده كل جهة تحمل في عمودين عدد/قيمة: تأمين شامل داخل/خارج المحافظة، خارجي إلكتروني (Bulk Upload)، التأمين القديم، قوائم الانتظار، نفقة الدولة، التعاقدات الخاصة، منظمة الصحة العالمية، السياحة العلاجية، برايفت كاش، أخرى، والإجماليات. شيتات زي MedTourism_Calc هتتتجاهل. ملفات ‎.xls القديمة حوّلها إلى ‎.xlsx أو CSV أولاً.</p>
+        </div>
+      </div>
+
+      <div id="payerPreviewBox" hidden>
+        <div class="preview-stats">
+          <div class="stat"><span>صفوف جهة تحمل صالحة</span><b id="ppvValid">0</b></div>
+          <div class="stat"><span>مكررة ستُستبعد</span><b id="ppvDup">0</b></div>
+          <div class="stat"><span>مرفوضة</span><b id="ppvRejected">0</b></div>
+          <div class="stat"><span>صفوف إجمالي/فاضية تخطيناها</span><b id="ppvSkipped">0</b></div>
+        </div>
+        <div id="payerPreviewDetails"></div>
+        <div class="downloads" style="margin-top:16px">
+          <button class="btn primary" id="payerConfirmAddBtn" type="button">تأكيد الإضافة للكل</button>
+          <button class="btn" id="payerClearPreviewBtn" type="button">إلغاء المعاينة</button>
+        </div>
+        <p class="muted small" id="payerAddStatus" aria-live="polite"></p>
+      </div>
+    </section>
+
+
+    <section class="card section" id="electronic-update-section">
+      <div class="card-head">
+        <div>
+          <h2>تحديث خارجي إلكتروني (Bulk Upload) فقط</h2>
+          <p>لما أرقام الخارجي الإلكتروني توصل بعد رفع شيت Total Claims، حدّثها هنا من غير ما ترفع الشيت كله تاني. التحديث هيتسجل في المصدر المركزي ويظهر عند الكل، وهيعيد حساب إجمالي مطالبات الشامل والإجمالي العام لنفس المنشأة وشهر الخدمة.</p>
+        </div>
+      </div>
+      <div class="grid add-grid">
+        <div class="file-box">
+          <label for="elecFacilitySelect">المنشأة / الجهة</label>
+          <select id="elecFacilitySelect"></select>
+          <label for="elecMonthSelect">شهر الخدمة</label>
+          <select id="elecMonthSelect"></select>
+          <label for="elecCountInput">العدد</label>
+          <input id="elecCountInput" type="number" min="0" step="1" inputmode="numeric" placeholder="مثال: 8000">
+          <label for="elecValueInput">القيمة</label>
+          <input id="elecValueInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثال: 2500000">
+          <div class="downloads" style="margin-top:12px">
+            <button class="btn primary" id="elecPreviewBtn" type="button">معاينة التحديث</button>
+          </div>
+        </div>
+        <div class="file-box">
+          <label for="elecFileInput">أو ارفع Excel صغير بالأرقام بس</label>
+          <input id="elecFileInput" type="file" accept=".xlsx,.csv,.tsv,.txt">
+          <p class="muted small">الأعمدة: المنشأة / شهر الخدمة / العدد / القيمة. صف لكل منشأة وشهر.</p>
+          <div class="downloads" style="margin-top:12px">
+            <button class="btn" id="elecTemplateBtn" type="button">تنزيل نموذج Excel صغير</button>
+          </div>
+        </div>
+      </div>
+      <div id="elecPreviewBox" hidden>
+        <div id="elecPreviewDetails"></div>
+        <div class="downloads" style="margin-top:16px">
+          <button class="btn primary" id="elecConfirmBtn" type="button">تأكيد التحديث للكل</button>
+          <button class="btn" id="elecClearBtn" type="button">إلغاء المعاينة</button>
+        </div>
+        <p class="muted small" id="elecStatus" aria-live="polite"></p>
+      </div>
+    </section>
+
     <section class="card section" id="downloads">
       <div class="card-head">
         <div><h2>استخراج وتنزيل حسب فلترك</h2><p>التنزيل يتم مباشرة على جهازك ولا يغيّر البيانات المشتركة.</p></div>
@@ -356,79 +429,6 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
           <button class="btn" id="clearPreviewBtn" type="button">إلغاء المعاينة</button>
         </div>
         <p class="muted small" id="addStatus" aria-live="polite"></p>
-      </div>
-    </section>
-
-    <section class="card section" id="add-payer-section">
-      <div class="card-head">
-        <div>
-          <h2>إضافة شيت Total Claims (جهة التحمل) للبيانات المشتركة</h2>
-          <p>ارفع ملف Total Claims Submission بنفس الشكل (.xlsx) أو CSV. هتتقرأ Sheet1 بس، وتتحول الأعمدة العريضة لصفوف جهة تحمل، مع تجاهل صفوف الإجمالي والشهور الفاضية/الصفرية، ومعاينة وفحص مكرر قبل الإرسال. بعد التأكيد الإضافة هتسمع عند الكل وتظهر في Panel جهة التحمل مع اختيار المستشفى.</p>
-        </div>
-      </div>
-
-      <div class="grid add-grid">
-        <div class="file-box">
-          <label for="payerFileInput">رفع ملف Total Claims</label>
-          <input id="payerFileInput" type="file" accept=".xlsx,.csv,.tsv,.txt">
-          <p class="muted small">الشكل المتوقع: Sheet1 فيها المستشفى، الشهر (شهر الخدمة)، وبعده كل جهة تحمل في عمودين عدد/قيمة: تأمين شامل داخل/خارج المحافظة، خارجي إلكتروني (Bulk Upload)، التأمين القديم، قوائم الانتظار، نفقة الدولة، التعاقدات الخاصة، منظمة الصحة العالمية، السياحة العلاجية، برايفت كاش، أخرى، والإجماليات. شيتات زي MedTourism_Calc هتتتجاهل. ملفات ‎.xls القديمة حوّلها إلى ‎.xlsx أو CSV أولاً.</p>
-        </div>
-      </div>
-
-      <div id="payerPreviewBox" hidden>
-        <div class="preview-stats">
-          <div class="stat"><span>صفوف جهة تحمل صالحة</span><b id="ppvValid">0</b></div>
-          <div class="stat"><span>مكررة ستُستبعد</span><b id="ppvDup">0</b></div>
-          <div class="stat"><span>مرفوضة</span><b id="ppvRejected">0</b></div>
-          <div class="stat"><span>صفوف إجمالي/فاضية تخطيناها</span><b id="ppvSkipped">0</b></div>
-        </div>
-        <div id="payerPreviewDetails"></div>
-        <div class="downloads" style="margin-top:16px">
-          <button class="btn primary" id="payerConfirmAddBtn" type="button">تأكيد الإضافة للكل</button>
-          <button class="btn" id="payerClearPreviewBtn" type="button">إلغاء المعاينة</button>
-        </div>
-        <p class="muted small" id="payerAddStatus" aria-live="polite"></p>
-      </div>
-    </section>
-
-
-    <section class="card section" id="electronic-update-section">
-      <div class="card-head">
-        <div>
-          <h2>تحديث خارجي إلكتروني (Bulk Upload) فقط</h2>
-          <p>لما أرقام الخارجي الإلكتروني توصل بعد رفع شيت Total Claims، حدّثها هنا من غير ما ترفع الشيت كله تاني. التحديث هيتسجل في المصدر المركزي ويظهر عند الكل، وهيعيد حساب إجمالي مطالبات الشامل والإجمالي العام لنفس المنشأة وشهر الخدمة.</p>
-        </div>
-      </div>
-      <div class="grid add-grid">
-        <div class="file-box">
-          <label for="elecFacilitySelect">المنشأة / الجهة</label>
-          <select id="elecFacilitySelect"></select>
-          <label for="elecMonthSelect">شهر الخدمة</label>
-          <select id="elecMonthSelect"></select>
-          <label for="elecCountInput">العدد</label>
-          <input id="elecCountInput" type="number" min="0" step="1" inputmode="numeric" placeholder="مثال: 8000">
-          <label for="elecValueInput">القيمة</label>
-          <input id="elecValueInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثال: 2500000">
-          <div class="downloads" style="margin-top:12px">
-            <button class="btn primary" id="elecPreviewBtn" type="button">معاينة التحديث</button>
-          </div>
-        </div>
-        <div class="file-box">
-          <label for="elecFileInput">أو ارفع Excel صغير بالأرقام بس</label>
-          <input id="elecFileInput" type="file" accept=".xlsx,.csv,.tsv,.txt">
-          <p class="muted small">الأعمدة: المنشأة / شهر الخدمة / العدد / القيمة. صف لكل منشأة وشهر.</p>
-          <div class="downloads" style="margin-top:12px">
-            <button class="btn" id="elecTemplateBtn" type="button">تنزيل نموذج Excel صغير</button>
-          </div>
-        </div>
-      </div>
-      <div id="elecPreviewBox" hidden>
-        <div id="elecPreviewDetails"></div>
-        <div class="downloads" style="margin-top:16px">
-          <button class="btn primary" id="elecConfirmBtn" type="button">تأكيد التحديث للكل</button>
-          <button class="btn" id="elecClearBtn" type="button">إلغاء المعاينة</button>
-        </div>
-        <p class="muted small" id="elecStatus" aria-live="polite"></p>
       </div>
     </section>
 
