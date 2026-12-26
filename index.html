@@ -391,6 +391,47 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
       </div>
     </section>
 
+
+    <section class="card section" id="electronic-update-section">
+      <div class="card-head">
+        <div>
+          <h2>تحديث خارجي إلكتروني (Bulk Upload) فقط</h2>
+          <p>لما أرقام الخارجي الإلكتروني توصل بعد رفع شيت Total Claims، حدّثها هنا من غير ما ترفع الشيت كله تاني. التحديث هيتسجل في المصدر المركزي ويظهر عند الكل، وهيعيد حساب إجمالي مطالبات الشامل والإجمالي العام لنفس المنشأة وشهر الخدمة.</p>
+        </div>
+      </div>
+      <div class="grid add-grid">
+        <div class="file-box">
+          <label for="elecFacilitySelect">المنشأة / الجهة</label>
+          <select id="elecFacilitySelect"></select>
+          <label for="elecMonthSelect">شهر الخدمة</label>
+          <select id="elecMonthSelect"></select>
+          <label for="elecCountInput">العدد</label>
+          <input id="elecCountInput" type="number" min="0" step="1" inputmode="numeric" placeholder="مثال: 8000">
+          <label for="elecValueInput">القيمة</label>
+          <input id="elecValueInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثال: 2500000">
+          <div class="downloads" style="margin-top:12px">
+            <button class="btn primary" id="elecPreviewBtn" type="button">معاينة التحديث</button>
+          </div>
+        </div>
+        <div class="file-box">
+          <label for="elecFileInput">أو ارفع Excel صغير بالأرقام بس</label>
+          <input id="elecFileInput" type="file" accept=".xlsx,.csv,.tsv,.txt">
+          <p class="muted small">الأعمدة: المنشأة / شهر الخدمة / العدد / القيمة. صف لكل منشأة وشهر.</p>
+          <div class="downloads" style="margin-top:12px">
+            <button class="btn" id="elecTemplateBtn" type="button">تنزيل نموذج Excel صغير</button>
+          </div>
+        </div>
+      </div>
+      <div id="elecPreviewBox" hidden>
+        <div id="elecPreviewDetails"></div>
+        <div class="downloads" style="margin-top:16px">
+          <button class="btn primary" id="elecConfirmBtn" type="button">تأكيد التحديث للكل</button>
+          <button class="btn" id="elecClearBtn" type="button">إلغاء المعاينة</button>
+        </div>
+        <p class="muted small" id="elecStatus" aria-live="polite"></p>
+      </div>
+    </section>
+
     <section class="section">
       <div class="notes">
         <div class="note"><b>سبتمبر 2026:</b> لا توجد بيانات شهر مطالبة سبتمبر 2026 في المصدر الحالي.</div>
@@ -914,7 +955,7 @@ function trendData(){
   const byMonth=aggregate(state.claims.filter(r=>r.hospital===state.hospital),r=>r.claim_month);
   return months.map(m=>({month:m,label:monthShort(m),count:(byMonth.get(m)||{}).count||0,value:(byMonth.get(m)||{}).value||0}));
 }
-function renderAll(){ renderFilters(); renderSelection(); renderPayerPanel(); renderDept(); renderTrend(); renderFacilities(); renderSourceRows(); renderInitiatives(); renderRevenue(); updateDownloadButtons(); }
+function renderAll(){ renderFilters(); renderSelection(); renderPayerPanel(); renderDept(); renderTrend(); renderFacilities(); renderSourceRows(); renderElectronicForm(); renderInitiatives(); renderRevenue(); updateDownloadButtons(); }
 function renderFilters(){
   const hospitals=uniqueSorted(state.claims.map(r=>r.hospital));
   $("hospitalSelect").innerHTML=hospitals.map(h=>'<option value="'+esc(h)+'"'+(h===state.hospital?" selected":"")+'>'+esc(h)+'</option>').join("");
@@ -2071,6 +2112,116 @@ async function confirmPayerAdd(){
   }finally{
     state.busy=false;updateDownloadButtons();updatePayerConfirmState();
   }
+}
+
+
+/* ---------------- Electronic outpatient (Bulk Upload) late update ---------------- */
+let elecPreview=null;
+function elecCurrent(key,month){
+  const rows=state.payerClaims.filter(r=>(r.facility_key===key||payerKeyForName(r.facility)===key)&&r.service_month===month);
+  const sum=(pred)=>rows.filter(pred).reduce((a,r)=>({count:a.count+r.count,value:a.value+r.value}),{count:0,value:0});
+  return {
+    electronic:sum(r=>payerCanonicalLabel(r.payer,r.payer_type)==="خارجي إلكتروني (Bulk Upload)"),
+    subtotal:sum(r=>payerCanonicalLabel(r.payer,r.payer_type)==="إجمالي مطالبات الشامل"),
+    grand:sum(r=>r.payer_type==="grand"),
+    hasGrand:rows.some(r=>r.payer_type==="grand")
+  };
+}
+function renderElectronicForm(){
+  const f=$("elecFacilitySelect"),m=$("elecMonthSelect"); if(!f||!m)return;
+  const curF=f.value,curM=m.value;
+  f.innerHTML=Object.keys(PAYER_FACILITY_LABELS).map(k=>'<option value="'+k+'"'+(k===curF?" selected":"")+'>'+esc(PAYER_FACILITY_LABELS[k])+'</option>').join("");
+  const months=[...new Set(state.payerClaims.filter(r=>r.payer_type==="grand").map(r=>r.service_month))].sort();
+  m.innerHTML=months.map(x=>'<option value="'+x+'"'+(x===curM?" selected":"")+'>'+esc(monthLabel(x))+" ("+x+")</option>").join("");
+  if(!curM&&months.length)m.value=months[months.length-1];
+}
+function buildElecPreview(items,sourceName){
+  const updates=[],errors=[];
+  const seen=new Set();
+  items.forEach((it,i)=>{
+    const key=it.key||payerKeyForName(it.facility||"");
+    const month=it.month;
+    const count=Number(it.count),value=Number(it.value);
+    if(!key){errors.push("صف "+(i+1)+": منشأة غير معروفة "+(it.facility||""));return;}
+    if(!/^\d{4}-\d{2}$/.test(month||"")){errors.push("صف "+(i+1)+": شهر خدمة غير معروف");return;}
+    if(!(count>=0)||!(value>=0)||(count===0&&value===0)){errors.push("صف "+(i+1)+": العدد والقيمة لازم يكونوا أرقام موجبة");return;}
+    const id=key+"|"+month;
+    if(seen.has(id)){errors.push("صف "+(i+1)+": تكرار لنفس المنشأة والشهر في نفس الملف");return;}
+    seen.add(id);
+    const cur=elecCurrent(key,month);
+    if(!cur.hasGrand){errors.push(PAYER_FACILITY_LABELS[key]+" · "+monthLabel(month)+": لا توجد بيانات جهة تحمل لهذا الشهر أصلاً، ارفع شيت Total Claims الأول");return;}
+    const dCount=Math.round((count-cur.electronic.count)*100)/100;
+    const dValue=Math.round((value-cur.electronic.value)*100)/100;
+    if(dCount===0&&dValue===0){errors.push(PAYER_FACILITY_LABELS[key]+" · "+monthLabel(month)+": نفس الرقم الموجود حالياً، لا يوجد تغيير");return;}
+    if(dCount<0||dValue<0){errors.push(PAYER_FACILITY_LABELS[key]+" · "+monthLabel(month)+": الرقم الجديد أقل من الموجود حالياً، وده تصحيح بالسالب محتاج مراجعة يدوية");return;}
+    updates.push({key,facility:PAYER_FACILITY_LABELS[key],month,count,value,cur,dCount,dValue});
+  });
+  elecPreview={updates,errors,sourceName};
+  const box=$("elecPreviewBox");box.hidden=false;
+  let h='<p><b>المصدر:</b> '+esc(sourceName)+'</p>';
+  if(updates.length){
+    h+='<table class="payer-table"><thead><tr><th>المنشأة</th><th>شهر الخدمة</th><th class="num">العدد الحالي</th><th class="num">العدد الجديد</th><th class="num">القيمة الحالية</th><th class="num">القيمة الجديدة</th></tr></thead><tbody>'+
+      updates.map(u=>'<tr><td>'+esc(u.facility)+'</td><td>'+esc(monthLabel(u.month))+' <span class="mono">('+u.month+')</span></td><td class="num">'+fmtInt(u.cur.electronic.count)+'</td><td class="num"><b>'+fmtInt(u.count)+'</b></td><td class="num">'+fmtMoney(u.cur.electronic.value)+'</td><td class="num"><b>'+fmtMoney(u.value)+'</b></td></tr>').join("")+'</tbody></table>';
+    const overwrite=updates.filter(u=>u.cur.electronic.count>0||u.cur.electronic.value>0);
+    if(overwrite.length)h+='<div class="alert warn">تنبيه: '+fmtInt(overwrite.length)+' تحديث هيستبدل رقم خارجي إلكتروني موجود أصلاً مش صفر. راجع المعاينة قبل التأكيد.</div>';
+    h+='<p class="muted small">بعد التأكيد هيتحدث الخارجي الإلكتروني، وإجمالي مطالبات الشامل، والإجمالي العام لنفس المنشأة والشهر عند الكل.</p>';
+  }
+  if(errors.length)h+='<h3>لن يتم تحديثها</h3><ul class="list">'+errors.map(e=>'<li>'+esc(e)+'</li>').join("")+'</ul>';
+  $("elecPreviewDetails").innerHTML=h;
+  $("elecConfirmBtn").disabled=!updates.length||state.busy;
+  $("elecStatus").textContent=updates.length?"راجع المعاينة، وبعد التأكيد هيتسجل التحديث في المصدر المركزي ويظهر عند الكل.":"لا توجد تحديثات صالحة في هذه المعاينة.";
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function clearElecPreview(){elecPreview=null;$("elecPreviewBox").hidden=true;$("elecStatus").textContent="";}
+async function confirmElecUpdate(){
+  if(!elecPreview||!elecPreview.updates.length||state.busy)return;
+  const rows=[];
+  elecPreview.updates.forEach(u=>{
+    const base={facility_key:u.key,facility:u.facility,service_month:u.month,count:u.dCount,value:u.dValue,source_file:elecPreview.sourceName,source_sheet:"تحديث خارجي إلكتروني"};
+    rows.push({...base,payer:"خارجي الكتروني",payer_type:"detail"});
+    rows.push({...base,payer:"اجمالي مطالبات الشامل",payer_type:"subtotal"});
+    rows.push({...base,payer:"الاجمالي",payer_type:"grand"});
+  });
+  state.busy=true;$("elecConfirmBtn").disabled=true;
+  $("elecStatus").textContent="جاري تسجيل تحديث الخارجي الإلكتروني في المصدر المركزي والتحقق من ظهوره عند الكل…";
+  try{
+    await postToCentral({action:"addPayerBatch",added_by:"زائر اللينك",file_name:elecPreview.sourceName,rows});
+    const targets=elecPreview.updates.map(u=>({key:u.key,month:u.month,count:u.count,value:u.value}));
+    const verified=await pollVerify(()=>targets.every(t=>{const c=elecCurrent(t.key,t.month).electronic;return Math.abs(c.count-t.count)<0.01&&Math.abs(c.value-t.value)<0.01;}),7);
+    if(!verified)throw new Error("لم يظهر تأكيد التحديث من المصدر المركزي بعد. اضغط تحديث البيانات وتحقق قبل إعادة الإرسال.");
+    const msg="تم تحديث خارجي إلكتروني (Bulk Upload) وتأكد ظهوره في المصدر المركزي عند الكل.";
+    clearElecPreview();$("elecFileInput").value="";renderAll();
+    showAlert(msg,"success");toast(msg);
+    $("payerPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(err){
+    $("elecStatus").textContent=err.message||String(err);
+    showAlert(err.message||String(err),"error");
+  }finally{state.busy=false;if(elecPreview)$("elecConfirmBtn").disabled=!elecPreview.updates.length;}
+}
+async function handleElecFile(file){
+  if(!file)return;
+  try{
+    const lower=file.name.toLowerCase();let sheets;
+    if(lower.endsWith(".xlsx"))sheets=await readXlsx(await file.arrayBuffer());
+    else if(lower.endsWith(".csv")||lower.endsWith(".tsv")||lower.endsWith(".txt"))sheets=[{name:"CSV",rows:parseDelimited(await file.text())}];
+    else throw new Error("صيغة الملف غير مدعومة. ارفع .xlsx أو .csv.");
+    const rows=(sheets[0]&&sheets[0].rows)||[];
+    let hi=-1,cols=null;
+    for(let i=0;i<Math.min(rows.length,10);i++){
+      const cells=(rows[i]||[]).map(c=>normalizeAr(cellText(c)));
+      const find=(words)=>cells.findIndex(c=>words.some(w=>c.includes(w)));
+      const f=find(["منشاه","مستشفي","جهه"]),m=find(["شهر"]),c=find(["عدد"]),v=find(["قيمه"]);
+      if(f>=0&&m>=0&&c>=0&&v>=0){hi=i;cols={f,m,c,v};break;}
+    }
+    if(hi<0)throw new Error("لم نتعرف على أعمدة الملف الصغير. لازم الأعمدة تكون: المنشأة / شهر الخدمة / العدد / القيمة.");
+    const items=[];
+    for(let i=hi+1;i<rows.length;i++){
+      const r=rows[i]||[];if(r.every(c=>cellText(c)===""))continue;
+      const mc=r[cols.m];
+      items.push({facility:cellText(r[cols.f]),month:typeof mc==="number"?(excelSerialToYearMonth(mc)||parseClaimMonth(mc)):parseClaimMonth(mc),count:parseNumber(r[cols.c]),value:parseNumber(r[cols.v])});
+    }
+    buildElecPreview(items,file.name);
+  }catch(err){showAlert(err.message||String(err),"error");}
 }
 
 /* ---------------- Payer downloads ---------------- */
@@ -3793,6 +3944,11 @@ document.querySelectorAll("[data-payer-download]").forEach(btn=>btn.addEventList
 $("payerFileInput").addEventListener("change",(e)=>handlePayerFile(e.target.files&&e.target.files[0]));
 $("payerConfirmAddBtn").addEventListener("click",confirmPayerAdd);
 $("payerClearPreviewBtn").addEventListener("click",clearPayerPreview);
+$("elecPreviewBtn").addEventListener("click",()=>buildElecPreview([{key:$("elecFacilitySelect").value,month:$("elecMonthSelect").value,count:$("elecCountInput").value,value:$("elecValueInput").value}],"فورم تحديث خارجي إلكتروني"));
+$("elecFileInput").addEventListener("change",(e)=>handleElecFile(e.target.files&&e.target.files[0]));
+$("elecConfirmBtn").addEventListener("click",confirmElecUpdate);
+$("elecClearBtn").addEventListener("click",clearElecPreview);
+$("elecTemplateBtn").addEventListener("click",()=>downloadBlob("نموذج-تحديث-خارجي-إلكتروني.csv",new Blob(["\ufeffالمنشأة,شهر الخدمة,العدد,القيمة\nمستشفى شرم الشيخ الدولي,2026-07,,\n"],{type:"text/csv;charset=utf-8"})));
 refreshData();
 </script>
 </body>
