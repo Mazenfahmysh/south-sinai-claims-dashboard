@@ -357,6 +357,7 @@ tfoot .total-row td{background:var(--surface2);color:var(--ink);border-top:2px s
         <button class="btn" data-download="txt" type="button">ملخص نصي</button>
         <button class="btn" data-download="deptPng" type="button">Chart القسم PNG</button>
         <button class="btn" data-download="trendPng" type="button">Chart الاتجاه PNG</button>
+        <button class="btn" data-download="sameMonthPng" type="button">Chart مقارنة نفس الشهر PNG</button>
         <button class="btn" data-download="allXlsx" type="button">كل البيانات Excel</button>
         <button class="btn" data-download="template" type="button">نموذج شيت مطابقة فارغ</button>
       </div>
@@ -384,7 +385,7 @@ tfoot .total-row td{background:var(--surface2);color:var(--ink);border-top:2px s
         <div class="legend"><span><span class="swatch"></span>القيمة المحصلة</span><span><span class="line-swatch"></span>العدد</span></div>
         <div id="trendChart"></div>
         <p class="muted small" id="trendNote"></p>
-        <div class="card-head" style="margin-top:18px"><div><h2 id="sameMonthTitle">مقارنة نفس الشهر عبر السنوات</h2><p>الأعمدة للقيمة المحصلة، والخط للعدد، لنفس شهر المطالبة في كل سنة موجودة في المصدر.</p></div></div>
+        <div class="card-head" style="margin-top:18px"><div><h2 id="sameMonthTitle">مقارنة نفس الشهر عبر السنوات</h2><p>الأعمدة للقيمة المحصلة، والخط للعدد، لنفس شهر المطالبة في كل سنة موجودة في المصدر.</p></div><button class="btn small" data-download="sameMonthPng" type="button">تنزيل PNG</button></div>
         <div id="sameMonthChart"></div>
         <div id="sameMonthTable"></div>
       </article>
@@ -1765,6 +1766,33 @@ async function drawTrendChart(){
   ctx.fillText("العدد",countX-58,legendY);
   chartFooter(ctx,width,height);return canvas;
 }
+
+async function drawSameMonthChart(){
+  await document.fonts.ready;
+  const mm=String(state.month||"").slice(5,7);
+  const years=[...new Set(state.claims.map(r=>r.claim_month.slice(0,4)))].sort();
+  const byMonth=aggregate(state.claims.filter(r=>r.hospital===state.hospital),r=>r.claim_month);
+  const data=years.map(y=>{const a=byMonth.get(y+"-"+mm)||{count:0,value:0};return{label:y,count:a.count||0,value:a.value||0};});
+  const width=1800,height=1050,made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
+  const top=chartHeader(ctx,width,"مقارنة شهر "+(MONTH_NAMES[Number(mm)-1]||mm)+" عبر السنوات — "+state.hospital,"الأعمدة للقيمة المحصلة (جنيه)، والخط للعدد");
+  const plotLeft=150,plotRight=width-150,plotTop=top+70,plotBottom=height-190,plotW=plotRight-plotLeft,plotH=plotBottom-plotTop;
+  const maxV=Math.max(1,...data.map(d=>d.value)),maxC=Math.max(1,...data.map(d=>d.count));
+  ctx.font="500 28px "+CHART.mono;
+  for(let i=0;i<=4;i++){const gy=plotBottom-plotH*i/4;
+    ctx.strokeStyle=CHART.grid;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(plotLeft,gy);ctx.lineTo(plotRight,gy);ctx.stroke();
+    ctx.direction="ltr";ctx.fillStyle=CHART.accent;ctx.textAlign="right";ctx.fillText(compact(maxV*i/4),plotLeft-16,gy+10);
+    ctx.fillStyle=CHART.amber;ctx.textAlign="left";ctx.fillText(compact(maxC*i/4),plotRight+16,gy+10);}
+  const slot=plotW/Math.max(1,data.length),barW=Math.min(160,slot*.55);
+  data.forEach((d,i)=>{const cx=plotLeft+slot*i+slot/2,bh=d.value/maxV*plotH;
+    if(bh>0){ctx.fillStyle=d.label===String(state.month).slice(0,4)?CHART.amber:CHART.accent2;roundRect(ctx,cx-barW/2,plotBottom-bh,barW,bh,8);ctx.fill();}
+    ctx.direction="ltr";ctx.textAlign="center";ctx.fillStyle=CHART.dim;ctx.font="600 34px "+CHART.mono;ctx.fillText(d.label,cx,plotBottom+52);
+    ctx.fillStyle=CHART.ink;ctx.font="600 30px "+CHART.mono;ctx.fillText(fmtInt(d.count)+" / "+fmtMoney(d.value),cx,plotBottom+100);});
+  ctx.strokeStyle=CHART.amber;ctx.lineWidth=4;ctx.beginPath();
+  data.forEach((d,i)=>{const cx=plotLeft+slot*i+slot/2,cy=plotBottom-d.count/maxC*plotH;if(i===0)ctx.moveTo(cx,cy);else ctx.lineTo(cx,cy);});
+  ctx.stroke();ctx.fillStyle=CHART.amber;
+  data.forEach((d,i)=>{const cx=plotLeft+slot*i+slot/2,cy=plotBottom-d.count/maxC*plotH;ctx.beginPath();ctx.arc(cx,cy,7,0,Math.PI*2);ctx.fill();});
+  chartFooter(ctx,width,height);return canvas;
+}
 async function drawSummaryPage(){
   await document.fonts.ready;
   const rows=[...deptAgg()].sort((a,b)=>b.value-a.value),t=totalsOf(selectionRows()),mt=totalsOf(monthRows());
@@ -1835,6 +1863,7 @@ async function handleDownload(kind){
     else if(kind==="template")file=buildTemplate();
     else if(kind==="deptPng")file={filename:exportBase()+"-تقسيمة-القسم.png",blob:await canvasToBlob(await drawDeptChart(),"image/png")};
     else if(kind==="trendPng")file={filename:exportBase()+"-الاتجاه-الشهري.png",blob:await canvasToBlob(await drawTrendChart(),"image/png")};
+    else if(kind==="sameMonthPng")file={filename:exportBase()+"-مقارنة-نفس-الشهر-عبر-السنوات.png",blob:await canvasToBlob(await drawSameMonthChart(),"image/png")};}
     else if(kind==="pdf")file={filename:exportBase()+"-ملخص.pdf",blob:await buildSummaryPdf(await drawSummaryPage())};
     else return;
     downloadBlob(file.filename,file.blob);
