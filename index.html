@@ -322,6 +322,9 @@ tr.grand-row{background:var(--accent-soft);font-weight:700}
           <div class="downloads" style="margin-top:12px">
             <button class="btn primary" id="elecPreviewBtn" type="button">معاينة التحديث</button>
           </div>
+          <p class="muted small" id="elecLockNote"></p>
+          <div style="display:none">
+          </div>
         </div>
         <div class="file-box">
           <label for="elecFileInput">أو ارفع Excel صغير بالأرقام بس</label>
@@ -1829,6 +1832,9 @@ function payerCanonicalLabel(raw,type){
   if(type!=="subtotal")for(const def of PAYER_SUBTOTAL_DEFS)if(def.some(a=>normalizeAr(a)===key))return def[0];
   return String(raw||"").replace(/\s+/g," ").trim();
 }
+function payerRowKey(r){
+  return [r.facility_key||payerKeyForName(r.facility)||"",r.service_month,payerCanonicalLabel(r.payer,r.payer_type),r.count,r.value].join("|");
+}
 function payerKeyForName(name){
   const n=normalizeAr(name);
   if(!n)return null;
@@ -2146,6 +2152,11 @@ function fillElecCurrent(force){
   const cur=elecCurrent(key,month).electronic;
   $("elecCountInput").value=cur.count;
   $("elecValueInput").value=cur.value;
+  const locked=cur.count>0||cur.value>0;
+  $("elecCountInput").disabled=locked;
+  $("elecValueInput").disabled=locked;
+  $("elecPreviewBtn").disabled=locked;
+  $("elecLockNote").textContent=locked?"الرقم ده موجود أصلاً في الشيت، فمينفعش يتعدل من هنا. التعديل يكون في شيت Total Claims نفسه وبعدين يترفع.":"";
 }
 function buildElecPreview(items,sourceName){
   const updates=[],errors=[];
@@ -2162,6 +2173,7 @@ function buildElecPreview(items,sourceName){
     seen.add(id);
     const cur=elecCurrent(key,month);
     if(!cur.hasGrand){errors.push(PAYER_FACILITY_LABELS[key]+" · "+monthLabel(month)+": لا توجد بيانات جهة تحمل لهذا الشهر أصلاً، ارفع شيت Total Claims الأول");return;}
+    if(cur.electronic.count>0||cur.electronic.value>0){errors.push(PAYER_FACILITY_LABELS[key]+" · "+monthLabel(month)+": الرقم موجود أصلاً في الشيت ("+fmtInt(cur.electronic.count)+" / "+fmtMoney(cur.electronic.value)+")، فمينفعش يتعدل من هنا؛ عدّله في شيت Total Claims وارفعه");return;}
     const dCount=Math.round((count-cur.electronic.count)*100)/100;
     const dValue=Math.round((value-cur.electronic.value)*100)/100;
     if(dCount===0&&dValue===0){errors.push(PAYER_FACILITY_LABELS[key]+" · "+monthLabel(month)+": نفس الرقم الموجود حالياً، لا يوجد تغيير");return;}
@@ -2174,8 +2186,6 @@ function buildElecPreview(items,sourceName){
   if(updates.length){
     h+='<table class="payer-table"><thead><tr><th>المنشأة</th><th>شهر الخدمة</th><th class="num">العدد الحالي</th><th class="num">العدد الجديد</th><th class="num">القيمة الحالية</th><th class="num">القيمة الجديدة</th></tr></thead><tbody>'+
       updates.map(u=>'<tr><td>'+esc(u.facility)+'</td><td>'+esc(monthLabel(u.month))+' <span class="mono">('+u.month+')</span></td><td class="num">'+fmtInt(u.cur.electronic.count)+'</td><td class="num"><b>'+fmtInt(u.count)+'</b></td><td class="num">'+fmtMoney(u.cur.electronic.value)+'</td><td class="num"><b>'+fmtMoney(u.value)+'</b></td></tr>').join("")+'</tbody></table>';
-    const overwrite=updates.filter(u=>u.cur.electronic.count>0||u.cur.electronic.value>0);
-    if(overwrite.length)h+='<div class="alert warn">تنبيه: '+fmtInt(overwrite.length)+' تحديث هيستبدل رقم خارجي إلكتروني موجود أصلاً مش صفر. راجع المعاينة قبل التأكيد.</div>';
     h+='<p class="muted small">بعد التأكيد هيتحدث الخارجي الإلكتروني، وإجمالي مطالبات الشامل، والإجمالي العام لنفس المنشأة والشهر عند الكل.</p>';
   }
   if(errors.length)h+='<h3>لن يتم تحديثها</h3><ul class="list">'+errors.map(e=>'<li>'+esc(e)+'</li>').join("")+'</ul>';
