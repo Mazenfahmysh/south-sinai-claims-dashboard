@@ -1863,7 +1863,7 @@ async function handleDownload(kind){
     else if(kind==="template")file=buildTemplate();
     else if(kind==="deptPng")file={filename:exportBase()+"-تقسيمة-القسم.png",blob:await canvasToBlob(await drawDeptChart(),"image/png")};
     else if(kind==="trendPng")file={filename:exportBase()+"-الاتجاه-الشهري.png",blob:await canvasToBlob(await drawTrendChart(),"image/png")};
-    else if(kind==="sameMonthPng")file={filename:exportBase()+"-مقارنة-نفس-الشهر-عبر-السنوات.png",blob:await canvasToBlob(await drawSameMonthChart(),"image/png")};}
+    else if(kind==="sameMonthPng")file={filename:exportBase()+"-مقارنة-نفس-الشهر-عبر-السنوات.png",blob:await canvasToBlob(await drawSameMonthChart(),"image/png")};
     else if(kind==="pdf")file={filename:exportBase()+"-ملخص.pdf",blob:await buildSummaryPdf(await drawSummaryPage())};
     else return;
     downloadBlob(file.filename,file.blob);
