@@ -4040,6 +4040,40 @@ $("elecConfirmBtn").addEventListener("click",confirmElecUpdate);
 $("elecClearBtn").addEventListener("click",clearElecPreview);
 $("elecTemplateBtn").addEventListener("click",()=>downloadBlob("نموذج-تحديث-خارجي-إلكتروني.csv",new Blob(["\ufeffالمنشأة,شهر الخدمة,العدد,القيمة\nمستشفى شرم الشيخ الدولي,2026-07,,\n"],{type:"text/csv;charset=utf-8"})));
 refreshData();
+
+function svgToPngImg(svg){
+  const clone=svg.cloneNode(true);
+  const cs=getComputedStyle(document.documentElement);
+  let xml=new XMLSerializer().serializeToString(clone);
+  xml=xml.replace(/var\((--[a-zA-Z0-9-]+)\)/g,(m,name)=>cs.getPropertyValue(name).trim()||"#888");
+  if(!/xmlns=/.test(xml))xml=xml.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"');
+  const vb=(svg.getAttribute("viewBox")||"0 0 1000 430").split(/\s+/).map(Number);
+  const w=vb[2]||1000,h=vb[3]||430,scale=2;
+  const img=new Image();
+  img.alt=svg.getAttribute("aria-label")||"Chart";
+  img.className=svg.getAttribute("class")||"";
+  img.style.width="100%";img.style.height="auto";img.style.display="block";
+  img.title="كليك يمين لحفظ الصورة";
+  const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(xml);
+  const tmp=new Image();
+  tmp.onload=()=>{
+    const c=document.createElement("canvas");c.width=w*scale;c.height=h*scale;
+    const ctx=c.getContext("2d");
+    ctx.fillStyle=cs.getPropertyValue("--surface").trim()||"#ffffff";ctx.fillRect(0,0,c.width,c.height);
+    ctx.drawImage(tmp,0,0,c.width,c.height);
+    img.src=c.toDataURL("image/png");
+  };
+  tmp.src=url;
+  svg.replaceWith(img);
+}
+let savableTimer=null;
+function makeChartsSavable(){
+  clearTimeout(savableTimer);
+  savableTimer=setTimeout(()=>{
+    document.querySelectorAll("#deptChart svg,#trendChart svg,#sameMonthChart svg,#payerBody svg,#initBreakdownChart svg,#initTrendChart svg,#revGroupChart svg,#revTargetChart svg,#revTrendChart svg").forEach(svgToPngImg);
+  },60);
+}
+new MutationObserver(()=>makeChartsSavable()).observe(document.body,{childList:true,subtree:true});
 </script>
 </body>
 </html>
