@@ -4073,7 +4073,8 @@ function makeChartsSavable(){
     document.querySelectorAll("#deptChart svg,#trendChart svg,#sameMonthChart svg,#payerBody svg,#initBreakdownChart svg,#initTrendChart svg,#revGroupChart svg,#revTargetChart svg,#revTrendChart svg").forEach(svgToPngImg);
   },60);
 }
-new MutationObserver(()=>makeChartsSavable()).observe(document.body,{childList:true,subtree:true});
+try{new MutationObserver(()=>makeChartsSavable()).observe(document.body,{childList:true,subtree:true});}catch(e){}
+setInterval(makeChartsSavable,1500);makeChartsSavable();
 </script>
 </body>
 </html>
