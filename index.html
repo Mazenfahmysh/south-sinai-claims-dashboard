@@ -102,6 +102,8 @@ textarea{min-height:150px;resize:vertical}
 .target-val{flex:0 1 auto;font-family:"IBM Plex Mono",monospace;direction:ltr;font-size:.9rem;color:var(--dim);white-space:nowrap}
 @media(max-width:620px){.target-val{white-space:normal}.target-tag{flex-basis:52px}}
 .dept-row{margin:16px 0}
+.savable-wrap{position:relative}
+.savable-overlay{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:context-menu}
 .dept-top{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
 .dept-name{font-weight:700}
 .dept-num{font-family:"IBM Plex Mono",monospace;direction:ltr;white-space:nowrap;color:var(--dim);font-size:.92rem}
@@ -647,7 +649,7 @@ tfoot .total-row td{background:var(--surface2);color:var(--ink);border-top:2px s
             <span><span class="swatch" style="background:#12a5cb"></span>الفعلي</span>
             <span><span class="swatch" style="background:#0fa08a"></span>فعلي حقق المستهدف أو تجاوزه</span>
           </div>
-          <div id="revTargetChart"></div>
+          <div id="revTargetChart" class="savable-wrap"></div>
         </article>
       </section>
 
@@ -2010,7 +2012,7 @@ function renderPayerPanel(){
     '<article class="kpi"><div class="label">إجمالي العدد — جهة التحمل</div><div class="value">'+fmtInt(grand.count)+'</div><div class="unit">مطالبة في شهر خدمة '+esc(monthLabel(state.month))+" — "+esc(match.facilityLabel)+"</div></article>"+
     '<article class="kpi alt"><div class="label">إجمالي القيمة — جهة التحمل</div><div class="value">'+fmtMoney(grand.value)+'</div><div class="unit">جنيه في شهر خدمة '+esc(monthLabel(state.month))+"</div></article></div>";
   html+='<div class="alert warn"><b>ملحوظة قوائم الانتظار:</b> إجمالي الملف لا يشمل قوائم انتظار التأمين وقوائم انتظار نفقة الدولة في الإجمالي العام، رغم عرضها في التقسيمة بالأسفل (مميزة باللون الكهرماني)، كما في المصدر. لذلك مجموع بنود التقسيمة قد يزيد عن الإجمالي العام.</div>';
-  html+='<div class="grid two section" style="margin-top:16px"><div><h3>رسم التقسيمة حسب '+(metric==="value"?"القيمة":"العدد")+"</h3>"+
+  html+='<div class="grid two section" style="margin-top:16px"><div id="payerBreakdownChart" class="savable-wrap"><h3>رسم التقسيمة حسب '+(metric==="value"?"القيمة":"العدد")+"</h3>"+
     (chartRows.length?chartRows.map(d=>{
       const share=metricTotal?d[metric]/metricTotal*100:0;
       const waiting=PAYER_WAITING_LABELS.includes(d.payer);
@@ -2034,6 +2036,7 @@ function renderPayerPanel(){
     trend.map(d=>'<tr'+(d.month===state.month?' class="selected"':"")+'><td>'+esc(monthLabel(d.month))+' <span class="mono">('+esc(d.month)+')</span></td><td class="num">'+fmtInt(d.count)+'</td><td class="num">'+fmtMoney(d.value)+'</td><td class="num">'+fmtPct(d.value,trendTotal.value)+'</td><td class="num">'+fmtPct(d.count,trendTotal.count)+"</td></tr>").join("")+
     '<tr class="grand-row"><td>إجمالي الفترة</td><td class="num">'+fmtInt(trendTotal.count)+'</td><td class="num">'+fmtMoney(trendTotal.value)+'</td><td class="num">'+fmtPct(trendTotal.value,trendTotal.value)+'</td><td class="num">'+fmtPct(trendTotal.count,trendTotal.count)+"</td></tr></tbody></table></div>";
   $("payerBody").innerHTML=html;
+  attachSavableOverlay($("payerBreakdownChart"),()=>drawPayerChart(),"تقسيمة المطالبات حسب جهة التحمل");
   if(state.payer.preview)updatePayerConfirmState();
 }
 function analyzePayerSheets(sheets,fileName){
@@ -2583,7 +2586,8 @@ function renderInitBreakdown(){
     const share=metricTotal?d[state.init.metric]/metricTotal*100:0;
     return '<div class="dept-row"><div class="dept-top"><span class="dept-name">'+esc(d.service)+'</span><span class="dept-num">'+fmtInt(d.count)+" · "+fmtMoney(d.price)+" × · "+fmtMoney(d.value)+" EGP · "+fmtPct(d.value,t.value)+'</span></div><div class="bar" role="img" aria-label="'+esc(d.service)+": "+fmtPct(d[state.init.metric],metricTotal)+'"><span style="width:'+Math.max(share,d[state.init.metric]>0?1.5:0)+'%"></span></div></div>';
   }).join("");
-  $("initBreakdownChart").innerHTML=bars+'<div class="init-pies" style="margin-top:22px">'+pieSvg("count",t.count,"العدد")+pieSvg("value",t.value,"القيمة")+'</div><div class="pie-legend" style="margin-top:14px">'+legend+'</div>';
+  $("initBreakdownChart").innerHTML='<div id="initBarsChart" class="savable-wrap">'+bars+'</div><div class="init-pies" style="margin-top:22px">'+pieSvg("count",t.count,"العدد")+pieSvg("value",t.value,"القيمة")+'</div><div class="pie-legend" style="margin-top:14px">'+legend+'</div>';
+  attachSavableOverlay($("initBarsChart"),()=>drawInitBarsChart(),"تقسيمة المبادرات حسب نوع المبادرة / الخدمة");
   $("initBreakdownTable").innerHTML='<table class="init-table"><thead><tr><th>نوع المبادرة / الخدمة</th><th class="num">العدد</th><th class="num">السعر</th><th class="num">إجمالي القيمة</th><th class="num">نسبة القيمة</th><th class="num">نسبة العدد</th></tr></thead><tbody>'+
     rows.map(d=>'<tr'+(d.service===state.init.service?' class="selected"':"")+'><td><button type="button" class="service-btn" data-init-service="'+esc(d.service)+'">'+esc(d.service)+'</button></td><td class="num">'+fmtInt(d.count)+'</td><td class="num">'+fmtMoney(d.price)+'</td><td class="num">'+fmtMoney(d.value)+'</td><td class="num">'+fmtPct(d.value,t.value)+'</td><td class="num">'+fmtPct(d.count,t.count)+"</td></tr>").join("")+
     '<tr><td><b>إجمالي الشهر</b></td><td class="num"><b>'+fmtInt(t.count)+'</b></td><td class="num">—</td><td class="num"><b>'+fmtMoney(t.value)+'</b></td><td class="num"><b>'+fmtPct(t.value,t.value)+'</b></td><td class="num"><b>'+fmtPct(t.count,t.count)+"</b></td></tr></tbody></table>";
@@ -2953,6 +2957,29 @@ function buildInitTextSummary(){
   ].filter(l=>l!=="");
   return {filename:initExportBase()+"-ملخص.txt",blob:new Blob(["﻿"+lines.join("\r\n")],{type:"text/plain;charset=utf-8"})};
 }
+async function drawInitBarsChart(){
+  await document.fonts.ready;
+  const rows=initBreakdown(), t=initTotals(initMonthRows());
+  const width=1800,rowH=118,height=Math.max(900,300+rows.length*rowH+110);
+  const made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
+  const metric=state.init.metric,metricTotal=metric==="value"?t.value:t.count;
+  const top=chartHeader(ctx,width,"تقسيمة الشهر حسب نوع المبادرة / الخدمة",
+    monthLabel(state.init.month)+" ("+state.init.month+") · إجمالي العدد "+fmtInt(t.count)+" · إجمالي القيمة "+fmtMoney(t.value)+" جنيه · الأشرطة حسب "+(metric==="value"?"القيمة":"العدد"));
+  const barRight=width-72,barLeft=72,barWidth=barRight-barLeft;
+  let y=top+56;
+  rows.forEach((d,i)=>{
+    const share=metricTotal?d[metric]/metricTotal:0;
+    ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=CHART.ink;ctx.font="600 36px "+CHART.font;
+    ctx.fillText(fitText(ctx,d.service,barWidth*.5),barRight,y);
+    ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=CHART.dim;ctx.font="500 30px "+CHART.mono;
+    ctx.fillText(fmtInt(d.count)+"  ·  "+fmtMoney(d.price)+" ×  ·  "+fmtMoney(d.value)+" EGP  ·  "+fmtPct(d.value,t.value),barLeft,y);
+    ctx.fillStyle="#dceef7";roundRect(ctx,barLeft,y+18,barWidth,30,15);ctx.fill();
+    const fillW=Math.min(barWidth,Math.max(share*barWidth,d[metric]>0?18:0));
+    if(fillW>0){ctx.fillStyle=PIE_COLORS[i%PIE_COLORS.length];roundRect(ctx,barRight-fillW,y+18,fillW,30,15);ctx.fill();}
+    y+=rowH;
+  });
+  chartFooter(ctx,width,height,INIT_CHART_FOOTER);return canvas;
+}
 async function drawInitBreakdownChart(){
   await document.fonts.ready;
   const rows=initBreakdown(), t=initTotals(initMonthRows()), width=1800,height=1500,made=makeCanvas(width,height),canvas=made[0],ctx=made[1];
@@ -3244,6 +3271,7 @@ function renderRevTargets(){
       '<div class="target-line"><span class="target-tag">المستهدف</span><div class="target-track" role="img" aria-label="مستهدف '+esc(r.group)+": "+fmtMoney(r.target)+' جنيه"><span style="width:'+Math.max(r.target/max*100,r.target>0?1:0)+'%;background:#c9971c"></span></div><span class="target-val">'+fmtMoney(r.target)+' EGP</span></div>'+
       '<div class="target-line"><span class="target-tag">الفعلي</span><div class="target-track" role="img" aria-label="فعلي '+esc(r.group)+": "+fmtMoney(r.actual)+" جنيه، نسبة التحقيق "+revAchievementText(r.pct)+'"><span style="width:'+Math.max(r.actual/max*100,r.actual>0?1:0)+'%;background:'+(achieved?"#0fa08a":"#12a5cb")+'"></span></div><span class="target-val">'+fmtMoney(r.actual)+' EGP</span></div></div>';
   }).join("");
+  attachSavableOverlay($("revTargetChart"),()=>drawRevTargetChart(month),"المستهدف مقابل الفعلي");
   $("revTargetTable").innerHTML='<table class="rev-detail"><thead><tr><th>المجموعة</th><th class="num">المستهدف (جنيه)</th><th class="num">الفعلي (جنيه)</th><th class="num">نسبة التحقيق</th><th class="num">الفرق عن المستهدف</th></tr></thead><tbody>'+
     data.rows.map(r=>"<tr><td>"+esc(r.group)+'</td><td class="num">'+fmtMoney(r.target)+'</td><td class="num">'+fmtMoney(r.actual)+'</td><td class="num">'+revAchievementText(r.pct)+'</td><td class="num">'+(r.diff>=0?"+":"−")+fmtMoney(Math.abs(r.diff))+"</td></tr>").join("")+
     '<tr class="grand-row"><td>الإجمالي</td><td class="num">'+fmtMoney(data.totalTarget)+'</td><td class="num">'+fmtMoney(data.totalActual)+'</td><td class="num">'+revAchievementText(data.totalPct)+'</td><td class="num">'+(data.totalActual-data.totalTarget>=0?"+":"−")+fmtMoney(Math.abs(data.totalActual-data.totalTarget))+"</td></tr></tbody></table>"+
@@ -4041,6 +4069,23 @@ $("elecClearBtn").addEventListener("click",clearElecPreview);
 $("elecTemplateBtn").addEventListener("click",()=>downloadBlob("نموذج-تحديث-خارجي-إلكتروني.csv",new Blob(["\ufeffالمنشأة,شهر الخدمة,العدد,القيمة\nمستشفى شرم الشيخ الدولي,2026-07,,\n"],{type:"text/csv;charset=utf-8"})));
 refreshData();
 
+async function attachSavableOverlay(container,draw,alt){
+  if(!container)return;
+  container.classList.add("savable-wrap");
+  const token=String(Date.now())+"-"+Math.random();
+  container.dataset.savableToken=token;
+  try{
+    const canvas=await draw();
+    if(!container.isConnected||container.dataset.savableToken!==token)return;
+    container.querySelectorAll(".savable-overlay").forEach(el=>el.remove());
+    const img=new Image();
+    img.className="savable-overlay";
+    img.alt=alt;
+    img.title="كليك يمين لحفظ الصورة";
+    img.src=canvas.toDataURL("image/png");
+    container.appendChild(img);
+  }catch(e){}
+}
 function svgToPngImg(svg){
   const clone=svg.cloneNode(true);
   const cs=getComputedStyle(document.documentElement);
