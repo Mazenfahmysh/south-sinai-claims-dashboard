@@ -4084,7 +4084,7 @@ async function attachSavableOverlay(container,draw,alt){
     img.title="كليك يمين لحفظ الصورة";
     img.src=canvas.toDataURL("image/png");
     container.appendChild(img);
-  }catch(e){}
+  }catch(e){container.dataset.savableError=String(e&&e.message||e);}
 }
 function svgToPngImg(svg){
   const clone=svg.cloneNode(true);
@@ -4120,6 +4120,12 @@ function makeChartsSavable(){
 }
 try{new MutationObserver(()=>makeChartsSavable()).observe(document.body,{childList:true,subtree:true});}catch(e){}
 setInterval(makeChartsSavable,1500);makeChartsSavable();
+setInterval(()=>{
+  const pc=$("payerBreakdownChart"); if(pc&&!pc.querySelector(".savable-overlay"))attachSavableOverlay(pc,()=>drawPayerChart(),"تقسيمة المطالبات حسب جهة التحمل");
+  const ic=$("initBarsChart"); if(ic&&!ic.querySelector(".savable-overlay"))attachSavableOverlay(ic,()=>drawInitBarsChart(),"تقسيمة المبادرات حسب نوع المبادرة / الخدمة");
+  const rc=$("revTargetChart"); if(rc&&rc.innerHTML.trim()&&!rc.querySelector(".savable-overlay"))attachSavableOverlay(rc,()=>drawRevTargetChart(state.rev.month),"المستهدف مقابل الفعلي");
+},2000);
+
 </script>
 </body>
 </html>
